@@ -1,0 +1,12 @@
+{
+  "captures": [
+    "2026-11-28T23:26:20.847339+00:00",
+    "2026-11-28T23:26:24.652730+00:00"
+  ],
+  "business_tables": 43,
+  "registered_resources": 1095,
+  "stable_captures_equal": true,
+  "archive_matches_pre_backup": true,
+  "post_backup_unexplained_business_changes": 0,
+  "backup_operational_log_excluded": true
+}

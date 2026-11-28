@@ -2,13 +2,16 @@ paper_id,subject,year,region,title,pdf_versions,original_versions,answer_version
 f49093af4b4c5496e7a38423399a1896,biology,2022,山东,山东省 2022 年普通高中学业水平等级考试生物,2,1,1,0,complete,awaiting_split,yes,,
 5d3ec2b1d625301697bce71143b640ba,biology,2024,山东,2024 山东省学业水平等级考试生物,2,1,1,0,complete,partial,yes,,
 86d6ff6d8ae10a65eaea5c996e38167e,biology,2024,全国新课标卷（非山东）,2024 年普通高等学校招生全国统一考试新课标卷 · 理科综合生物分科整理版,2,1,1,0,missing_required_material,partial,no,,
+bfd2a32afadc42587fd57092a18c4b38,biology,2024,湖北,2024年湖北省普通高中学业水平选择性考试生物学,2,1,1,0,complete,partial,yes,,逐题号答案齐备，题卷和答案 PDF 均已导入
+6dd5c6800cbdbe1c1e2cf76174e6938e,biology,2024,甘肃,2024年甘肃省普通高校招生统一考试生物学,2,1,1,0,complete,partial,yes,,逐题号答案齐备，题卷和答案 PDF 均已导入
 d698badbca2566e8a2196b4b249712aa,biology,2024,广东,广东 2024 学业水平选择性考试生物,2,1,1,0,complete,partial,yes,,所附解析版含 21 道顶层题对应答案
 cc6b7e8b4b9046d2de02b857ac35eea0,biology,2024,河北,河北 2024 学业水平选择性考试生物,2,1,1,0,complete,awaiting_split,yes,,所附解析版含 23 道顶层题对应答案
 1e0a7cce37793d12921f267232b7663b,biology,2025,山东,2025 山东省学业水平等级考试生物,2,1,1,0,complete,partial,yes,,
-0ad3eb396feace01d385cb4cd34b1314,chemistry,2022,山东,山东省 2022 年普通高中学业水平等级考试化学,2,1,1,0,complete,awaiting_split,yes,,
+0ad3eb396feace01d385cb4cd34b1314,chemistry,2022,山东,山东省 2022 年普通高中学业水平等级考试化学,2,1,1,0,complete,partial,yes,,
 b18e2ff675c483fba55ae7021a7265d2,chemistry,2024,山东,2024 山东省学业水平等级考试化学,2,1,1,0,complete,partial,yes,,
 fb065a843e26f205dad2c70fde5c1d59,chemistry,2024,全国新课标卷（非山东）,2024 年普通高等学校招生全国统一考试新课标卷 · 理科综合化学分科整理版,2,1,1,0,missing_required_material,partial,no,,
 0a84102c5f5b577fa54b83d8d30094e7,chemistry,2024,安徽,2024-ah-chemistry,2,1,1,0,missing_required_material,partial,no,,已核验所选题目，整卷继续待核
+eb4f254e9de2f46bd35d3f79f688c6cf,chemistry,2024,甘肃,2024年甘肃省普通高校招生统一考试化学,2,1,1,0,complete,partial,yes,,逐题号答案齐备，题卷和答案 PDF 均已导入
 35c364e0a08ccb598cfeb81908405e22,chemistry,2024,湖北,湖北 2024 学业水平选择性考试化学,2,1,1,0,complete,partial,yes,,所附解析版含 19 道顶层题对应答案
 15bb6c6b144f382358c77b2abf06630a,chemistry,2024,湖南,湖南 2024 学业水平选择性考试化学,2,1,1,0,complete,partial,yes,,所附解析版含 18 道顶层题对应答案
 e6a2ec7952b2459fce70b5c986303f0d,chemistry,2025,山东,2025 山东省学业水平等级考试化学,1,1,0,0,missing_required_material,awaiting_split,no,,10 页均为题卷，完整参考答案待匹配导入
@@ -24,6 +27,7 @@ da3fcb75b974e0778c9f269797034f9c,english,2024,全国新课标Ⅱ卷（非山东�
 f33820512d4dd58b0a44c441fcd82560,english,2024,浙江,2024 浙江首考英语（纸面练习）,2,1,1,0,missing_required_material,partial,no,audio_not_in_app,仅供纸面练习，适用听力材料未纳入应用
 7bd2684331e8d8d69322f6f9aa20dbd0,geography,2024,全国新课标卷（非山东）,2024 全国新课标文综地理（选录整理版）,2,1,1,0,missing_required_material,partial,no,,
 7d7272afdd066c32f1a9bea10d9c3ce9,geography,2024,山东,2024 山东省学业水平等级考试地理,2,1,1,0,complete,partial,yes,,
+3373f40b281a5351a9b5bb2951f485aa,geography,2024,甘肃,2024年甘肃省普通高中学业水平等级性考试地理,2,1,1,0,qualification_pending,partial,no,,已核对入库选录题，整卷资格待确认
 43e7d54b6a95a50268ad2e1545da73e2,geography,2024,安徽,安徽 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
 9a15452d3685deec5eacee540d831532,geography,2024,广东,广东 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
 1c8c4550f90a9574374d8e7dc3c6ee36,geography,2024,广西,广西 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
@@ -45,6 +49,9 @@ cc2b83a0178df3c7fcc19e6b9cadb265,physics,2022,山东,2022 山东省普通高中�
 5e082e7d4c31d781aedfb65205a3a074,physics,2024,山东,2024 山东省学业水平等级考试物理,2,1,1,0,complete,partial,yes,,
 b6f8453211368ab5813dffd1d59b2fac,physics,2024,全国新课标卷（非山东）,2024 年普通高等学校招生全国统一考试新课标卷 · 理科综合物理分科整理版,2,1,1,0,missing_required_material,partial,no,,
 5cd16917d1c45a973709ad6686ed6981,physics,2024,湖北,2024-hb-physics,2,1,1,0,missing_required_material,partial,no,,已核验所选题目，整卷继续待核
+fae11ab6b3c8312cf9742f57c9e5ba78,physics,2024,安徽,2024年安徽普通高中学业水平选择性考试物理,2,1,1,0,complete,partial,yes,,逐题号答案齐备，题卷和答案 PDF 均已导入
+c24d8db7cc459c071251205fc56c9d10,physics,2024,广东,2024年广东普通高中学业水平选择性考试物理,2,1,1,0,complete,partial,yes,,逐题号答案齐备，题卷和答案 PDF 均已导入
+0599c42a0b378402a57d1eab5c0eeee3,physics,2024,河北,2024年河北省普通高中学业水平选择性考试物理,2,1,1,0,complete,partial,yes,,逐题号答案齐备，题卷和答案 PDF 均已导入
 176955d2b1d857950b10d0a0df6873c5,physics,2024,广西,广西 2024 学业水平选择性考试物理,2,1,1,0,complete,partial,yes,,所附解析版含 15 道顶层题对应答案
 4d2dc0350614008353cf250fee4ad9d9,physics,2024,湖南,湖南 2024 学业水平选择性考试物理,2,1,1,0,complete,partial,yes,,所附解析版含 15 道顶层题对应答案
 9c88f6d60a6f9343d40c6e4f129f67fc,physics,2024,甘肃,甘肃 2024 学业水平选择性考试物理,2,1,1,0,complete,partial,yes,,所附解析版含 15 道顶层题对应答案
@@ -52,5 +59,6 @@ db858d3dcee8be87c6104c50717c2697,physics,2025,山东,2025 山东省学业水平�
 77fae8d0120f9599ce3c780e20f2aac4,politics,2022,山东,山东省 2022 年普通高中学业水平等级考试思想政治,2,1,1,0,missing_required_material,partial,no,,
 3bc1ea19744d9b33b688e3b91003a0ba,politics,2024,山东,2024 山东省学业水平等级考试思想政治,2,1,1,0,complete,partial,yes,,
 8830b77bee762fa1656d9a0ac704280e,politics,2024,全国新课标卷（非山东）,2024 年普通高等学校招生全国统一考试新课标卷 · 文科综合思想政治分科整理版,2,1,1,0,missing_required_material,partial,no,,
+62e29ca5f366272272804fbda89d7050,politics,2024,湖南,2024年湖南省普通高中学业水平选择性考试思想政治,2,1,1,0,qualification_pending,partial,no,,已核对入库选录题，整卷资格待确认
 5c76b499e43b04097c60408588823627,politics,2024,湖北,湖北 2024 学业水平选择性考试思想政治,2,1,1,0,complete,partial,yes,,所附解析版含 20 道顶层题对应答案
 89dbdb42c4590a1f5c36c91db9b59651,politics,2025,山东,2025 山东省学业水平等级考试思想政治,1,1,0,0,missing_required_material,awaiting_split,no,,10 页均为题卷，完整参考答案待匹配导入

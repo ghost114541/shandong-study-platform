@@ -1,0 +1,25 @@
+{
+  "answer_separation": true,
+  "answers": {
+    "matched_images": 0,
+    "matched_text_blocks": 8,
+    "pages": 1,
+    "sha256": "d8ac9e6841bd3d8a632d553307e830b8cbdb30ca1eba87dbdb7abdde4ce93b67"
+  },
+  "controlled_paths": true,
+  "fixed_revision_count": 4,
+  "paper": {
+    "matched_images": 7,
+    "matched_text_blocks": 0,
+    "pages": 4,
+    "sha256": "c8f1063ffcd8e5c295f7948f7ff67e07088dfeb543cfd9c2a87d32b36414e459"
+  },
+  "subjects": [
+    "physics",
+    "geography",
+    "math",
+    "english"
+  ],
+  "all_five_pages_visually_verified": true,
+  "shared_material_and_subquestions_visible": true
+}

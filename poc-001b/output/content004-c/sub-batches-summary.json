@@ -1,0 +1,42 @@
+{
+  "sub_batches": [
+    {
+      "sub_batch": "C-1",
+      "target_questions": 500,
+      "target_complete_papers": 35,
+      "actual_questions": 500,
+      "actual_complete_papers": 38,
+      "new_questions": 50,
+      "replayed_questions": 50,
+      "ingestion_manifests": 2,
+      "structural_errors": 0,
+      "internal_backup_sha256": "48dc18a179441da764eb934dbbfde086aa3cf094b2d21cfdd266a8ade11a61d9"
+    },
+    {
+      "sub_batch": "C-2",
+      "target_questions": 550,
+      "target_complete_papers": 37,
+      "actual_questions": 550,
+      "actual_complete_papers": 39,
+      "new_questions": 50,
+      "replayed_questions": 50,
+      "ingestion_manifests": 5,
+      "structural_errors": 0,
+      "internal_backup_sha256": "3123744b85ad81f15e5dfff0db9e99be9a879f2c3926e32ebe1fe93675fafd1c"
+    },
+    {
+      "sub_batch": "C-3",
+      "target_questions": 600,
+      "target_complete_papers": 39,
+      "actual_questions": 565,
+      "actual_complete_papers": 39,
+      "new_questions": 15,
+      "replayed_questions": 15,
+      "ingestion_manifests": 1,
+      "structural_errors": 0
+    }
+  ],
+  "normalized_stem_comparisons": 115,
+  "remaining_duplicate_candidates": 0,
+  "coordinate_aware_multicolumn": true
+}

@@ -1,0 +1,25 @@
+{
+  "total": 27,
+  "by_subject": {
+    "chinese": 3,
+    "math": 3,
+    "english": 3,
+    "physics": 3,
+    "chemistry": 3,
+    "biology": 3,
+    "politics": 3,
+    "history": 3,
+    "geography": 3
+  },
+  "private_screenshots": 81,
+  "checks": [
+    "subject_search",
+    "knowledge_filter",
+    "question_open",
+    "stem_attachments",
+    "answer_analysis_preview",
+    "source_pdf_canvas",
+    "two_way_location"
+  ],
+  "initial_attempt": "math search pagination corrected; failed attempt kept privately"
+}

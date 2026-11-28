@@ -96,5 +96,54 @@
     "pre_post_audits_equal": true,
     "backup_sha256": "11ee197767b841bf34c6ecd975f94f47f4a28d5799c99b868eb7aec18b599daa",
     "backup_bytes": 244582704
+  },
+  "b_final_to_c": {
+    "subject_counts": {
+      "biology": 67,
+      "chemistry": 64,
+      "chinese": 38,
+      "english": 40,
+      "geography": 44,
+      "history": 65,
+      "math": 109,
+      "physics": 78,
+      "politics": 60
+    },
+    "retained_rows": {
+      "question": 450,
+      "question_revision": 458,
+      "question_occurrence": 452,
+      "paper": 55,
+      "paper_file": 110,
+      "paper_region": 564,
+      "composition": 7,
+      "composition_item": 17,
+      "question_knowledge": 450
+    },
+    "resources": 935,
+    "source_registration_rows_preserved": 111,
+    "original_fixed_refs_preserved": 17,
+    "source_sidecar_rows_preserved": {
+      "links": 458,
+      "question_sources": 458,
+      "compositions": 7,
+      "paper_occurrences": 2
+    }
+  },
+  "c_backup_restored": {
+    "business_tables_equal": 43,
+    "resource_files_equal": 1095,
+    "members_verified": 1096,
+    "backup_sha256": "5e8aaa7a384d8a033d81b9ec343e11cec984d3e98cca27d870e79bfd3d20fc41",
+    "backup_bytes": 281581271,
+    "business_unchanged_before_and_after": true,
+    "stable_observations": 2,
+    "capture_times": [
+      "2026-11-28T23:26:20.847339+00:00",
+      "2026-11-28T23:26:24.652730+00:00"
+    ],
+    "post_restart_active_switch": true,
+    "pre_post_audits_equal": true,
+    "baseline_b_archive_sha256": "11ee197767b841bf34c6ecd975f94f47f4a28d5799c99b868eb7aec18b599daa"
   }
 }

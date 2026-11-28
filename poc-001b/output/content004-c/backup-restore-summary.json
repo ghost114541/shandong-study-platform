@@ -1,0 +1,24 @@
+{
+  "business_tables_equal": 43,
+  "resource_files_equal": 1095,
+  "members_verified": 1096,
+  "backup_sha256": "5e8aaa7a384d8a033d81b9ec343e11cec984d3e98cca27d870e79bfd3d20fc41",
+  "backup_bytes": 281581271,
+  "business_unchanged_before_and_after": true,
+  "stable_observations": 2,
+  "capture_times": [
+    "2026-11-28T23:26:20.847339+00:00",
+    "2026-11-28T23:26:24.652730+00:00"
+  ],
+  "post_restart_active_switch": true,
+  "pre_post_audits_equal": true,
+  "baseline_b_archive_sha256": "11ee197767b841bf34c6ecd975f94f47f4a28d5799c99b868eb7aec18b599daa",
+  "external_evidence": {
+    "members_verified": 369,
+    "archive_bytes": 62153185,
+    "archive_sha256": "40e27caa3f591bd1b4b33a2122e2596e4a0c8aca7485a9a8cc2ab9d4d3f9380e",
+    "external_listening_verified": true
+  },
+  "restored_structural_errors": 0,
+  "restored_questions": 565
+}
