@@ -10,6 +10,7 @@ import { readJson, runBatch, writeJson } from './content003_batch.mjs'
 
 import { controlledCompositionPdf, controlledPath } from './content003_paths.mjs'
 import { TargetGuard } from './content003_target.mjs'
+import { applyReviewedCorrections } from './content004_reviewed_corrections.mjs'
 
 const execute = promisify(execFile)
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -141,7 +142,7 @@ async function click(text) {
   await ev('('+matcher+').click()')
 }
 
-async function verifyVisual(subject, location, expectedImages) {
+async function verifyVisual(subject, location, expectedImages, analysisText) {
   const paper = (await call('list_paper_records')).find(record=>record.id===location.paper_id)
   const file = paper.files.find(row=>row.id===location.file_id)
   const back = await ev('[...document.querySelectorAll("button")].some(b=>b.textContent.trim()==="返回试卷库")')
@@ -163,6 +164,13 @@ async function verifyVisual(subject, location, expectedImages) {
     controlledPath(privateRoot, path)
   }
   await screenshot('editor')
+  if (analysisText) {
+    await click('答案卷预览')
+    await waitFor(() => ev('document.querySelector(".paper")?.textContent.includes('+JSON.stringify(analysisText)+')'),
+      'rendered explanation')
+    await screenshot('answers')
+    await click('编辑试题')
+  }
   await click('查看原卷 · '+paper.title)
   await waitFor(()=>ev('!!document.querySelector(\'[data-pdf-page="'+(location.page_index+1)+'"][data-pdf-ready=true] canvas\')'),'PDF.js canvas')
   await screenshot('original')
@@ -170,11 +178,11 @@ async function verifyVisual(subject, location, expectedImages) {
 }
 
 try {
-  assert.ok(['restore','backup','preview','import','verify','annotate','probe','export-fixtures'].includes(operation))
+  assert.ok(['restore','backup','preview','import','verify','annotate','correct-analysis','probe','export-fixtures'].includes(operation))
   const manifest = ['probe','export-fixtures'].includes(operation) ? null :
     controlledPath(privateRoot, manifestArg, {missing:operation === 'backup'})
   const registry = registryArg ? controlledPath(privateRoot, registryArg) : undefined
-  if (['import','annotate'].includes(operation)) assert.ok(registry, 'Private registry required')
+  if (['import','annotate','correct-analysis'].includes(operation)) assert.ok(registry, 'Private registry required')
   if (operation === 'import') {
     for (const suffix of ['.lock', '.pending']) controlledPath(privateRoot, registry + suffix, {missing:true})
   }
@@ -205,6 +213,11 @@ try {
     controlledPath(privateRoot, target)
     assert.equal(result.schema_version,9)
     console.log(JSON.stringify({stage:'backup',files:result.file_count}))
+  } else if (operation === 'correct-analysis') {
+    assert.ok(!existsSync(registry + '.pending') && !existsSync(registry + '.lock'), 'Finish the import first')
+    const state = readJson(registry)
+    await applyReviewedCorrections(readJson(manifest), state, call, () => writeJson(registry, state))
+    console.log(JSON.stringify({stage:'revision_bound_corrections',count:readJson(manifest).length}))
   } else if (operation === 'annotate') {
     const state=readJson(registry)
     for (const note of readJson(manifest)) {
@@ -232,19 +245,29 @@ try {
     }
   } else if (operation === 'verify') {
     const data = readJson(manifest)
-    for (const [subject, id] of Object.entries(data.questions)) {
-      const result = await call('search_questions',{query:{subject_id:subject,descendants:false,page:0,page_size:100}})
+    const samples = data.samples ?? Object.entries(data.questions).map(([subject,id]) => ({subject,id}))
+    for (const {subject,id,knowledge_id,label,expected_images,analysis_text} of samples) {
+      const query = {subject_id:subject,descendants:false,page:0,page_size:100}
+      let result = await call('search_questions',{query})
+      while (!result.hits.some(hit=>hit.id===id) && result.has_next) {
+        query.page++
+        result = await call('search_questions',{query})
+      }
       assert.ok(result.hits.some(hit=>hit.id===id), 'Search miss: '+subject)
+      if (knowledge_id) {
+        const filtered = await call('search_questions',{query:{subject_id:subject,knowledge_id,descendants:false,page:0,page_size:100}})
+        assert.ok(filtered.hits.some(hit=>hit.id===id), 'Knowledge filter miss: '+subject)
+      }
       const locations = await call('list_pdf_locations',{questionId:id})
       assert.ok(locations.length)
       const loc=locations[0]
       assert.equal((await call('open_region_question',{fileId:loc.file_id,sourceKey:loc.source_key,ordinal:loc.ordinal})).id,id)
-      console.log(JSON.stringify({stage:'search_and_location',subject}))
-      if (data.visual) await verifyVisual(subject,loc,data.visual[subject] ?? 0)
+      console.log(JSON.stringify({stage:'search_and_location',subject,knowledge_filter:Boolean(knowledge_id)}))
+      if (data.visual || label) await verifyVisual(label ?? subject,loc,expected_images ?? data.visual?.[subject] ?? 0,analysis_text)
     }
     if (data.composition) {
       const ids=[]
-      for (const id of data.composition_questions ?? Object.values(data.questions)) {
+      for (const id of data.composition_questions ?? samples.map(sample => sample.id)) {
         const {revision}=await call('current_revision',{questionId:id})
         ids.push({revision_id:revision.id,points:{score:revision.content.score,group:'试题',
           part_scores:revision.content.parts.map(part=>part.score)}})
