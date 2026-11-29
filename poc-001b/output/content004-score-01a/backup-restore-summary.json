@@ -1,0 +1,34 @@
+{
+  "initial_real_restore": true,
+  "new_backup_restore_and_active_switch": true,
+  "native_draft_read": true,
+  "native_favorite_read": true,
+  "post_restart_historical_preview_and_rejection": true,
+  "application_backup_name": "CONTENT-004-SCORE-01A.knowbackup",
+  "backup_sha256": "17ed46cca8035122c5d8d0cf4aa66d87ca4a35a877564fd333db4e9ed1d35a13",
+  "backup_bytes": 398186404,
+  "archive_members_verified": 1379,
+  "schema": 9,
+  "backup_format": 1,
+  "business_tables_equal": 43,
+  "resources_equal": 1378,
+  "stable_observations": [
+    "2026-11-29T21:01:22.407852+00:00",
+    "2026-11-29T21:01:23.764545+00:00",
+    "2026-11-29T21:01:42.442175+00:00",
+    "2026-11-29T21:02:23.736731+00:00",
+    "2026-11-29T21:11:46.339466+00:00"
+  ],
+  "state_sha256": "682e88afae4dbe3d4c7dbd11a7fdf7469f3a8a02cda0b19ccc24cb74ad801edb",
+  "business_counts": {
+    "question": 750,
+    "question_revision": 765,
+    "question_occurrence": 752,
+    "paper": 77,
+    "paper_file": 154,
+    "composition": 12,
+    "composition_item": 38,
+    "edit_draft": 1
+  },
+  "original_backup_and_archive_match_declared_hashes": true
+}

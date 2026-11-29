@@ -1,0 +1,66 @@
+{
+  "synthetic_run": [
+    {
+      "items": 1,
+      "paper": {
+        "pages": 1,
+        "images": 1,
+        "blue_pixels": 190383
+      },
+      "answers": {
+        "pages": 2,
+        "images": 1,
+        "blue_pixels": 189453
+      }
+    },
+    {
+      "items": 3,
+      "paper": {
+        "pages": 2,
+        "images": 2,
+        "blue_pixels": 380766
+      },
+      "answers": {
+        "pages": 2,
+        "images": 2,
+        "blue_pixels": 378906
+      }
+    },
+    {
+      "items": 12,
+      "paper": {
+        "pages": 4,
+        "images": 3,
+        "blue_pixels": 571149
+      },
+      "answers": {
+        "pages": 4,
+        "images": 3,
+        "blue_pixels": 568359
+      }
+    },
+    {
+      "missing_attachment_rejected": true,
+      "answer_render_failure_rejected": true,
+      "junction_rejected_before_write": true,
+      "original_pairs_preserved": true,
+      "staging_remnants": 0
+    },
+    {
+      "stage": "score_fixtures",
+      "rejectedMissingConfirmation": true,
+      "confirmationMismatchCases": 10,
+      "invalidSaveCases": 6,
+      "reactInvalidInputs": 8,
+      "explicitZero": true,
+      "customTotal": 8,
+      "practicePair": true,
+      "customPair": true,
+      "singleFixedPractice": true,
+      "sourcePrintWithoutOriginalRejected": true
+    }
+  ],
+  "real_data_counts_are_from_separate_library": true,
+  "historical_rejection_after_restart": true,
+  "historical_pdf_original_total_debt": "25.5 is the known correction-only subtotal, with remaining original values to be verified"
+}

@@ -1,0 +1,69 @@
+{
+  "branch": "content/content-004-score-safety",
+  "baseline": "41bae30278733255e91741e2da20961880c4e16f",
+  "main_baseline": "ccda8e1fba1120f78959f030fdad490fd31ffff3",
+  "d_historical_application_sha": "599a14365ceb6aed2ea1f4b1207cc2b8c4159610",
+  "d_historical_tools_sha": "1471396006f28f8b4ce4e77546799600df311b02",
+  "application_tested_sha": "65c1979090b76da93db779fb6ef95b5c0f014b57",
+  "public_native_helpers_sha": "7d21d6059392cca392bec5fee2daeac542bd7ffe",
+  "windows_app_version": "0.2.1",
+  "windows_exe_sha256": "c25cb478126e28427744e121f2d1952f7f6687fd320484b19bd1d21d0a35b60b",
+  "windows_exe_bytes": 22009856,
+  "application_source_git_blob_sha256": {
+    "poc-001b/src-tauri/src/composition_export.rs": "fd90acc3ed3fcced7250a615512c90145e7728e1c0bb56e6e3fcfae07246898a",
+    "poc-001b/src-tauri/src/db/mod.rs": "2fbc79115ab323a1c3cbd0b8a351554a7388f203da19662bb5e2b2bb9bf3b22d",
+    "poc-001b/src-tauri/src/db/paper_composition.rs": "8738f6f3e591b4976eae0e0ecf772956817727176416e30cc8ec15f461057efe",
+    "poc-001b/src-tauri/src/db/paper_print.rs": "9d122da437ce942ce2dbcb0aeef4465c443b22a7d26d99f40e1d38dce650001b",
+    "poc-001b/src-tauri/src/db/paper_tests.rs": "2f4b8d990a9e2f2af1c1e09e36f6429a75645bbec60b8c0264ffa50cc652cebe",
+    "poc-001b/src-tauri/src/editor_ipc.rs": "8e359e9bda1d499f620bbeec996a0ec74ceb39f1c24797f25ca5e7ee796c34f6",
+    "poc-001b/src-tauri/src/main.rs": "7b3cdbbe41da8e078ebe71f79c69ddf04fb5e6afcfcdd1515534a011e42386dc",
+    "poc-001b/src-tauri/src/paper_reader_ipc.rs": "f0c3194aa1b385376541ac3c87c4a12801eaca4b41631caf534f967c12be03f0",
+    "poc-001b/src/composition-api.ts": "9aa8b81e8744704c633f800081cfbb93fc14be31fd29d5fa74e13ef034863667",
+    "poc-001b/src/composition-paper.tsx": "833f7b2e1aba4aa061a3ccf9f22da82784b41e7119b651f3c76712ad8b36ba88",
+    "poc-001b/src/composition-print-view.tsx": "9b0921008f75eef58394e86cf4f0dcba8f939a32fa8edc42b7d9ab91ba49c7e4",
+    "poc-001b/src/composition-workspace.tsx": "0f8a16a7079942a89fedc77738521e882474a0d2e89cb0b101ffcc28082f8af5",
+    "poc-001b/src/legacy.tsx": "1904bc27b7d7166ecec6136698ec15d7fa0353dd0e1dae157aa8babc22506efe",
+    "poc-001b/src/main.tsx": "7751393eb23194dc91a957004d7e41625b37ad1bd53b6d9ffc2ac8bdac7386a4",
+    "poc-001b/src/paper-print-dialog.tsx": "2a342dca923c1547df8d06bd950eafaaefdb064d7467c11201d50b15baf4a9f0",
+    "poc-001b/src/paper.tsx": "7b07c8c70f0465e7d07ff4cf638b894ca98dc7debadca90ac21dedf718380d43",
+    "poc-001b/src/score-input-value.ts": "0c2ad365297dfb377dbd673078215fc6e942886ae32e5bb53a22de6ddf9bd9b2",
+    "poc-001b/src/score-input.tsx": "9e5f534e9d0bbce999014c006a2d328a263e74a16dd1fa58cfc0d7eade4b7502",
+    "poc-001b/src/search-preview.tsx": "23a310b67ec11465f8d1a18d2504fb7d613f2c2c4ef2ffb6fa27ec39c6ffd503",
+    "poc-001b/src/sqlite-workspace.tsx": "be869e543c652c535172405fcf74bf3a9e0628b618a01ec9a04806eee5d35e66",
+    "poc-001b/src/style.css": "ed6386763066915fc7a471f1f2f951961c59790adc918742a2d0b9f13e29742d",
+    "poc-001b/src/use-composition.ts": "428375fa792937a2eb5cf14a203aba3c5306b27536c3929f14f509b95fe0205d",
+    "poc-001b/tests/score-input.test.ts": "d8098e4312acc76233eac3f46e04a09466d1bba6bba2c9f5c0ce159a3654240c"
+  },
+  "public_changed_tool_git_blob_sha256": {
+    "poc-001b/scripts/content003_native.mjs": "30428d6c51d43a636354d7b7297348496f2e5e33aa733b184af1d084fb082f53",
+    "poc-001b/scripts/content003_paths.mjs": "635ab94dfbe76854aedc11c64e72064eded15f107ad43f5dff2817acbb3b0318",
+    "poc-001b/scripts/content003_target.mjs": "56270d5ec3d09756ab414ff57fd52e0dfbf4bb3e4ad4d82294d018c9959bb5f1",
+    "poc-001b/tests/check-sqlite-pdf.py": "5e2da63b8385b2eebf11b9f44ff7c7f8277556a5991d87b89f55aa12bf4a51f2",
+    "poc-001b/tests/check_pdf.py": "026e929b87e1b50e1a80557cdc7801440b91e010f8c9d60c9e85ec67bb9d5a31",
+    "poc-001b/tests/content004-export-native.mjs": "2782278f606f206881c61d2b912c3d9a30d45da5e5f7c0743419c5fe9680e72d",
+    "poc-001b/tests/content004-score-native.mjs": "18096f3572dbebbd76422f563b76cd67d1d4c2f22b40af49efd1718af4e01b6e",
+    "poc-001b/tests/macos-app-smoke.js": "824679cb7e494074b536e3de5ba356bc9cdcca26a6fc7347b742478ccf24a807",
+    "poc-001b/tests/windows-attachments.mjs": "b35313bcc060aee5069f815a0fe5cec4ba8372e38e69ab09612dff1c81beab28",
+    "poc-001b/tests/windows-composition.mjs": "34c4a99ceb63c255c3875c5dd4f60c9e18130531d95ffd09a3753cfc6ceef241",
+    "poc-001b/tests/windows-sqlite.mjs": "bc0db66dc4521f789f03a4315147c703d7a1689892912ea9391392b82bc38f51",
+    "poc-001b/tests/windows-webview.mjs": "6fc8235892fe54992740013eeb02b941355f40f739e902e15ab6d180b6151cd6"
+  },
+  "private_tool_sha256_by_operation": {
+    "real_windows": {
+      "plan": "206e84ad0abf55d857d38516ec2a2f0fdcf60bb3524b0b713b3e0662f76670fd",
+      "test": "4141ff992a53b9bfd66abff3265dba49d9b9e499e321065a660e40e0e5b1fec4",
+      "runner": "83ca4d72b40efb383338666a4c33ec7d67ae012be01219947f6dca7b0f302f84"
+    },
+    "system_print": {
+      "test": "1a5b96661db0563f213ff4dd4673651afd0638c834afc5f0f7ea516e4acdfa23",
+      "runner": "22b2be37bbc78beb4afc97d9a55c254789c7650a1f1712017f041ee56e6dd1f2",
+      "dialog_observer": "c40a42adae7ec0b382d647824bfd68c522d12ce4c61250b5e3f139a6f6c32fed"
+    },
+    "single_and_demo": {
+      "runner": "929d0427244cc052cc45c3b89c402858b028e4aaff9ff2cfff038a05a499a1c2",
+      "test": "d1e19274c3589ef1354ea7bba1a78baa97025d91a36a615904ff9602e405ad26"
+    }
+  },
+  "test_compatibility_followup_sha": "c511345a882004ceacc88883a3fe87ed8d183b4a",
+  "delivery_head": "See the remote branch ref and final handoff"
+}

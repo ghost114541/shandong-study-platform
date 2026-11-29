@@ -1,0 +1,70 @@
+{
+  "windows": {
+    "integer33": {
+      "requested_mode": "custom_pair",
+      "confirmed_custom_total": 33,
+      "all_rendered_pages_visually_reviewed": true,
+      "answer_separation": true,
+      "answers": {
+        "matched_images": 0,
+        "matched_text_blocks": 6,
+        "pages": 1,
+        "sha256": "14ed42875d352b2de05a37b9d7a490eca2cff128094252f9105e7513991b1539"
+      },
+      "controlled_paths": true,
+      "fixed_revision_count": 3,
+      "paper": {
+        "matched_images": 4,
+        "matched_text_blocks": 0,
+        "pages": 2,
+        "sha256": "94542d731c2d4721759a6b6d58e41f8227b7b173e51d9589ed4b087c83046da4"
+      }
+    },
+    "integer74": {
+      "requested_mode": "custom_pair",
+      "confirmed_custom_total": 74,
+      "all_rendered_pages_visually_reviewed": true,
+      "answer_separation": true,
+      "answers": {
+        "matched_images": 0,
+        "matched_text_blocks": 12,
+        "pages": 2,
+        "sha256": "425d0b695155caad1227dce4fc1c6a4f7094b1d55b068b5ec347cd4aca92ef61"
+      },
+      "controlled_paths": true,
+      "fixed_revision_count": 6,
+      "paper": {
+        "matched_images": 6,
+        "matched_text_blocks": 0,
+        "pages": 3,
+        "sha256": "4ad85ec62cc88d73e6456d73b3a41e85f9dd7a8e4a1138a92ccbf6fb9076aa5a"
+      }
+    },
+    "historical18": {
+      "requested_mode": "practice",
+      "confirmed_custom_total": null,
+      "all_rendered_pages_visually_reviewed": true,
+      "answer_separation": true,
+      "answers": {
+        "matched_images": 0,
+        "matched_text_blocks": 8,
+        "pages": 1,
+        "sha256": "590df350f507412c571d4e7c5e66727f2237bbfd15b658aef099c4d371c28978"
+      },
+      "controlled_paths": true,
+      "fixed_revision_count": 4,
+      "paper": {
+        "matched_images": 6,
+        "matched_text_blocks": 0,
+        "pages": 3,
+        "sha256": "8267f2731dfb46a970e76dec1ed588fabc96ec53a96fde3d6f65260bfa44b0b9"
+      }
+    }
+  },
+  "original_18_point_pair_retained": {
+    "paper": "a1da3b2d80a8040f1c5453bbcf0b3045fad095ed2cd5f5068b0956dbb8a23433",
+    "answers": "f8bfd636a15848580f5175267041364c669631ab6c73a827bea6de4e51375120"
+  },
+  "replacement_original_total_known": false,
+  "practice_outputs_include_original_content_but_omit_app_scores": true
+}

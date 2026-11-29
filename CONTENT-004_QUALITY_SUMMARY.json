@@ -33,5 +33,20 @@
     "complete_analysis": 544,
     "questions": 544,
     "substantive_analysis_checked": 425
+  },
+  "new_fields_scope": "CONTENT-004-C final historical batch (152 added logical questions); also applies to dedup_scope.new_coordinate_aware_stem_checks",
+  "score_01a": {
+    "scope": "software score safeguards only",
+    "logical_questions": 750,
+    "historical_and_current_revisions": 765,
+    "confirmed_integer_totals": 109,
+    "confirmed_fractional_totals_stored_zero": 8,
+    "unverified_positive_integer_totals": 507,
+    "unverified_stored_zero_totals": 126,
+    "integer_totals_with_fractional_parts": 7,
+    "original_score_pending": 633,
+    "confirmed_affected_minimum": 15,
+    "formal_human_review_count": 0,
+    "risk": "OPEN"
   }
 }

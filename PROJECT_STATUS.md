@@ -1,3 +1,9 @@
+# CONTENT-004-SCORE-01A 分值安全
+
+D 内容建设由用户转达独立验收结论 **CONDITIONAL PASS**，题量 750 道、765 条修订与 45 套软件内合格完整试卷。SCORE-01A 在独立分支上处理整数输入和输出安全。正式小数计分仍 OPEN，SCORE-01B 待独立审查与授权。
+
+[专项报告](CONTENT-004_SCORE_01A_REPORT.md) · [验收矩阵](CONTENT-004_SCORE_01A_TEST_RESULTS.md) · [精确迁移设计](CONTENT-004_SCORE_MIGRATION_DESIGN.md)
+
 # CONTENT-004-D 剩余建设（2026-11-29）
 
 实际恢复后的 Windows 活动库达到 **750 道独立逻辑题、45 套软件内合格完整试卷**，九科配额达标。D-2 净增 49 道、资格增加 4 套，D-3 净增 44 道、资格增加 2 套。原生抽检累计九科 27 道，稳定备份与实际恢复通过。等待网页端独立复验及分值安全专项安排。

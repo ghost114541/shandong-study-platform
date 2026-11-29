@@ -40,3 +40,7 @@
 [证据目录](poc-001b/output/content004-d-final/) · [D 部分验收历史](https://github.com/ghost114541/shandong-study-platform/blob/2c10e481f1c4f4af79123231fe68895269a0d3c4/CONTENT-004_D_TEST_RESULTS.md)
 
 D 部分检查点保留 **PARTIAL**。当时 657/750 道、39/45 套，九科 18/27 道抽检，试卷和学科配额失败仍保留在历史矩阵。D-1 新增 55 道的逐修订核对证据继续有效。正式分值软件修复、正式人工审核及多知识点组合筛选仍开放。
+
+## 独立验收与分值防护追加记录
+
+用户已转达 D 内容建设独立验收为 **CONDITIONAL PASS**，D 内容建设完成。上表保留 D 当时的执行状态。分值防护的 35 项新检查见 [SCORE-01A 验收矩阵](CONTENT-004_SCORE_01A_TEST_RESULTS.md)。C-P1-SCORE-01 保持 OPEN，精确分值协议待单独批准。

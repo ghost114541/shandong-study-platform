@@ -1,0 +1,29 @@
+{
+  "tested_application_source_sha": "65c1979090b76da93db779fb6ef95b5c0f014b57",
+  "tested_native_helpers_sha": "7d21d6059392cca392bec5fee2daeac542bd7ffe",
+  "windows_typescript_tests_tree_sha": "c511345a882004ceacc88883a3fe87ed8d183b4a",
+  "rust_library_passed": 72,
+  "rust_application_passed": 9,
+  "typescript_passed": 39,
+  "node_passed": 16,
+  "python_passed": 35,
+  "vite_build_and_typecheck_passed": true,
+  "windows_release_mode_no_bundle_built": true,
+  "windows_single_paper_and_answers_practice": true,
+  "legacy_demo_a4_and_pagination": {
+    "paper_pages": 1,
+    "answer_pages": 1,
+    "long_paper_pages": 5
+  },
+  "windows_source_print_dialog_opened_and_canceled": true,
+  "windows_source_print_rejects_request_outside_prepared_reader": true,
+  "windows_source_print_spool_not_retested": true,
+  "original_export_missing_content_reproduction": "HISTORICAL PARTIAL RETAINED",
+  "historic_attachment_and_favorites_full_scripts": "PREEXISTING ENVIRONMENT BLOCKER RETAINED",
+  "physical_apple_silicon": "BLOCKED",
+  "github_actions": {
+    "automatic_push_trigger_includes_this_branch": false,
+    "manual_dispatch_requested": false,
+    "branch_runs_before_delivery_push": 0
+  }
+}
