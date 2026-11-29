@@ -142,10 +142,11 @@ export async function upgradeRegression({ out, profile, database, start, close, 
   for (const [label, kind] of [['题卷预览', 'paper'], ['答案卷预览', 'answers']]) {
     await click(label)
     await status('正在预览 SQLite 修订 #' + current.id)
-    await click('导出当前 PDF')
+    await click('导出无计分 PDF')
     const filename = 'revision-' + current.id + '-' + kind + '.pdf'
     await status(filename)
-    const pdf = readFileSync(join(profile, 'pdf', filename))
+    const path = await evaluate("document.querySelector('.status p').textContent.replace('PDF 已保存到 ', '')")
+    const pdf = readFileSync(path)
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-')
     writeFileSync(join(out, filename), pdf)
   }

@@ -43,7 +43,7 @@ def inspect_pdf(source, target, expected=0, answers=False):
             left, top, right, bottom = (float(word.attrib[key]) for key in ("xMin", "yMin", "xMax", "yMax"))
             assert -1 <= left <= right <= width + 1 and -1 <= top <= bottom <= height + 1, (target, word.text, word.attrib)
     assert not any(label in text for label in (
-        "试卷库", "数据管理", "导出当前 PDF", "存在可恢复草稿", "查看可恢复草稿",
+        "试卷库", "数据管理", "导出无计分 PDF", "导出当前 PDF", "存在可恢复草稿", "查看可恢复草稿",
     )), target
     details = {}
     if expected:
@@ -111,7 +111,7 @@ def inspect_outputs(report, output):
             except (AssertionError, OSError, subprocess.CalledProcessError) as error:
                 failures[name] = str(error)
     (output / "pdf-summary.json").write_text(json.dumps(evidence, indent=2) + "\n")
-    pdf_root = Path(results["single"]).parent
+    pdf_root = Path(results["single"]).parent.parent
     expected_batches = {Path(pair["paper"]).parent for pair in results["pairs"].values()}
     if tables:
         expected_batches.add(Path(tables["pair"]["paper"]).parent)
