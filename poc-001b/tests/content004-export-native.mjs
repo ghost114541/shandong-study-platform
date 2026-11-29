@@ -15,6 +15,16 @@ const table = {type:'table',content:[['TABLEHEADER','TABLEVALUE'],['TABLEROW','T
   ({type:'tableRow',content:values.map(text => ({type:i ? 'tableCell' : 'tableHeader',content:[paragraph(text)]}))}))}
 const settings = {scope:'Synthetic acceptance', groups:['原创合成'], gap_mm:4, answer_space_mm:0}
 
+export function pairRequest(preview) {
+  const entries = preview.paper.entries.map(({revision_id, score, parts}) => ({
+    revision_id, score, part_scores: parts.map(part => part.score),
+  }))
+  const { id } = preview.paper
+  return {id, identity:preview.identity, confirmed:true, scoring:{mode:'custom_pair', confirmation:{
+    paper_id:id, identity:preview.identity, entries, total:entries.reduce((sum, entry) => sum + entry.score, 0),
+  }}}
+}
+
 export async function runExportFixtures({call, image, root, workspace}) {
   const source = join(workspace, 'source-image.png')
   runCheck('generate', source)
@@ -62,7 +72,7 @@ export async function runExportFixtures({call, image, root, workspace}) {
     assert.deepEqual(preview.paper.entries[0].main, originals[0].stem)
     assert.deepEqual(preview.answers.entries[0].analysis, originals[0].analysis)
     assert.equal(preview.paper.entries[0].parts.length,2)
-    const draft = {id,identity:preview.identity,confirmed:true}
+    const draft = pairRequest(preview)
     drafts.push(draft)
     const result = await call('export_composition',draft)
     const paper = controlledCompositionPdf(root,result.paper,'paper.pdf')
@@ -98,7 +108,7 @@ export async function runExportFixtures({call, image, root, workspace}) {
   const {header} = await call('save_composition',{draft:{title:'Synthetic rejected answer PDF',settings,
     items:[{revision_id:broken.id,points:{score:6,group:settings.groups[0],part_scores:[]}}]}})
   const brokenPreview = await call('preview_composition',{id:header.id})
-  await assert.rejects(call('export_composition',{id:header.id,identity:brokenPreview.identity,confirmed:true}),
+  await assert.rejects(call('export_composition',pairRequest(brokenPreview)),
     /打印视图准备失败/)
   assert.deepEqual(tree(),before)
 

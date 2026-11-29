@@ -31,7 +31,7 @@ def check(folder, name, render_dir):
         text = re.sub(r"\s+", "", "".join(texts))
         for label in LABELS:
             assert f"（{label}）" in text or f"({label})" in text, label
-        assert "总分40分" in text
+        assert "无计分练习" in text and "总分40分" not in text
         for marker in ("顶点(2,-1)", "对称轴x=2", "v=at=6", "CaCl"):
             assert (marker in text) == (name == "answers.pdf"), marker
         if name == "paper-long.pdf":

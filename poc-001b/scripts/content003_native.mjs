@@ -178,8 +178,8 @@ async function verifyVisual(subject, location, expectedImages, analysisText) {
 }
 
 try {
-  assert.ok(['restore','backup','preview','import','verify','annotate','correct-analysis','probe','export-fixtures'].includes(operation))
-  const manifest = ['probe','export-fixtures'].includes(operation) ? null :
+  assert.ok(['restore','backup','preview','import','verify','annotate','correct-analysis','probe','export-fixtures','score-fixtures'].includes(operation))
+  const manifest = ['probe','export-fixtures','score-fixtures'].includes(operation) ? null :
     controlledPath(privateRoot, manifestArg, {missing:operation === 'backup'})
   const registry = registryArg ? controlledPath(privateRoot, registryArg) : undefined
   if (['import','annotate','correct-analysis'].includes(operation)) assert.ok(registry, 'Private registry required')
@@ -204,6 +204,14 @@ try {
     assert.equal(targetGuard.identifier, 'org.shandong-study.content004-export-isolated')
     const { runExportFixtures } = await import('../tests/content004-export-native.mjs')
     await runExportFixtures({call, image, root:targetGuard.expected, workspace:privateRoot})
+  } else if (operation === 'score-fixtures') {
+    assert.equal(targetGuard.identifier, 'org.shandong-study.content004-score-01a-isolated')
+    assert.equal(targetGuard.expected, targetGuard.library(targetGuard.profile), 'Use the blank synthetic profile before real restore')
+    assert.equal((await call('list_compositions')).length, 0, 'Expected empty synthetic library')
+    const { runExportFixtures } = await import('../tests/content004-export-native.mjs')
+    await runExportFixtures({call, image, root:targetGuard.expected, workspace:privateRoot})
+    const { runScoreFixtures } = await import('../tests/content004-score-native.mjs')
+    await runScoreFixtures({call, ev, root:targetGuard.expected})
   } else if (operation === 'probe') {
     console.log(JSON.stringify({stage:'verified_identity'}))
   } else if (operation === 'backup') {
@@ -293,7 +301,7 @@ try {
           JSON.stringify(preview), {flag:'wx'})
       }
       controlledPath(targetGuard.expected, join(targetGuard.expected,'pdf'), {missing:true,type:'directory'})
-      const result=await call('export_composition',{id:header.id,identity:preview.identity,confirmed:true})
+      const result=await call('export_composition',{id:header.id,identity:preview.identity,confirmed:true,scoring:{mode:'practice'}})
       if (evidence) {
         writeFileSync(controlledPath(evidence, join(evidence, 'returned-paths.json'), {missing:true}),
           JSON.stringify(result), {flag:'wx'})

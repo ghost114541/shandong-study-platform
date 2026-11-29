@@ -43,7 +43,7 @@ export async function schemaThreeUpgrade({ database, out, start, close, evaluate
   await capture('desktop-migrated-base64')
   await click('题卷预览')
   await waitFor(() => evaluate("document.querySelector('.paper img')?.naturalWidth === 170"), '旧内嵌 PNG 题卷')
-  await click('导出当前 PDF')
+  await click('导出无计分 PDF')
   await waitFor(() => evaluate("document.querySelector('.status')?.textContent.includes('PDF 已保存')"), '旧 SQLite PDF')
   await close()
   writeFileSync(join(out, 'schema-three-upgrade.json'), JSON.stringify({
@@ -112,7 +112,7 @@ export async function attachmentRegression({ out, profile, database, start, clos
     `document.querySelector('.paper')?.getAttribute('aria-label') === ${JSON.stringify(mode)}`), mode)
   const waitPaperImage = () => waitFor(() => evaluate("document.querySelector('.paper img')?.naturalWidth === 170"), '纸面 PNG 已解码')
   const blocked = async (reason, destination) => {
-    await click('导出当前 PDF')
+    await click('导出无计分 PDF')
     await waitFor(() => evaluate(`document.querySelector('.status [role=alert]')?.textContent.includes(${JSON.stringify(reason)})`), reason)
     assert.equal(existsSync(destination), false)
   }
@@ -199,16 +199,17 @@ export async function attachmentRegression({ out, profile, database, start, clos
   writeFileSync(file, bytes)
   console.log('DEV005-T10/T12 PASS: pending actual IPC, corrupted bytes after DOM decode, corrupted preview, and missing file all blocked final PDF')
 
-  for (const [mode, destination, name] of [
-    ['题卷', paperPath, 'attachment-paper.pdf'], ['答案卷', answerPath, 'attachment-answers.pdf'],
+  for (const [mode, name] of [
+    ['题卷', 'attachment-paper.pdf'], ['答案卷', 'attachment-answers.pdf'],
   ]) {
     await click('编辑试题')
     await click(mode + '预览')
     await waitMountedPaper(mode)
     await waitPaperImage()
-    await click('导出当前 PDF')
+    await click('导出无计分 PDF')
     await status('PDF 已保存')
-    const pdf = readFileSync(destination)
+    const path = await evaluate("document.querySelector('.status p').textContent.replace('PDF 已保存到 ', '')")
+    const pdf = readFileSync(path)
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-')
     writeFileSync(join(out, name), pdf)
   }

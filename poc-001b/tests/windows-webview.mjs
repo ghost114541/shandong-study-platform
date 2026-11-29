@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { sqliteRegression } from './windows-sqlite.mjs'
 import { knowledgeRegression, upgradeRegression } from './windows-knowledge.mjs'
@@ -182,22 +182,23 @@ async function legacyRegression() {
   await start()
   assert.equal(await evaluate("document.querySelector('.tiptap img').naturalWidth > 0"), true)
   await snapshot('desktop-editor')
-  await click('题卷预览')
-  await click('导出当前 PDF')
-  await status('paper.pdf')
-  await click('答案卷预览')
-  await snapshot('desktop-answers')
-  await click('导出当前 PDF')
-  await status('answers.pdf')
-  await click('题卷预览')
-  await evaluate("document.querySelector('.mode-bar input[type=checkbox]').click()")
-  await click('导出当前 PDF')
-  await status('paper-long.pdf')
-  for (const name of ['paper.pdf', 'answers.pdf', 'paper-long.pdf']) {
-    const pdf = readFileSync(join(profile, 'pdf', name))
+  const singlePdf = async (name) => {
+    await click('导出无计分 PDF')
+    await status(name)
+    const path = await evaluate("document.querySelector('.status p').textContent.replace('PDF 已保存到 ', '')")
+    assert.equal(basename(path), name)
+    const pdf = readFileSync(path)
     assert.ok(pdf.subarray(0, 5).equals(Buffer.from('%PDF-')))
     writeFileSync(join(out, name), pdf)
   }
+  await click('题卷预览')
+  await singlePdf('paper.pdf')
+  await click('答案卷预览')
+  await snapshot('desktop-answers')
+  await singlePdf('answers.pdf')
+  await click('题卷预览')
+  await evaluate("document.querySelector('.mode-bar input[type=checkbox]').click()")
+  await singlePdf('paper-long.pdf')
   console.log('Three real WebView2 PrintToPdf exports')
   await click('编辑试题')
   await evaluate("document.querySelector('.tiptap p').click(); document.querySelector('.tiptap [data-type=\"inline-math\"]').click()")

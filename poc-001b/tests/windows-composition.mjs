@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
+import { pairRequest } from './content004-export-native.mjs'
 
 const probe = (command, path, ...args) => execFileSync('python', ['tests/sqlite-probe.py', command, path, ...args], { encoding: 'utf8' })
 async function ipc(evaluate, command, args = {}) {
@@ -99,8 +100,8 @@ export async function compositionRegression(h) {
     await evaluate(element + '.click()')
   }
   const field = async (selector, value) => evaluate(
-    '(() => { const box = ' + query(selector) + '; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box, '
-      + JSON.stringify(String(value)) + '); box.dispatchEvent(new Event("input", { bubbles:true })); })()',
+    '(() => { const box = ' + query(selector) + '; box.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box, '
+      + JSON.stringify(String(value)) + '); box.dispatchEvent(new Event("input", { bubbles:true })); box.blur(); })()',
   )
   const text = (selector) => evaluate(query(selector) + '?.innerText')
   const readyText = (selector, fragment, timeout) =>
@@ -203,9 +204,9 @@ export async function compositionRegression(h) {
   await field('.composition-fields label:nth-child(1) input', originalTitle)
   await field('.composition-fields label:nth-child(2) input', '数学、物理、化学')
   await field('.composition-fields label:nth-child(3) input', 45)
-  await field('.composition-items li:nth-child(1) input[type=number]', 7)
-  await field('.composition-items li:nth-child(2) input[type=number]', 5)
-  await readyText('.composition-workspace', '总分 24 分')
+  await field('.composition-items li:nth-child(1) input[aria-label^=小问]', 7)
+  await field('.composition-items li:nth-child(2) input[aria-label=整题分值]', 5)
+  await readyText('.composition-workspace', '分值合计 24 分')
   await evaluate("document.querySelector('.composition-items li:first-child summary').click()")
   await readyText('.composition-items li:first-child details', '物理共享材料仅此一次')
   await evaluate("document.querySelector('.composition-items li:first-child summary').click()")
@@ -232,7 +233,7 @@ export async function compositionRegression(h) {
   await start()
   await click('自定义组卷')
   await pick('[data-composition-id="' + saved.id + '"]')
-  await readyText('.composition-workspace', '总分 24 分')
+  await readyText('.composition-workspace', '分值合计 24 分')
   assert.deepEqual(await read(saved.id), original)
   assert.deepEqual(await ids(), [physics.id, math.id, chemistry.id])
   await snapshot('desktop-reopened-composition')
@@ -248,7 +249,9 @@ export async function compositionRegression(h) {
   assert.doesNotMatch(await text('.composition-paper'), /物理共享材料|数学原题固定题干|新版/)
   await evaluate("document.querySelector('.composition-paper').scrollIntoView({block:'start'})")
   await snapshot('desktop-answers-preview')
-  await click('导出双 PDF')
+  await evaluate("[...document.querySelectorAll('summary')].find(n=>n.textContent==='自定义整数计分').click()")
+  await evaluate("[...document.querySelectorAll('fieldset')].find(n=>n.querySelector('legend')?.textContent==='本次双 PDF 的计分确认').querySelectorAll('input[type=checkbox]').forEach(n=>n.click())")
+  await click('导出自定义计分双 PDF')
   await readyText('.image-warnings', '170 × 100')
   assert.equal(batches().length, 0)
   await click('确认并导出')
@@ -304,29 +307,29 @@ export async function compositionRegression(h) {
   await click('生成双卷预览')
   await readyText('.composition-workspace [role=alert]', '预览响应与当前组卷不一致')
   assert.equal(await evaluate("!!document.querySelector('.composition-paper')"), false)
-  await assert.rejects(call('export_composition', { id: next.id, identity: oldPreview.identity, confirmed: true }), /预览不一致/)
+  await assert.rejects(call('export_composition', { ...pairRequest(oldPreview), id: next.id }), /预览不一致/)
   await assert.rejects(call('composition_print_payload', { token: 'wrong-window' }), /打印快照只能/)
   await assert.rejects(call('composition_print_ready', { token: 'wrong-window', identity: oldPreview.paper.identity, failure: null }), /错误的窗口/)
   renameSync(blob, blob + '.backup')
   try {
-    await assert.rejects(call('export_composition', { id: saved.id, identity: oldPreview.identity, confirmed: true }), /缺失|不存在|找不到/)
+    await assert.rejects(call('export_composition', pairRequest(oldPreview)), /缺失|不存在|找不到/)
     const corrupt = Buffer.from(readFileSync(blob + '.backup'))
     corrupt[corrupt.length - 1] ^= 0xff
     writeFileSync(blob, corrupt)
-    await assert.rejects(call('export_composition', { id: saved.id, identity: oldPreview.identity, confirmed: true }), /SHA-256/)
+    await assert.rejects(call('export_composition', pairRequest(oldPreview)), /SHA-256/)
   } finally {
     if (existsSync(blob)) unlinkSync(blob)
     renameSync(blob + '.backup', blob)
   }
   assert.deepEqual(batches(), firstBatch)
-  const again = await call('export_composition', { id: saved.id, identity: oldPreview.identity, confirmed: true })
+  const again = await call('export_composition', pairRequest(oldPreview))
   assert.ok(existsSync(again.paper) && existsSync(again.answers) && batches().length === 2)
   assert.equal(stemText((await read(saved.id)).items[1].question.revision), stemText(math))
   const existing = batches()
   const debug = await pauseSecondPrintTarget(port)
   try {
     const exportAttempt = assert.rejects(
-      call('export_composition', { id: saved.id, identity: oldPreview.identity, confirmed: true }),
+      call('export_composition', pairRequest(oldPreview)),
       /打印视图未就绪/,
     )
     await Promise.all([
@@ -341,7 +344,7 @@ export async function compositionRegression(h) {
   renameSync(pdfRoot, pdfRoot + '.test-backup')
   try {
     writeFileSync(pdfRoot, 'Synthetic output access failure.')
-    await assert.rejects(call('export_composition', { id: saved.id, identity: oldPreview.identity, confirmed: true }), /无法创建 PDF 导出目录/)
+    await assert.rejects(call('export_composition', pairRequest(oldPreview)), /无法创建 PDF 导出目录/)
   } finally {
     if (existsSync(pdfRoot)) unlinkSync(pdfRoot)
     renameSync(pdfRoot + '.test-backup', pdfRoot)
@@ -378,8 +381,8 @@ export async function compositionRegression(h) {
       await click('生成双卷预览')
       await waitFor(() => evaluate('[...document.querySelectorAll(".composition-paper img")].filter(i=>i.complete && i.naturalWidth).length === ' + size), '性能预览 ' + size, 30000)
     })
-    const identity = (await preview(stored.header.id)).identity
-    const [exportMs, output] = await elapsed(() => call('export_composition', { id: stored.header.id, identity, confirmed: true }))
+    const print = await preview(stored.header.id)
+    const [exportMs, output] = await elapsed(() => call('export_composition', pairRequest(print)))
     const memory = JSON.parse(execFileSync('powershell.exe', ['-NoProfile', '-Command',
       '$taskPid=' + pid() + '; $children=@(Get-CimInstance Win32_Process); $ids=@($taskPid); for($i=0;$i -lt $ids.Count;$i++){ $ids+=@($children | Where-Object ParentProcessId -eq $ids[$i] | Select-Object -ExpandProperty ProcessId) }; $p=Get-Process -Id $ids -ErrorAction SilentlyContinue; @{ appMiB=[Math]::Round(($p | Where-Object Id -eq $taskPid).WorkingSet64 / 1MB,1); familyMiB=[Math]::Round(($p | Measure-Object WorkingSet64 -Sum).Sum / 1MB,1)} | ConvertTo-Json -Compress'],
     { encoding: 'utf8' }))

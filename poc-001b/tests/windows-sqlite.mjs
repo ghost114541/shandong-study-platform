@@ -16,10 +16,11 @@ export async function sqliteRegression(harness) {
     assert.ok(await evaluate("document.querySelector('.paper')?.textContent.includes('知卷试题')"))
     if (kind === 'paper') await waitFor(() => evaluate("document.querySelector('.paper img')?.naturalWidth === 170"), '题卷图片完成加载')
     await snapshot(kind + '-revision-' + revision)
-    await click('导出当前 PDF')
+    await click('导出无计分 PDF')
     const name = `revision-${revision}-${kind}.pdf`
     await status(name)
-    const bytes = readFileSync(join(profile, 'pdf', name))
+    const path = await evaluate("document.querySelector('.status p').textContent.replace('PDF 已保存到 ', '')")
+    const bytes = readFileSync(path)
     assert.equal(bytes.subarray(0, 5).toString(), '%PDF-')
     writeFileSync(join(out, name), bytes)
   }

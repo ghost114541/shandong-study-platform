@@ -31,7 +31,7 @@
     await click('旧版 JSON 演示')
     await click('题卷预览')
     let begin = performance.now()
-    await click('导出当前 PDF')
+    await click('导出无计分 PDF')
     const status = await wait('single PDF', () => document.querySelector('.status')?.textContent.match(/PDF 已保存到 (.+)/))
     const single = status[1]
     timings.singleMs = elapsed(begin)
@@ -39,7 +39,7 @@
     const faults = {}
     const exerciseFaults = window.__knowpaperPrintFaults === true
     if (exerciseFaults) {
-      const singleRequest = { kind: 'paper', longSample: false, revisionId: null }
+      const singleRequest = { kind: 'paper', longSample: false, demo: true }
       faults.start = await reject('export_pdf', singleRequest)
       check(faults.start.includes('无法开始打印'), faults.start)
       begin = performance.now()
@@ -58,7 +58,7 @@
           path => ({ path }), error => ({ error: String(error) }),
         )
         if (result.path) {
-          check(result.path === single, 'retry wrote an unexpected file')
+          check(result.path !== single && result.path.endsWith('/paper.pdf'), 'retry wrote an unexpected file')
           break
         }
         check(result.error.includes('重新打开知卷') && elapsed(begin) < 15_000, result.error)
@@ -75,16 +75,22 @@
       const preview = await invoke('preview_composition', { id })
       check(preview.paper.entries.length === count && preview.answers.entries.length === count, 'wrong snapshot size')
       if (count === 20) {
-        const rejected = await invoke('export_composition', { id, identity: 'wrong-identity', confirmed: true })
+        const rejected = await invoke('export_composition', { id, identity: 'wrong-identity', confirmed: true, scoring: { mode: 'practice' } })
           .then(() => false, () => true)
         check(rejected, 'snapshot mismatch accepted')
         if (exerciseFaults) {
-          faults.closedAnswer = await reject('export_composition', { id, identity: preview.identity, confirmed: true })
+          faults.closedAnswer = await reject('export_composition', { id, identity: preview.identity, confirmed: true, scoring: { mode: 'practice' } })
           check(faults.closedAnswer.includes('打印窗口已关闭'), faults.closedAnswer)
         }
       }
       begin = performance.now()
-      const result = await invoke('export_composition', { id, identity: preview.identity, confirmed: true })
+      const entries = preview.paper.entries.map(({ revision_id, score, parts }) => ({
+        revision_id, score, part_scores: parts.map((part) => part.score),
+      }))
+      const confirmation = { paper_id: id, identity: preview.identity, entries,
+        total: entries.reduce((sum, entry) => sum + entry.score, 0) }
+      const result = await invoke('export_composition', { id, identity: preview.identity, confirmed: true,
+        scoring: { mode: 'custom_pair', confirmation } })
       check(result.paper && result.answers, 'PDF pair incomplete')
       pairs[count] = result
       timings['pair' + count + 'Ms'] = elapsed(begin)
@@ -106,7 +112,7 @@
         check(mathBase && getComputedStyle(mathBase).whiteSpace === 'nowrap',
           'KaTeX must keep the tokens within each formula group together')
         await wait('table attachments ready', () => !document.querySelector('.paper .attachment-notice'))
-        await click('导出当前 PDF')
+        await click('导出无计分 PDF')
         const saved = await wait('table ' + kind + ' PDF', () =>
           document.querySelector('.status')?.textContent.match(/PDF 已保存到 (.+)/))
         tables[kind] = saved[1]
@@ -114,7 +120,7 @@
       const { id } = tablePaper
       const preview = await invoke('preview_composition', { id })
       check(preview.paper.entries.length === 20 && preview.answers.entries.length === 20, 'wrong table snapshot size')
-      tables.pair = await invoke('export_composition', { id, identity: preview.identity, confirmed: true })
+      tables.pair = await invoke('export_composition', { id, identity: preview.identity, confirmed: true, scoring: { mode: 'practice' } })
     }
 
     await click('试卷库')

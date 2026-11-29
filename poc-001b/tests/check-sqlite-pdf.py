@@ -13,7 +13,7 @@ def check(path, expected, omitted, render_dir, paper=False):
         page = pdf[0]
         assert abs(page.rect.width - 595.28) < 2 and abs(page.rect.height - 841.89) < 2
         text = re.sub(r"\s+", "", page.get_text())
-        for token in ("知卷试题", "总分10分", "第1题", "数学", "（1.1）4分", "（1.2）6分", *expected):
+        for token in ("知卷试题", "无计分练习", "第1题", "数学", "（1）", "（2）", *expected):
             assert token in text, (path.name, token, text)
         for token in omitted:
             assert token not in text, (path.name, token)

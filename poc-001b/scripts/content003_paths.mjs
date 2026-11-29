@@ -54,8 +54,7 @@ export function privateDirectory(path, repository = repositoryRoot) {
   return verified
 }
 
-export function controlledCompositionPdf(library, path, filename) {
-  assert.ok(filename === 'paper.pdf' || filename === 'answers.pdf', 'Unexpected PDF role')
+function controlledPdf(library, path) {
   // Rust canonicalizes the active library. On Windows the IPC path can therefore
   // use the extended drive spelling for the same directory seen by Node.
   if (process.platform === 'win32' && /^\\\\\?\\[a-z]:\\/i.test(path)) {
@@ -69,8 +68,21 @@ export function controlledCompositionPdf(library, path, filename) {
   assert.ok(isAbsolute(path), 'Expected an absolute PDF path')
   const pdf = controlledPath(library, resolve(library, 'pdf'), {type:'directory'})
   const output = controlledPath(pdf, path)
-  const parts = relative(pdf, output).split(sep)
+  return { output, parts: relative(pdf, output).split(sep) }
+}
+
+export function controlledCompositionPdf(library, path, filename) {
+  assert.ok(filename === 'paper.pdf' || filename === 'answers.pdf', 'Unexpected PDF role')
+  const { output, parts } = controlledPdf(library, path)
   assert.ok(parts.length === 2 && /^composition-[a-f0-9]{12}-[a-z0-9]+$/i.test(parts[0]) &&
     parts[1] === filename, 'Unexpected composition PDF path')
+  return output
+}
+
+export function controlledSinglePdf(library, path, filename) {
+  assert.match(filename, /^revision-[1-9][0-9]*-(paper|answers)\.pdf$/)
+  const { output, parts } = controlledPdf(library, path)
+  assert.ok(parts.length === 2 && /^single-[a-z0-9]+$/i.test(parts[0]) &&
+    parts[1] === filename, 'Unexpected single-question PDF path')
   return output
 }
