@@ -93,18 +93,15 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
 
   async function systemPrint() {
     setError('')
-    if (nativePdf) {
-      const range = pageRange()
-      if (!range) return
-      setBusy(true)
-      try { await invoke('show_source_print_dialog', { fileId, ...range }) }
-      catch (reason) { if (active.current) setError(describeError(reason)) }
-      finally { if (active.current) setBusy(false) }
-      return
-    }
-    document.body.classList.add('printing-source-pdf')
-    try { await invoke('show_source_print_dialog') }
-    catch (reason) { if (active.current) setError(describeError(reason)) }
+    const range = pageRange()
+    if (!range) return
+    setBusy(true)
+    if (!nativePdf) document.body.classList.add('printing-source-pdf')
+    try { await invoke('show_source_print_dialog', { fileId, ...range }) }
+    catch (reason) {
+      document.body.classList.remove('printing-source-pdf')
+      if (active.current) setError(describeError(reason))
+    } finally { if (active.current) setBusy(false) }
   }
 
   return <>
@@ -126,7 +123,7 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
         </div>
       </form>
     </dialog>
-    {pages.length > 0 && <div className="source-print-pages" aria-hidden="true">
+    {pages.length > 0 && <div className="source-print-pages" data-file-id={fileId} data-first={Number(start)} data-last={Number(end)} aria-hidden="true">
       {pages.map((url) => <div key={url}><img src={url} alt="" /></div>)}
     </div>}
   </>

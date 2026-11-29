@@ -235,9 +235,39 @@ pub async fn show_source_print_dialog(
     last: Option<u32>,
 ) -> Result<()> {
     main_window(&window)?;
+    #[cfg(any(windows, target_os = "macos"))]
+    let (file_id, first, last) = match (file_id, first, last) {
+        (Some(id), Some(first), Some(last))
+            if first > 0 && last >= first && last - first < 100 => (id, first, last),
+        _ => return Err(error("请选择原卷和有效打印范围，每批最多 100 页。")),
+    };
     #[cfg(windows)]
     {
-        let _ = (file_id, first, last);
+        let selected = file_id.clone();
+        database(window.app_handle().clone(), move |db| db.paper_pdf(&selected).map(|_| ())).await?;
+        let expected = serde_json::json!([file_id, first, last, last - first + 1]);
+        let script = format!(r#"(() => {{
+            const [id, first, last, count] = {expected};
+            const pages = document.querySelector('.reader-workspace .source-print-pages');
+            if (!document.body.classList.contains('printing-source-pdf') || !pages
+                || pages.dataset.fileId !== id || Number(pages.dataset.first) !== first
+                || Number(pages.dataset.last) !== last) return false;
+            const images = [...pages.querySelectorAll('img')];
+            return images.length === count && images.every(img => img.complete && img.naturalWidth > 0);
+        }})()"#);
+        let (sender, verified) = tokio::sync::oneshot::channel();
+        let sender = std::sync::Mutex::new(Some(sender));
+        window.eval_with_callback(script, move |result| {
+            if let Ok(mut sender) = sender.lock() {
+                if let Some(sender) = sender.take() {
+                    let _ = sender.send(result);
+                }
+            }
+        }).map_err(|err| error(err.to_string()))?;
+        if tokio::time::timeout(std::time::Duration::from_secs(5), verified).await
+            .ok().and_then(|result| result.ok()).as_deref() != Some("true") {
+            return Err(error("请先在原卷阅读器准备并核对打印页面。"));
+        }
         use webview2_com::Microsoft::Web::WebView2::Win32::{
             ICoreWebView2_16, COREWEBVIEW2_PRINT_DIALOG_KIND_SYSTEM,
         };
@@ -260,12 +290,6 @@ pub async fn show_source_print_dialog(
     }
     #[cfg(target_os = "macos")]
     {
-        let (Some(file_id), Some(first), Some(last)) = (file_id, first, last) else {
-            return Err(error("请选择原卷和打印页范围。"));
-        };
-        if first == 0 || last < first || last - first >= 100 {
-            return Err(error("请选择有效的打印范围，每批最多 100 页。"));
-        }
         let (_, bytes) = database(window.app_handle().clone(), move |db| db.paper_pdf(&file_id)).await?;
         crate::pdf::macos::source_print(window, bytes, first, last).await.map_err(error)
     }

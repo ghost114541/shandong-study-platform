@@ -165,3 +165,8 @@ textarea { display: block; width: 100%; min-height: 90px; margin: 6px 0 12px; }
 @media (max-width: 720px) {
   .composition-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+@media print {
+  .composition-workspace > .composition-layout,
+  .composition-workspace > section > :not(.composition-paper) { display: none !important; }
+}
