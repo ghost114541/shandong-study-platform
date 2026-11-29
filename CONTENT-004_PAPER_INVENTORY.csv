@@ -21,7 +21,7 @@ a01953090bb45248fbde401758b1a50e,chinese,2024,全国,2024 全国甲卷语文,2,1
 dab834a73bff4ffbea8079d980a9b340,chinese,2024,山东,2024 新课标Ⅰ卷语文（山东适用）,2,1,1,0,complete,partial,yes,,
 95886c9fa26fc82f5119e0b8358f73fa,chinese,2024,全国新高考Ⅱ卷（非山东）,2024 新高考Ⅱ卷语文,2,1,1,0,complete,partial,yes,,
 328f502c0c8e2df232cc4e4d3299331f,chinese,2025,全国,2025年全国高考语文全国一卷,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
-dd5b9767751499e236dd4ca2d3249349,chinese,2025,全国,2025年全国高考语文全国二卷,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
+dd5b9767751499e236dd4ca2d3249349,chinese,2025,全国,2025年全国高考语文全国二卷,2,1,1,0,qualification_pending,partial,no,,逐题核对入库范围。整卷仍按既有待核状态登记。
 384a02d422d40d16a33b1dd731afa6b4,english,2022,全国,2022 全国乙卷英语纸面练习选录,2,1,1,0,missing_required_material,partial,no,audio_not_in_app,已核验所选题目，整卷继续待核
 280c41ec6b7ea24e38f419a75bdb5102,english,2024,全国,2024 全国甲卷英语（纸面练习）,2,1,1,0,missing_required_material,partial,no,audio_not_in_app,仅供纸面练习，适用听力材料未纳入应用
 ca8898263cbcc881906d94fc8a911ef3,english,2024,山东,2024 新课标Ⅰ卷英语（山东适用，缺听力音频）,2,1,1,0,complete,partial,no,EXTERNAL_PRACTICE_ONLY,当前应用内听力支持受阻
@@ -31,9 +31,9 @@ d2767bbac578ed8fe77cf27969c75da9,english,2025,全国,2025年全国高考英语�
 a9a597ac8b2271f7af12673add367970,english,2025,全国,2025年全国高考英语全国二卷,2,1,1,0,missing_required_material,partial,no,BLOCKED,纸面选录已核对，应用内听力缺失
 7bd2684331e8d8d69322f6f9aa20dbd0,geography,2024,全国新课标卷（非山东）,2024 全国新课标文综地理（选录整理版）,2,1,1,0,missing_required_material,partial,no,,
 7d7272afdd066c32f1a9bea10d9c3ce9,geography,2024,山东,2024 山东省学业水平等级考试地理,2,1,1,0,complete,partial,yes,,
-3f6ea44428d48e4bc220395d3b97bf2e,geography,2024,湖北,2024年湖北省普通高中学业水平选择性考试地理,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
-faddb6e511cb0c14f06c526e8a569c88,geography,2024,湖南,2024年湖南省普通高中学业水平选择性考试地理,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
-3373f40b281a5351a9b5bb2951f485aa,geography,2024,甘肃,2024年甘肃省普通高中学业水平等级性考试地理,2,1,1,0,qualification_pending,partial,no,,已核对入库选录题，整卷资格待确认
+3f6ea44428d48e4bc220395d3b97bf2e,geography,2024,湖北,2024年湖北省普通高中学业水平选择性考试地理,2,1,1,0,complete,partial,yes,,本轮复核恢复资格。全部 18 个原卷题号与参考内容对应，应用逐页可读。
+faddb6e511cb0c14f06c526e8a569c88,geography,2024,湖南,2024年湖南省普通高中学业水平选择性考试地理,2,1,1,0,complete,partial,yes,,本轮复核恢复资格。全部 19 个原卷题号与参考内容对应，应用逐页可读。
+3373f40b281a5351a9b5bb2951f485aa,geography,2024,甘肃,2024年甘肃省普通高中学业水平等级性考试地理,2,1,1,0,complete,partial,yes,,本轮复核恢复资格。全部 19 个原卷题号与参考内容对应，应用逐页可读。
 43e7d54b6a95a50268ad2e1545da73e2,geography,2024,安徽,安徽 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
 9a15452d3685deec5eacee540d831532,geography,2024,广东,广东 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
 1c8c4550f90a9574374d8e7dc3c6ee36,geography,2024,广西,广西 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
@@ -69,3 +69,10 @@ db858d3dcee8be87c6104c50717c2697,physics,2025,山东,2025 山东省学业水平�
 5c76b499e43b04097c60408588823627,politics,2024,湖北,湖北 2024 学业水平选择性考试思想政治,2,1,1,0,complete,partial,yes,,所附解析版含 20 道顶层题对应答案
 89dbdb42c4590a1f5c36c91db9b59651,politics,2025,山东,2025 山东省学业水平等级考试思想政治,1,1,0,0,missing_required_material,awaiting_split,no,,10 页均为题卷，完整参考答案待匹配导入
 086c0ff44c644f2d8a6154ef91ca74dd,chinese,2026,全国,2026年普通高等学校招生全国统一考试语文（全国Ⅰ卷）,2,1,1,0,qualification_pending,partial,no,,所导入题组完成逐题核对，语言文字题组存在转录差异，整卷资格待核
+03988bde4753b6696ef6a155237bb056,english,2026,全国Ⅰ卷,2026 年普通高等学校招生全国统一考试英语（全国Ⅰ卷纸面练习）,2,1,1,0,missing_required_material,partial,no,BLOCKED,英语纸面练习，应用内听力阻断
+2b005da71dfdb7719021c1b7349f84d9,english,2026,全国Ⅱ卷,2026 年普通高等学校招生全国统一考试英语（全国Ⅱ卷纸面练习）,2,1,1,0,missing_required_material,partial,no,BLOCKED,英语纸面练习，应用内听力阻断
+b0843f2e4ee4bd6776b146f13988d76d,geography,2024,浙江,2024 年 1 月浙江省高考地理,2,1,1,0,complete,partial,yes,,本轮新导入。全部 28 个原卷题号与参考内容对应，应用逐页可读。
+af6b6df6b5ba2ffdfce5c9488166028d,biology,2024,浙江,2024 年 1 月浙江省普通高校招生选考科目考试生物,2,1,1,0,missing_required_material,partial,no,,已核对入库试题，整卷资格待核
+a72712d7f3857ac59e1ca436f3b5f6d3,chemistry,2024,江苏,江苏省 2024 年普通高中学业水平选择性考试化学,2,1,1,0,complete,partial,yes,,本轮新导入。全部 17 个原卷题号与参考内容对应，应用逐页可读。
+48d2815ea0f06e92613e000205af5922,physics,2024,江西,2024 年普通高等学校招生全国统一考试物理（江西卷）,2,1,1,0,complete,partial,yes,,本轮新导入。全部 15 个原卷题号与参考内容对应，应用逐页可读。
+4083101020659eb37ca245a2cdc0b746,politics,2024,浙江,2024 年 1 月浙江省普通高校招生选考科目考试思想政治,2,1,1,0,missing_required_material,partial,no,,已核对入库试题，整卷资格待核

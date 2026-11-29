@@ -1,0 +1,29 @@
+{
+  "supplementary_subjects": {
+    "math": 3,
+    "english": 3,
+    "geography": 3
+  },
+  "new_count": 9,
+  "d1_previous_count": 18,
+  "d_cumulative": 27,
+  "d1_previous_subjects": 6,
+  "screenshot_count_private": 27,
+  "search_single_knowledge_filter": true,
+  "bidirectional_locations": true,
+  "math_pages": [
+    100,
+    20,
+    0
+  ],
+  "math_unique": 120,
+  "restored_protection": {
+    "committed_revision_unchanged": true,
+    "draft_reopened": true,
+    "favorite_reopened": true,
+    "fixed_checked": 35,
+    "historical_revision_read": true,
+    "stage": "native_protection"
+  },
+  "historical_combined_multiknowledge_filter": "OPEN"
+}

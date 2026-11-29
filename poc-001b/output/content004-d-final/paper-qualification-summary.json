@@ -1,0 +1,95 @@
+{
+  "qualified": [
+    {
+      "label": "gs24geo",
+      "subject": "geography",
+      "year": 2024,
+      "origin": "restored",
+      "questions": 19,
+      "objective_answers": 16,
+      "constructed_answers": 3,
+      "pages": {
+        "answer": 8,
+        "original": 5
+      },
+      "source_notes": "Answers 1–16 plus three three-part questions. Reference label in explanatory prose is shifted near item 16. Boxed keys and mapped statements agree."
+    },
+    {
+      "label": "hb24geo",
+      "subject": "geography",
+      "year": 2024,
+      "origin": "restored",
+      "questions": 18,
+      "objective_answers": 15,
+      "constructed_answers": 3,
+      "pages": {
+        "answer": 7,
+        "original": 7
+      },
+      "source_notes": "Item 1 manually matched on original PDF page 2 and answer PDF page 1. Printed cover says six exam pages, repository rendering repaginates to seven without losing any tasks."
+    },
+    {
+      "label": "hn24geo",
+      "subject": "geography",
+      "year": 2024,
+      "origin": "restored",
+      "questions": 19,
+      "objective_answers": 16,
+      "constructed_answers": 3,
+      "pages": {
+        "answer": 9,
+        "original": 7
+      },
+      "source_notes": "Answer table provides items 15 and 16 separately. A repeated item label in explanatory prose does not change the boxed keys or corresponding map."
+    },
+    {
+      "label": "zj24geo",
+      "subject": "geography",
+      "year": 2024,
+      "origin": "new",
+      "questions": 28,
+      "objective_answers": 25,
+      "constructed_answers": 3,
+      "pages": {
+        "answer": 12,
+        "original": 8
+      },
+      "source_notes": "Short prompts 5, 10, 22, 23 and 25 were matched manually. Paired reference covers the observation geometry and all three constructed responses."
+    },
+    {
+      "label": "js24chem",
+      "subject": "chemistry",
+      "year": 2024,
+      "origin": "new",
+      "questions": 17,
+      "objective_answers": 13,
+      "constructed_answers": 4,
+      "pages": {
+        "answer": 14,
+        "original": 9
+      },
+      "source_notes": "Choice coverage 1–13 and all constructed-response parts 14–17, including reaction and structural figures."
+    },
+    {
+      "label": "jx24phy",
+      "subject": "physics",
+      "year": 2024,
+      "origin": "new",
+      "questions": 15,
+      "objective_answers": 10,
+      "constructed_answers": 5,
+      "pages": {
+        "answer": 11,
+        "original": 8
+      },
+      "source_notes": "Choice coverage 1–10, graph answer to 11, full diagram answer to 12, and all constructed responses 13–15. A metric exponent in the prose of item 6 is inconsistent with its graph and correct option. The computed interpretation is recorded in the question analysis."
+    }
+  ],
+  "prior_in_app": 39,
+  "final_in_app": 45,
+  "restored_qualifications": 3,
+  "new_imports_qualified": 3,
+  "readable_pages_in_app": 105,
+  "post_restore_registered_files_exact": true,
+  "verified_english_paper_only": 2
+}

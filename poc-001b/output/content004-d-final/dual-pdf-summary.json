@@ -1,0 +1,26 @@
+{
+  "answer_separation": true,
+  "answers": {
+    "matched_images": 0,
+    "matched_text_blocks": 6,
+    "pages": 1,
+    "sha256": "b69113c53d4afd85c0755899bad3acbc081d71cb40bf7c30e2a4676029d2e6a0"
+  },
+  "controlled_paths": true,
+  "fixed_revision_count": 3,
+  "paper": {
+    "matched_images": 4,
+    "matched_text_blocks": 0,
+    "pages": 2,
+    "sha256": "3b5d88bd938c419f5a958062eb7d729e58aaadc595f0f2a34aec90c0f36abe77"
+  },
+  "score_total": 33,
+  "per_item_integer_scores": [
+    12,
+    15,
+    6
+  ],
+  "reviewed_pages": 3,
+  "historical_fraction_export_retained": true,
+  "formal_fractional_score_fix": "OPEN"
+}

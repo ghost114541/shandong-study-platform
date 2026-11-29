@@ -1,0 +1,29 @@
+{
+  "active_edit_drafts": 1,
+  "archive_matches_stable": true,
+  "backup_bytes": 398186405,
+  "backup_sha256": "460af6bb09c3539f9e30e0f895047fb5d0a744024e9f315ebbb95aa954ce463c",
+  "business_tables_equal": 43,
+  "capture_times": [
+    "2026-11-29T12:41:03.968157+00:00",
+    "2026-11-29T12:41:04.889955+00:00"
+  ],
+  "fixed_d_partial_reopened": 35,
+  "full_audit_before_after_equal": true,
+  "members_verified": 1379,
+  "post_reopen_matches_stable": true,
+  "postbackup_matches_stable": true,
+  "protection_before_after": {
+    "committed_revision_unchanged": true,
+    "draft_reopened": true,
+    "favorite_reopened": true,
+    "fixed_checked": 35,
+    "historical_revision_read": true,
+    "stage": "native_protection"
+  },
+  "resource_files_equal": 1378,
+  "restarted_active_switch": true,
+  "source_audit_errors": 0,
+  "stable_fingerprint": "682e88afae4dbe3d4c7dbd11a7fdf7469f3a8a02cda0b19ccc24cb74ad801edb",
+  "stable_observations": 2
+}

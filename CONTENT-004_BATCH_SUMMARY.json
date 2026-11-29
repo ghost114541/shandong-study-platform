@@ -135,6 +135,32 @@
         "D-2 NOT_STARTED",
         "D-3 NOT_STARTED"
       ]
+    },
+    {
+      "batch": "D-2/D-3",
+      "status": "READY_FOR_INDEPENDENT_REVIEW",
+      "questions": 750,
+      "papers_in_app": 45,
+      "new_questions": 93,
+      "d_total_new_questions": 148,
+      "new_qualified_papers": 3,
+      "restored_existing_qualifications": 3,
+      "paper_records_added": 7,
+      "subject_remaining": {
+        "chinese": 0,
+        "math": 0,
+        "english": 0,
+        "physics": 0,
+        "chemistry": 0,
+        "biology": 0,
+        "politics": 0,
+        "history": 0,
+        "geography": 0
+      },
+      "sub_batches": [
+        "D-2 49 and 4",
+        "D-3 44 and 2"
+      ]
     }
   ]
 }

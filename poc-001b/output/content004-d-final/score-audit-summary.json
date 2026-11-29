@@ -1,0 +1,33 @@
+{
+  "issue": "C-P1-SCORE-01",
+  "resolution": "OPEN",
+  "historical_partial": {
+    "confirmed_integer": 58,
+    "confirmed_fractional_stored_zero": 4,
+    "stored_positive_unverified": 507,
+    "stored_zero_original_unknown": 88
+  },
+  "continuation": {
+    "confirmed_integer": 51,
+    "stored_zero_original_unknown": 38,
+    "confirmed_fractional_stored_zero": 4
+  },
+  "restored_totals": {
+    "confirmed_integer": 109,
+    "confirmed_fractional_stored_zero": 8,
+    "stored_positive_unverified": 507,
+    "stored_zero_original_unknown": 126
+  },
+  "known_integer_aggregates_with_fractional_subscores": 7,
+  "known_affected_current_at_least": 15,
+  "confirmed_zero_original": 0,
+  "original_score_pending": 633,
+  "historical_fixed_known_fractional": 1,
+  "history_other_fixed_zero_unverified": 3,
+  "true_new_fractional_total_values": [
+    "7.5",
+    "12.5"
+  ],
+  "formal_fractional_score_fix": "OPEN",
+  "compatibility_design": "CONTENT-004_SCORE_MODEL_REVIEW.md"
+}

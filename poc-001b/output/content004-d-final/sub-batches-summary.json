@@ -1,0 +1,170 @@
+{
+  "status": "READY_FOR_INDEPENDENT_REVIEW",
+  "d2": {
+    "questions_added": 49,
+    "cumulative_questions": 706,
+    "qualification_count": 43,
+    "qualified_new": 1,
+    "restored_existing": 3,
+    "subject_additions": {
+      "math": 11,
+      "english": 19,
+      "geography": 19
+    },
+    "basis": "D-2 journals and four paper qualification records, rechecked in the final restored library"
+  },
+  "d3": {
+    "questions_added": 44,
+    "cumulative_questions": 750,
+    "qualification_count": 45,
+    "qualified_new": 2,
+    "restored_existing": 0,
+    "subject_additions": {
+      "chinese": 9,
+      "physics": 12,
+      "chemistry": 12,
+      "biology": 8,
+      "politics": 3
+    }
+  },
+  "slices": {
+    "d2-english": {
+      "answer_checked": 10,
+      "complete_analysis": 10,
+      "questions": 10,
+      "scores": {
+        "confirmed_fractional_stored_zero": 2,
+        "confirmed_integer": 8
+      },
+      "substantive_checked": 10,
+      "creation": 10,
+      "replayed": 10,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 10
+    },
+    "d2-english-ii": {
+      "answer_checked": 9,
+      "complete_analysis": 9,
+      "questions": 9,
+      "scores": {
+        "confirmed_fractional_stored_zero": 2,
+        "confirmed_integer": 7
+      },
+      "substantive_checked": 9,
+      "creation": 9,
+      "replayed": 9,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 9
+    },
+    "d2-geography": {
+      "answer_checked": 7,
+      "complete_analysis": 7,
+      "questions": 7,
+      "scores": {
+        "confirmed_integer": 1,
+        "stored_zero_original_unknown": 6
+      },
+      "substantive_checked": 7,
+      "creation": 7,
+      "replayed": 7,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 7
+    },
+    "d2-geography-zj": {
+      "answer_checked": 12,
+      "complete_analysis": 12,
+      "questions": 12,
+      "scores": {
+        "stored_zero_original_unknown": 12
+      },
+      "substantive_checked": 12,
+      "creation": 12,
+      "replayed": 12,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 12
+    },
+    "d2-math": {
+      "answer_checked": 11,
+      "complete_analysis": 11,
+      "questions": 11,
+      "scores": {
+        "confirmed_integer": 5,
+        "stored_zero_original_unknown": 6
+      },
+      "substantive_checked": 11,
+      "creation": 11,
+      "replayed": 11,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 11
+    },
+    "d3-biology": {
+      "answer_checked": 8,
+      "complete_analysis": 8,
+      "questions": 8,
+      "scores": {
+        "stored_zero_original_unknown": 8
+      },
+      "substantive_checked": 8,
+      "creation": 8,
+      "replayed": 8,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 8
+    },
+    "d3-chemistry": {
+      "answer_checked": 12,
+      "complete_analysis": 12,
+      "questions": 12,
+      "scores": {
+        "confirmed_integer": 11,
+        "stored_zero_original_unknown": 1
+      },
+      "substantive_checked": 12,
+      "creation": 12,
+      "replayed": 12,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 12
+    },
+    "d3-chinese": {
+      "answer_checked": 9,
+      "complete_analysis": 9,
+      "questions": 9,
+      "scores": {
+        "confirmed_integer": 9
+      },
+      "substantive_checked": 9,
+      "creation": 9,
+      "replayed": 9,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 9
+    },
+    "d3-physics": {
+      "answer_checked": 12,
+      "complete_analysis": 12,
+      "questions": 12,
+      "scores": {
+        "confirmed_integer": 10,
+        "stored_zero_original_unknown": 2
+      },
+      "substantive_checked": 12,
+      "creation": 12,
+      "replayed": 12,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 12
+    },
+    "d3-politics": {
+      "answer_checked": 3,
+      "complete_analysis": 3,
+      "questions": 3,
+      "scores": {
+        "stored_zero_original_unknown": 3
+      },
+      "substantive_checked": 3,
+      "creation": 3,
+      "replayed": 3,
+      "replay_duplications": 0,
+      "source_and_crop_dedup_rows": 3
+    }
+  },
+  "historical_d1": "PARTIAL",
+  "retained_preflight_error": "Zhejiang geography label length, verified no write and retried"
+}
