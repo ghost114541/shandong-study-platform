@@ -1,0 +1,20 @@
+{
+  "by_subject": {
+    "chinese": 2,
+    "english": 3,
+    "geography": 3,
+    "politics": 1
+  },
+  "total": 9,
+  "private_screenshots": 27,
+  "all_screenshots_reviewed": true,
+  "checks": [
+    "subject_search",
+    "knowledge_filter",
+    "question_open",
+    "stem_attachments",
+    "answer_analysis_preview",
+    "source_pdf_canvas",
+    "two_way_location"
+  ]
+}

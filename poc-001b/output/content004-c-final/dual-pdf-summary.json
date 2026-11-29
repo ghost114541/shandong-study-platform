@@ -1,0 +1,46 @@
+{
+  "answer_separation": true,
+  "answers": {
+    "matched_images": 0,
+    "matched_text_blocks": 8,
+    "pages": 1,
+    "sha256": "538bf45dccaf9ea8849d548b47fee7b8514b276b352c6ce3d9206e87dfdd82b3"
+  },
+  "controlled_paths": true,
+  "fixed_revision_count": 4,
+  "paper": {
+    "matched_images": 6,
+    "matched_text_blocks": 0,
+    "pages": 3,
+    "sha256": "5b04323ef56149eaf2612452944d4e695c7d99c6ab83858dc08c21c0c49aa016"
+  },
+  "subjects": [
+    "chinese",
+    "english",
+    "geography",
+    "politics"
+  ],
+  "page_review": [
+    {
+      "role": "paper",
+      "page": 1,
+      "verified": "语文图文及英语跨页阅读开头，整数分值与总分正确"
+    },
+    {
+      "role": "paper",
+      "page": 2,
+      "verified": "英语材料续页与全部选项，地理图文、图例、坐标及单位"
+    },
+    {
+      "role": "paper",
+      "page": 3,
+      "verified": "地理后续全部选项、政治题干和选项"
+    },
+    {
+      "role": "answers",
+      "page": 1,
+      "verified": "四个固定修订各自答案与解析，整数分值与总分正确"
+    }
+  ],
+  "all_pages_visually_verified": true
+}

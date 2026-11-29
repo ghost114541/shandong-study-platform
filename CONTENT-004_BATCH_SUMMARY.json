@@ -36,17 +36,17 @@
     },
     {
       "batch": "C",
-      "status": "PARTIAL_CHECKPOINT",
+      "status": "FINAL_CHECKPOINT_AWAITING_INDEPENDENT_RETEST",
       "question_target": 600,
       "paper_target": 39,
-      "questions": 565,
-      "new_questions": 115,
+      "questions": 602,
+      "new_questions": 152,
       "papers_in_app": 39,
       "new_qualified_papers": 6,
-      "imported_papers": 8,
+      "imported_papers": 14,
       "restored_existing_qualifications": 0,
-      "remaining_previous_candidates": 12,
-      "question_shortfall": 35,
+      "remaining_previous_candidates": 10,
+      "question_shortfall": 0,
       "sub_batches": [
         {
           "sub_batch": "C-1",
@@ -83,7 +83,25 @@
           "ingestion_manifests": 1,
           "structural_errors": 0
         }
-      ]
+      ],
+      "final_closeout": {
+        "new_questions": 37,
+        "subject_deltas": {
+          "biology": 0,
+          "chemistry": 0,
+          "chinese": 8,
+          "english": 16,
+          "geography": 12,
+          "history": 0,
+          "math": 0,
+          "physics": 0,
+          "politics": 1
+        },
+        "paper_records_added": 6,
+        "existing_papers_reused": 2,
+        "new_qualified_papers": 0,
+        "replayed_questions": 37
+      }
     },
     {
       "batch": "D",

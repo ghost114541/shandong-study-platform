@@ -20,13 +20,19 @@ e6a2ec7952b2459fce70b5c986303f0d,chemistry,2025,山东,2025 山东省学业水�
 a01953090bb45248fbde401758b1a50e,chinese,2024,全国,2024 全国甲卷语文,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
 dab834a73bff4ffbea8079d980a9b340,chinese,2024,山东,2024 新课标Ⅰ卷语文（山东适用）,2,1,1,0,complete,partial,yes,,
 95886c9fa26fc82f5119e0b8358f73fa,chinese,2024,全国新高考Ⅱ卷（非山东）,2024 新高考Ⅱ卷语文,2,1,1,0,complete,partial,yes,,
+328f502c0c8e2df232cc4e4d3299331f,chinese,2025,全国,2025年全国高考语文全国一卷,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
+dd5b9767751499e236dd4ca2d3249349,chinese,2025,全国,2025年全国高考语文全国二卷,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
 384a02d422d40d16a33b1dd731afa6b4,english,2022,全国,2022 全国乙卷英语纸面练习选录,2,1,1,0,missing_required_material,partial,no,audio_not_in_app,已核验所选题目，整卷继续待核
 280c41ec6b7ea24e38f419a75bdb5102,english,2024,全国,2024 全国甲卷英语（纸面练习）,2,1,1,0,missing_required_material,partial,no,audio_not_in_app,仅供纸面练习，适用听力材料未纳入应用
 ca8898263cbcc881906d94fc8a911ef3,english,2024,山东,2024 新课标Ⅰ卷英语（山东适用，缺听力音频）,2,1,1,0,complete,partial,no,EXTERNAL_PRACTICE_ONLY,当前应用内听力支持受阻
 da3fcb75b974e0778c9f269797034f9c,english,2024,全国新课标Ⅱ卷（非山东）,2024 新课标Ⅱ卷英语（纸面材料，听力需外部音频）,2,1,1,0,missing_required_material,partial,no,NEEDS_EXTERNAL_AUDIO,当前应用内听力支持受阻
 f33820512d4dd58b0a44c441fcd82560,english,2024,浙江,2024 浙江首考英语（纸面练习）,2,1,1,0,missing_required_material,partial,no,audio_not_in_app,仅供纸面练习，适用听力材料未纳入应用
+d2767bbac578ed8fe77cf27969c75da9,english,2025,全国,2025年全国高考英语全国一卷,2,1,1,0,missing_required_material,partial,no,BLOCKED,纸面选录已核对，应用内听力缺失
+a9a597ac8b2271f7af12673add367970,english,2025,全国,2025年全国高考英语全国二卷,2,1,1,0,missing_required_material,partial,no,BLOCKED,纸面选录已核对，应用内听力缺失
 7bd2684331e8d8d69322f6f9aa20dbd0,geography,2024,全国新课标卷（非山东）,2024 全国新课标文综地理（选录整理版）,2,1,1,0,missing_required_material,partial,no,,
 7d7272afdd066c32f1a9bea10d9c3ce9,geography,2024,山东,2024 山东省学业水平等级考试地理,2,1,1,0,complete,partial,yes,,
+3f6ea44428d48e4bc220395d3b97bf2e,geography,2024,湖北,2024年湖北省普通高中学业水平选择性考试地理,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
+faddb6e511cb0c14f06c526e8a569c88,geography,2024,湖南,2024年湖南省普通高中学业水平选择性考试地理,2,1,1,0,qualification_pending,partial,no,,入库题组已核对，整卷资格待核
 3373f40b281a5351a9b5bb2951f485aa,geography,2024,甘肃,2024年甘肃省普通高中学业水平等级性考试地理,2,1,1,0,qualification_pending,partial,no,,已核对入库选录题，整卷资格待确认
 43e7d54b6a95a50268ad2e1545da73e2,geography,2024,安徽,安徽 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核
 9a15452d3685deec5eacee540d831532,geography,2024,广东,广东 2024 学业水平选择性考试地理,2,1,1,0,full_answer_coverage_pending_check,partial,no,,已导入试卷及选录题，整卷材料资格继续复核

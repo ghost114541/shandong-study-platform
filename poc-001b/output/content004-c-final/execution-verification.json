@@ -1,0 +1,9 @@
+{
+  "tool_regressions_passed": 14,
+  "tool_regressions_failed": 0,
+  "replay_recovered_after_score_note_revisions": 37,
+  "post_restore_comparison": "Exact equality of four serialized reports plus stable business and resource fingerprints",
+  "initial_comparison_incident": "Private script initially compared an in-memory audit to a deserialized audit. Both serialized audits were identical. The final comparison used matching representations.",
+  "output_protocol_changes": 0,
+  "application_source_changes": 0
+}

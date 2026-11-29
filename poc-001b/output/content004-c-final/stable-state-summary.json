@@ -1,0 +1,13 @@
+{
+  "captures": [
+    "2026-11-29T10:53:36.959216+00:00",
+    "2026-11-29T10:53:42.791524+00:00"
+  ],
+  "stable_fingerprint": "6d1fc75bab64fec1f9df4b3f0cc7c5cd75fccc6addbb214077a0e328978fcc0e",
+  "business_tables": 43,
+  "registered_resources": 1168,
+  "snapshot_drafts": 0,
+  "stable_captures_equal": true,
+  "archive_matches_pre_backup": true,
+  "post_backup_unexplained_business_changes": 0
+}

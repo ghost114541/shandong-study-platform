@@ -1,0 +1,67 @@
+{
+  "app_preflight_confirm_and_restart": true,
+  "archive_matches_pre_backup": true,
+  "backup_bytes": 319252262,
+  "backup_sha256": "484ae7e1998a10171414d2e31b2f01f971a5cf1f5057ce25b016f931f404cc6f",
+  "business_tables_equal": 43,
+  "capture_times": [
+    "2026-11-29T10:53:36.959216+00:00",
+    "2026-11-29T10:53:42.791524+00:00"
+  ],
+  "drafts_in_stable_snapshot": 0,
+  "members_verified": 1169,
+  "post_backup_unexplained_business_changes": 0,
+  "post_restart_active_switch": true,
+  "pre_post_audits_equal": true,
+  "resource_files_equal": 1168,
+  "restored_structural_errors": 0,
+  "stable_fingerprint": "6d1fc75bab64fec1f9df4b3f0cc7c5cd75fccc6addbb214077a0e328978fcc0e",
+  "stable_observations": 2,
+  "external_evidence": {
+    "archive_sha256": "ea40d8863e3be80c83368a33aab27882215e2426cc21f985d289128f26cd20a5",
+    "archive_bytes": 74015909,
+    "members_verified": 228,
+    "external_listening_verified": true,
+    "external_listening_sha256": "90c521996ea165f1de0d5e2cff4cb4e64051f4af48ca6eebc8c0c69b6285b3ad",
+    "c_checkpoint_backup_sha256": "5e8aaa7a384d8a033d81b9ec343e11cec984d3e98cca27d870e79bfd3d20fc41",
+    "b_final_backup_sha256": "11ee197767b841bf34c6ecd975f94f47f4a28d5799c99b868eb7aec18b599daa",
+    "c_checkpoint_private_archive_sha256": "40e27caa3f591bd1b4b33a2122e2596e4a0c8aca7485a9a8cc2ab9d4d3f9380e"
+  },
+  "baseline_retention": {
+    "baseline_qualification_rows_preserved": 63,
+    "historical_fixed_references_preserved": 21,
+    "immutable_business_rows_subset_all_tables": 43,
+    "old_resources_retained": 1095,
+    "old_sidecar_rows": {
+      "compositions": 8,
+      "links": 576,
+      "paper_occurrences": 2,
+      "question_sources": 576,
+      "resources": 126
+    },
+    "retained_rows": {
+      "composition": 8,
+      "composition_item": 21,
+      "paper": 63,
+      "paper_file": 126,
+      "paper_region": 708,
+      "question": 565,
+      "question_knowledge": 565,
+      "question_occurrence": 567,
+      "question_revision": 576
+    },
+    "source_registrations_preserved": 127,
+    "subject_counts": {
+      "biology": 67,
+      "chemistry": 64,
+      "chinese": 46,
+      "english": 56,
+      "geography": 56,
+      "history": 65,
+      "math": 109,
+      "physics": 78,
+      "politics": 61
+    }
+  },
+  "restored_questions": 602
+}

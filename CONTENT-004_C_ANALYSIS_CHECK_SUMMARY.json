@@ -1,14 +1,15 @@
 {
-  "c_new_logical_questions": 115,
-  "c_answer_source_checked": 115,
-  "c_full_analysis": 115,
-  "c_substantive_current_revisions_pass": 115,
-  "required_substantive_pass": 104,
+  "c_new_logical_questions": 152,
+  "c_answer_source_checked": 152,
+  "c_full_analysis": 152,
+  "c_substantive_current_revisions_pass": 152,
+  "required_substantive_pass": 137,
   "formal_human_approvals": 0,
   "b_baseline_pass": 123,
   "b_updated_and_rechecked": 2,
   "b_after_c_pass": 125,
   "b_waiting_revision": 2,
   "b_insufficient_evidence": 8,
-  "c_corrected_and_rechecked": 1
+  "c_corrected_and_rechecked": 1,
+  "c_finish_current_revisions_pass": 37
 }

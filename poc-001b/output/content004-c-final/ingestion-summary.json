@@ -1,0 +1,27 @@
+{
+  "manifests": 1,
+  "papers_preflight": 8,
+  "questions_preflight": 37,
+  "preflight_errors": 0,
+  "created": 37,
+  "replay_recovered": 37,
+  "files_imported": 12,
+  "logical_questions_added_by_subject": {
+    "biology": 0,
+    "chemistry": 0,
+    "chinese": 8,
+    "english": 16,
+    "geography": 12,
+    "history": 0,
+    "math": 0,
+    "physics": 0,
+    "politics": 1
+  },
+  "new_ai_assisted_revision_checks": 37,
+  "score_note_revisions": 4,
+  "formal_human_approvals": 0,
+  "normalized_dedup_reviews": 37,
+  "unresolved_duplicate_candidates": 0,
+  "scanned_chinese_stem_anchors_transcribed_for_dedup": 8,
+  "rectangles_reviewed": 61
+}
