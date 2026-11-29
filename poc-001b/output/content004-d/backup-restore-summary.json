@@ -1,0 +1,20 @@
+{
+  "active_edit_drafts": 1,
+  "archive_matches_stable": true,
+  "backup_bytes": 329381928,
+  "backup_sha256": "a6c10c703afd224e63b6a3f934564ee55c77b25a83130a37725a1606a98ab3b2",
+  "business_tables_equal": 43,
+  "capture_times": [
+    "2026-11-29T11:47:51.834329+00:00",
+    "2026-11-29T11:47:55.714714+00:00"
+  ],
+  "full_audit_before_after_equal": true,
+  "members_verified": 1243,
+  "postbackup_matches_stable": true,
+  "resource_files_equal": 1242,
+  "restarted_active_switch": true,
+  "stable_fingerprint": "e9b5bdf244324d43b3737529e68729495e7e540eff9b9bd120341a1eb79661ba",
+  "stable_observations": 2,
+  "fixed_c_reopened": 29,
+  "source_audit_errors": 0
+}

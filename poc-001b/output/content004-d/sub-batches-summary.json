@@ -1,0 +1,75 @@
+{
+  "status": "PARTIAL",
+  "d1": {
+    "ending_questions": 657,
+    "new_questions": 55,
+    "complete_papers": 39,
+    "planned_new_questions": 50,
+    "planned_complete_papers": 41,
+    "status": "PARTIAL",
+    "slices": [
+      {
+        "subject": "history",
+        "created": 10,
+        "replayed": 10,
+        "duplicate_created": 0,
+        "coordinate_aware_checks": 10,
+        "revision_review_pass": 10
+      },
+      {
+        "subject": "physics",
+        "created": 10,
+        "replayed": 10,
+        "duplicate_created": 0,
+        "coordinate_aware_checks": 10,
+        "revision_review_pass": 10
+      },
+      {
+        "subject": "biology",
+        "created": 10,
+        "replayed": 10,
+        "duplicate_created": 0,
+        "coordinate_aware_checks": 10,
+        "revision_review_pass": 10
+      },
+      {
+        "subject": "politics",
+        "created": 11,
+        "replayed": 11,
+        "duplicate_created": 0,
+        "coordinate_aware_checks": 11,
+        "revision_review_pass": 11
+      },
+      {
+        "subject": "chemistry",
+        "created": 9,
+        "replayed": 9,
+        "duplicate_created": 0,
+        "coordinate_aware_checks": 9,
+        "revision_review_pass": 9
+      },
+      {
+        "subject": "chinese",
+        "created": 5,
+        "replayed": 5,
+        "duplicate_created": 0,
+        "coordinate_aware_checks": 5,
+        "revision_review_pass": 5
+      }
+    ]
+  },
+  "d2": "NOT_STARTED",
+  "d3": "NOT_STARTED",
+  "target_question_deficits": {
+    "chinese": 9,
+    "math": 11,
+    "english": 19,
+    "physics": 12,
+    "chemistry": 12,
+    "biology": 8,
+    "politics": 3,
+    "history": 0,
+    "geography": 19
+  },
+  "original_candidates_unimported": 10
+}

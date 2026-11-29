@@ -1,0 +1,49 @@
+{
+  "status": "OPEN",
+  "scope": "restored D partial checkpoint",
+  "answer_field_missing": 0,
+  "answer_source_check_pending": 104,
+  "missing_full_analysis": 75,
+  "substantive_analysis_check_pending": 300,
+  "formal_review_pending": 657,
+  "content_disputed": 2,
+  "historical_geography_disputes": 2,
+  "historical_biology_pending": 2,
+  "B_evidence_insufficient": 8,
+  "historical_open_revisions": [
+    402,
+    424
+  ],
+  "in_app_complete_pending_or_ineligible": 31,
+  "fraction_issue": {
+    "issue": "C-P1-SCORE-01",
+    "scope_602_current_617_revisions_29_pins": true,
+    "current_baseline_status": {
+      "confirmed_fractional_stored_zero": 4,
+      "confirmed_integer": 3,
+      "stored_integer_original_unverified": 507,
+      "stored_zero_original_unknown": 88
+    },
+    "new_confirmed_integer": 55,
+    "historical_fractional_fixed_references": 1,
+    "unknown_zero_fixed_references": 3,
+    "formal_grade_defect_status": "OPEN",
+    "historical_pdf": {
+      "paper": "a1da3b2d80a8040f1c5453bbcf0b3045fad095ed2cd5f5068b0956dbb8a23433",
+      "answers": "f8bfd636a15848580f5175267041364c669631ab6c73a827bea6de4e51375120"
+    },
+    "observed_total": 18,
+    "missing_points_decimal": "7.5",
+    "normal_integer_export_total": 74,
+    "no_new_placeholder": true,
+    "application_schema_change": false
+  },
+  "prior_image_only_exhaustive_semantic_dedup": false,
+  "private_registers": [
+    "restored-quality-debt.json",
+    "baseline-score-register-verified-labels.json",
+    "d-score-register.json"
+  ],
+  "release_distribution": "OID-004_OPEN",
+  "audio_in_app": "BLOCKED"
+}

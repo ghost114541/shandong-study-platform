@@ -201,5 +201,128 @@
     "restored_structural_errors": 0,
     "stable_fingerprint": "6d1fc75bab64fec1f9df4b3f0cc7c5cd75fccc6addbb214077a0e328978fcc0e",
     "stable_observations": 2
-  }
+  },
+  "d_to_c_final": {
+    "composition": 10,
+    "composition_item": 29,
+    "paper": 69,
+    "paper_file": 138,
+    "paper_region": 769,
+    "question": 602,
+    "question_knowledge": 602,
+    "question_occurrence": 604,
+    "question_revision": 617
+  },
+  "d_milestone_chain": {
+    "active_comparison": {
+      "business_tables_equal": 43,
+      "resource_files_equal": 1168
+    },
+    "checkpoints": {
+      "A": {
+        "archive_sha256": "eaf6e93e936c17d85d95b723c77e66a045ac3864b7ce94cb883552d47f8da479",
+        "historical_rows_no_longer_byte_identical": {},
+        "matching_resources": 565,
+        "retained": {
+          "composition": 6,
+          "composition_item": 15,
+          "paper": 35,
+          "paper_file": 70,
+          "paper_region": 376,
+          "question": 315,
+          "question_knowledge": 315,
+          "question_occurrence": 317,
+          "question_revision": 320
+        },
+        "tables_compared": 43
+      },
+      "B": {
+        "archive_sha256": "eb4df24a069f0d9706faee5922af7c385766374c03fbd51f1c7b2bd0147f1a96",
+        "historical_rows_no_longer_byte_identical": {},
+        "matching_resources": 847,
+        "retained": {
+          "composition": 6,
+          "composition_item": 15,
+          "paper": 51,
+          "paper_file": 102,
+          "paper_region": 516,
+          "question": 420,
+          "question_knowledge": 420,
+          "question_occurrence": 422,
+          "question_revision": 425
+        },
+        "tables_compared": 43
+      },
+      "B-final": {
+        "archive_sha256": "11ee197767b841bf34c6ecd975f94f47f4a28d5799c99b868eb7aec18b599daa",
+        "historical_rows_no_longer_byte_identical": {},
+        "matching_resources": 935,
+        "retained": {
+          "composition": 7,
+          "composition_item": 17,
+          "paper": 55,
+          "paper_file": 110,
+          "paper_region": 564,
+          "question": 450,
+          "question_knowledge": 450,
+          "question_occurrence": 452,
+          "question_revision": 458
+        },
+        "tables_compared": 43
+      },
+      "C": {
+        "archive_sha256": "5e8aaa7a384d8a033d81b9ec343e11cec984d3e98cca27d870e79bfd3d20fc41",
+        "historical_rows_no_longer_byte_identical": {},
+        "matching_resources": 1095,
+        "retained": {
+          "composition": 8,
+          "composition_item": 21,
+          "paper": 63,
+          "paper_file": 126,
+          "paper_region": 708,
+          "question": 565,
+          "question_knowledge": 565,
+          "question_occurrence": 567,
+          "question_revision": 576
+        },
+        "tables_compared": 43
+      },
+      "C-final": {
+        "archive_sha256": "484ae7e1998a10171414d2e31b2f01f971a5cf1f5057ce25b016f931f404cc6f",
+        "historical_rows_no_longer_byte_identical": {},
+        "matching_resources": 1168,
+        "retained": {
+          "composition": 10,
+          "composition_item": 29,
+          "paper": 69,
+          "paper_file": 138,
+          "paper_region": 769,
+          "question": 602,
+          "question_knowledge": 602,
+          "question_occurrence": 604,
+          "question_revision": 617
+        },
+        "tables_compared": 43
+      },
+      "original": {
+        "archive_sha256": "51b5200f53673fd746a942a876e3340e373ba642905f173e2f73079b510bbc06",
+        "historical_rows_no_longer_byte_identical": {},
+        "matching_resources": 330,
+        "retained": {
+          "composition": 6,
+          "composition_item": 15,
+          "paper": 22,
+          "paper_file": 44,
+          "paper_region": 243,
+          "question": 206,
+          "question_knowledge": 206,
+          "question_occurrence": 206,
+          "question_revision": 211
+        },
+        "tables_compared": 43
+      }
+    }
+  },
+  "d_final_same_archive_and_library": true,
+  "d_restored_resources": 1242
 }

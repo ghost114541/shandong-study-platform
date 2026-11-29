@@ -1,0 +1,57 @@
+{
+  "status": "PARTIAL",
+  "window_restored": true,
+  "subject_counts": {
+    "biology": 77,
+    "chemistry": 73,
+    "chinese": 51,
+    "english": 56,
+    "geography": 56,
+    "history": 75,
+    "math": 109,
+    "physics": 88,
+    "politics": 72
+  },
+  "D_current": {
+    "analysis_fields_complete": 55,
+    "analysis_substantive_checked": 55,
+    "answer_source_checked": 55,
+    "current_revisions": 55
+  },
+  "all_CONTENT_004_current": {
+    "analysis_fields_complete": 451,
+    "analysis_substantive_checked": 332,
+    "answer_source_checked": 451,
+    "current_revisions": 451
+  },
+  "all_content_substantive_rate": 0.7361419068736141,
+  "all_library": {
+    "canonical_analysis_checked": 357,
+    "canonical_answer_checked": 553,
+    "canonical_content_disputed": 2,
+    "canonical_review_disputed": 0,
+    "canonical_review_failed": 0,
+    "canonical_review_passed": 0,
+    "canonical_review_pending": 657,
+    "canonical_source_complete": 657,
+    "canonical_with_all_analysis_fields": 582,
+    "canonical_with_answer": 657,
+    "complete_material_sets": 40,
+    "complete_sets_in_app": 39,
+    "database_current_logical_questions": 657,
+    "database_papers": 70,
+    "database_question_records": 657,
+    "database_revision_rows": 672,
+    "excluded_papers": 0,
+    "excluded_questions": 0,
+    "fixed_items": 35,
+    "occurrences": 659,
+    "pdf_resources": 140,
+    "registered_question_sources": 657,
+    "revision_links": 672,
+    "supplemental_resources_verified": 1,
+    "unique_logical_questions": 657
+  },
+  "evidence": "poc-001b/output/content004-d/sub-batches-summary.json",
+  "formal_human_reviews": 0
+}

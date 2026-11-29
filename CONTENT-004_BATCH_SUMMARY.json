@@ -105,9 +105,36 @@
     },
     {
       "batch": "D",
-      "status": "NOT_STARTED",
+      "status": "INDEPENDENT_CONDITIONAL_PASS",
       "question_target": 750,
       "paper_target": 45
+    },
+    {
+      "batch": "D",
+      "status": "PARTIAL",
+      "questions": 657,
+      "new_questions": 55,
+      "target_questions": 750,
+      "papers_in_app": 39,
+      "new_qualified_papers": 0,
+      "restored_existing_qualifications": 0,
+      "paper_records_added": 1,
+      "subject_remaining": {
+        "chinese": 9,
+        "math": 11,
+        "english": 19,
+        "physics": 12,
+        "chemistry": 12,
+        "biology": 8,
+        "politics": 3,
+        "history": 0,
+        "geography": 19
+      },
+      "sub_batches": [
+        "D-1 PARTIAL (55 and 39)",
+        "D-2 NOT_STARTED",
+        "D-3 NOT_STARTED"
+      ]
     }
   ]
 }
