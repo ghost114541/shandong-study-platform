@@ -326,14 +326,3 @@ pub async fn check_attachment(
 ) -> Result<AttachmentIntegrity> {
     database(app, move |db| db.check_attachment(&attachment_id)).await
 }
-
-pub async fn verify_pdf_revision(app: AppHandle, id: i64, answers: bool) -> Result<()> {
-    database(app, move |db| {
-        let revision = db.revision(id)?.ok_or(DbError {
-            kind: ErrorKind::Missing,
-            message: "PDF 引用的修订不存在。".into(),
-        })?;
-        db.verify_print_attachments(&revision.content, answers)
-    })
-    .await
-}

@@ -70,6 +70,7 @@ export interface PrintSnapshot {
   settings: PaperSettings
   mode: PaperMode
   identity: string
+  custom_scoring: boolean
   entries: PrintEntry[]
 }
 
@@ -77,6 +78,16 @@ export interface PrintPair {
   identity: string
   paper: PrintSnapshot
   answers: PrintSnapshot
+}
+
+export type PrintScoring = { mode: 'practice' } | {
+  mode: 'custom_pair'
+  confirmation: {
+    paper_id: string
+    identity: string
+    total: number
+    entries: Array<{ revision_id: number; score: number; part_scores: number[] }>
+  }
 }
 
 export const blankDraft = (): Draft => ({
@@ -113,6 +124,6 @@ export const composition = {
   save: (draft: Draft, draftToken?: DraftToken) => invoke<SavedPaper>('save_composition', { draft: storedComposition(draft), draftToken }),
   hydrate: (draft: StoredComposition) => invoke<PaperItem[]>('hydrate_composition_draft', { draft }),
   preview: (id: string) => invoke<PrintPair>('preview_composition', { id }),
-  export: (id: string, identity: string, confirmed: boolean) =>
-    invoke<{ warnings: string[]; paper: string | null; answers: string | null }>('export_composition', { id, identity, confirmed }),
+  export: (id: string, identity: string, confirmed: boolean, scoring: PrintScoring) =>
+    invoke<{ warnings: string[]; paper: string | null; answers: string | null }>('export_composition', { id, identity, confirmed, scoring }),
 }

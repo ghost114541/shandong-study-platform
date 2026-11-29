@@ -53,43 +53,6 @@ fn file_error(message: String) -> DbError {
     DbError { kind: ErrorKind::FileAccess, message }
 }
 
-#[tauri::command]
-async fn export_pdf(
-    window: tauri::WebviewWindow,
-    kind: String,
-    long_sample: bool,
-    revision_id: Option<i64>,
-) -> Result<PathBuf, String> {
-    if window.label() != "main" {
-        return Err("单题及演示 PDF 只能从主窗口导出。".into());
-    }
-    let filename = match (kind.as_str(), long_sample, revision_id) {
-        ("paper" | "answers", false, Some(id)) if id > 0 => {
-            editor_ipc::verify_pdf_revision(window.app_handle().clone(), id, kind == "answers")
-                .await
-                .map_err(|err| err.message)?;
-            format!("revision-{id}-{kind}.pdf")
-        }
-        ("paper", false, None) => "paper.pdf".into(),
-        ("paper", true, None) => "paper-long.pdf".into(),
-        ("answers", _, None) => "answers.pdf".into(),
-        _ => return Err("请先打开题卷或答案卷预览。".into()),
-    };
-    let destination = data_directory(window.app_handle())?
-        .join("pdf")
-        .join(filename);
-    #[cfg(any(windows, target_os = "macos"))]
-    {
-        pdf::print(window, &destination).await?;
-        Ok(destination)
-    }
-    #[cfg(not(any(windows, target_os = "macos")))]
-    {
-        let _ = destination;
-        Err("此平台尚未提供 PDF 导出。".into())
-    }
-}
-
 fn main() {
     let context = tauri::generate_context!();
     #[cfg(windows)]
@@ -152,7 +115,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             load_questions,
             save_questions,
-            export_pdf,
+            composition_export::export_pdf,
+            composition_export::preview_single_question,
             composition_ipc::composition_question,
             composition_ipc::composition_latest,
             composition_ipc::list_compositions,

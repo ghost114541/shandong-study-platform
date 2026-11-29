@@ -149,7 +149,7 @@ fn header(row: &rusqlite::Row<'_>) -> rusqlite::Result<PaperHeader> {
     })
 }
 
-fn question(db: &Connection, revision: Revision) -> Result<PaperQuestion> {
+pub(super) fn question(db: &Connection, revision: Revision) -> Result<PaperQuestion> {
     let (logical_id, subject, snippet, summary) = db.query_row(
         "SELECT COALESCE(d.canonical_id, q.id), s.name, substr(COALESCE(t.text, ''), 1, 100),
                 COALESCE((SELECT group_concat(title, '、') FROM (

@@ -19,27 +19,27 @@ function Solution({ answer, analysis, images }: {
 }
 
 export function CompositionPaper({ snapshot, images }: { snapshot: PrintSnapshot; images?: PrintImages }) {
-  const { entries, settings, mode } = snapshot
+  const { entries, settings, mode, custom_scoring } = snapshot
   const answers = mode === 'answers'
   const total = entries.reduce((sum, entry) => sum + entry.score, 0)
   return <article className="paper composition-paper" aria-label={answers ? '答案解析卷' : '题卷'}
-    data-print-identity={snapshot.identity} data-print-mode={mode}
+    data-print-identity={snapshot.identity} data-print-mode={mode} data-custom-scoring={custom_scoring}
     style={{ '--question-gap': settings.gap_mm + 'mm' } as CSSProperties}>
     <h1>{snapshot.title}</h1>
-    <p className="paper-meta">{answers ? '答案解析卷' : '题卷'} · 总分 {total} 分
+    <p className="paper-meta">{answers ? '答案解析卷' : '题卷'} · {custom_scoring ? <span data-visible-score>自定义计分 · 总分 {total} 分</span> : '无计分练习'}
       {settings.duration_minutes && ' · ' + settings.duration_minutes + ' 分钟'}
       {settings.scope && ' · ' + settings.scope}</p>
     {entries.map((entry, index) => <Fragment key={index}>
       {entry.group !== entries[index - 1]?.group && <h2 className="paper-group">{entry.group}</h2>}
       <section className="composition-print-entry" data-print-group={entry.group}
         data-print-revision={entry.revision_id} data-print-score={entry.score}>
-        <h3>第 {index + 1} 题 · {entry.subject}（{entry.score} 分）</h3>
+        <h3>第 {index + 1} 题 · {entry.subject}{custom_scoring && <span data-visible-score>（{entry.score} 分）</span>}</h3>
         <AttachmentDeclarations.Provider value={entry.attachments}>
           {answers
             ? (!entry.parts.length || entry.main || entry.analysis) && <Solution answer={entry.main} analysis={entry.analysis} images={images} />
             : entry.main && <Content data={entry.main} printImages={images} />}
           {entry.parts.map((part, partIndex) => <section key={partIndex} className="paper-part" data-print-part-score={part.score}>
-            <h4>（{partIndex + 1}）{part.score} 分</h4>
+            <h4>（{partIndex + 1}）{custom_scoring && <span data-visible-score>{part.score} 分</span>}</h4>
             {answers ? <Solution answer={part.main} analysis={part.analysis} images={images} />
               : part.main && <Content data={part.main} printImages={images} />}
           </section>)}

@@ -3,7 +3,7 @@ import { protection } from './data-protection-api'
 import type { DraftContent, DraftRecord, DraftToken } from './data-protection-api'
 import { useAutosave } from './use-autosave'
 import { blankDraft, composition, grouped, initialPoints, storedComposition } from './composition-api'
-import type { Draft, PaperHeader, PrintPair, SavedPaper, StoredComposition } from './composition-api'
+import type { Draft, PaperHeader, PrintPair, PrintScoring, SavedPaper, StoredComposition } from './composition-api'
 import { describeError } from './sqlite-api'
 
 export function useComposition() {
@@ -17,6 +17,7 @@ export function useComposition() {
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const [warnings, setWarnings] = useState<string[]>([])
+  const [pendingScoring, setPendingScoring] = useState<PrintScoring | null>(null)
   const [identity, setIdentity] = useState<DraftToken>(() => ({ id: crypto.randomUUID(), sequence: 0 }))
   const snapshot = useMemo<DraftContent | null>(() => dirty ? {
     object_id: identity.id, object_type: 'composition', base_revision: null,
@@ -35,6 +36,7 @@ export function useComposition() {
   function clearView() {
     setPreview(null)
     setWarnings([])
+    setPendingScoring(null)
     setStatus('')
     setError('')
   }
@@ -140,21 +142,22 @@ export function useComposition() {
     })
   }
 
-  function exportPair(confirmed: boolean) {
+  function exportPair(scoring: PrintScoring, confirmed = false) {
     if (!saved || !preview) return
     const id = saved.id
     const identity = preview.identity
     return run(async () => {
       setStatus('')
-      const result = await composition.export(id, identity, confirmed)
+      const result = await composition.export(id, identity, confirmed, scoring)
       setWarnings(result.warnings)
+      setPendingScoring(result.warnings.length ? scoring : null)
       if (result.paper && result.answers) setStatus('双 PDF 导出成功\n题卷 ' + result.paper + '\n答案解析卷 ' + result.answers)
     })
   }
 
-  return { draft, saved, papers, preview, dirty, busy, error, status, warnings,
+  return { draft, saved, papers, preview, dirty, busy, error, status, warnings, pendingScoring,
     edit, begin, refreshList, open, save, add, refreshRevision, showPreview, exportPair, recover, autosave,
-    dismissWarnings: () => setWarnings([]) }
+    dismissWarnings: () => { setWarnings([]); setPendingScoring(null) } }
 }
 
 export type CompositionWorkspaceState = ReturnType<typeof useComposition>

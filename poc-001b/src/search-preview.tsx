@@ -36,7 +36,7 @@ export function SearchPreview({ hit, subject, loaded, error, close, open, add, a
       <p>知识点 {points.join('、') || '未关联'}</p>
       <div className="preview-stem"><Content data={content.stem} />
         {content.parts.map((part, index) => <section key={part.id}>
-          <h3>小问 {index + 1} · {part.score} 分</h3>
+          <h3>小问 {index + 1} · 存储值 {part.score} 分（原卷待核）</h3>
           <Content data={part.prompt} />
         </section>)}
       </div>

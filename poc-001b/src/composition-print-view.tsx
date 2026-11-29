@@ -2,12 +2,16 @@ import { invoke } from '@tauri-apps/api/core'
 import { useEffect, useRef, useState } from 'react'
 import { CompositionPaper } from './composition-paper'
 import type { PrintSnapshot } from './composition-api'
+import sample from '../../poc-001/samples/questions.json'
+import { convertSample, parseQuestionSet, withLongStem } from './model'
+import { Paper } from './paper'
 import { describeError } from './sqlite-api'
 
-interface PrintPayload {
-  snapshot: PrintSnapshot
-  images: Record<string, string>
-}
+const original = convertSample(sample)
+
+type PrintPayload =
+  | { source: 'snapshot'; snapshot: PrintSnapshot; images: Record<string, string> }
+  | { source: 'demo'; identity: string; mode: 'paper' | 'answers'; data: ReturnType<typeof parseQuestionSet> | null; long_sample: boolean }
 
 async function prepareLayout(article: HTMLElement) {
   if (article.querySelector('[data-print-image-missing], .katex-error')) {
@@ -47,7 +51,10 @@ export function PrintView({ token }: { token: string }) {
     void invoke<ArrayBuffer>('composition_print_payload', { token })
       .then((bytes) => {
         const data: PrintPayload = JSON.parse(new TextDecoder().decode(bytes))
-        if (active) setPayload(data)
+        if (!active) return
+        setPayload(data.source === 'demo'
+          ? { ...data, data: data.data === null ? original : parseQuestionSet(data.data) }
+          : data)
       })
       .catch((error: unknown) => {
         if (active) void invoke('composition_print_ready', { token, identity: null, failure: describeError(error) }).catch(() => {})
@@ -58,16 +65,20 @@ export function PrintView({ token }: { token: string }) {
   useEffect(() => {
     const article = container.current?.querySelector('article')
     if (!article || !payload) return
+    const identity = payload.source === 'snapshot' ? payload.snapshot.identity : payload.identity
     let active = true
     void prepareLayout(article).then(() => {
-      if (active) return invoke('composition_print_ready', { token, identity: payload.snapshot.identity, failure: null })
+      if (active) return invoke('composition_print_ready', { token, identity, failure: null })
     }).catch((error: unknown) => {
-      if (active) void invoke('composition_print_ready', { token, identity: payload.snapshot.identity, failure: describeError(error) }).catch(() => {})
+      if (active) void invoke('composition_print_ready', { token, identity, failure: describeError(error) }).catch(() => {})
     })
     return () => { active = false }
   }, [payload, token])
 
+  const demo = payload?.source === 'demo' ? payload.data : null
   return <div ref={container} className="controlled-print">
-    {payload && <CompositionPaper snapshot={payload.snapshot} images={payload.images} />}
+    {payload?.source === 'snapshot' && <CompositionPaper snapshot={payload.snapshot} images={payload.images} />}
+    {payload?.source === 'demo' && demo && <Paper data={payload.long_sample && payload.mode === 'paper' ? withLongStem(demo) : demo}
+      answer={payload.mode === 'answers'} printIdentity={payload.identity} />}
   </div>
 }

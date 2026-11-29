@@ -1,15 +1,16 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AttachmentDeclarations } from './attachment-image'
 import { grouped, totalScore } from './composition-api'
-import type { Draft, PaperItem, PaperMode, PaperPoints, PaperSettings } from './composition-api'
+import type { Draft, PaperItem, PaperMode, PaperPoints, PaperSettings, PrintPair, PrintScoring } from './composition-api'
 import { CompositionPaper } from './composition-paper'
 import { Content } from './paper'
 import type { CompositionWorkspaceState } from './use-composition'
 
-const MAX_SCORE = 4294967295
+import { ScoreInput } from './score-input'
+import { MAX_SCORE } from './score-input-value'
 
-function integer(value: string, min: number, max: number) {
+function layoutInteger(value: string, min: number, max: number) {
   return Math.min(max, Math.max(min, Math.trunc(Number(value) || 0)))
 }
 
@@ -85,11 +86,47 @@ function QuestionPreview({ item }: { item: PaperItem }) {
   </details>
 }
 
+function ExportScoring({ preview, disabled, exportPair }: {
+  preview: PrintPair; disabled: boolean; exportPair: (scoring: PrintScoring) => void
+}) {
+  const [verified, setVerified] = useState<number[]>([])
+  const [acceptedTotal, setAcceptedTotal] = useState(false)
+  const entries = preview.paper.entries.map(({ revision_id, score, parts }) => ({
+    revision_id, score, part_scores: parts.map((part) => part.score),
+  }))
+  const total = entries.reduce((sum, entry) => sum + entry.score, 0)
+
+  return <>
+    <button disabled={disabled} onClick={() => exportPair({ mode: 'practice' })}>导出无计分练习双 PDF</button>
+    <details>
+      <summary>自定义整数计分</summary>
+      <p>逐题核对后，可将下列整数用于本次组卷。该计分为用户自定义，原卷分值仍待核。
+        若实际需要小数分值或有任何一项无法确认，请使用无计分练习。要改用其他整数，请编辑为新版本并重新预览。</p>
+      <fieldset disabled={disabled}>
+        <legend>本次双 PDF 的计分确认</legend>
+        {entries.map((entry, index) => <label key={index} className="check">
+          <input type="checkbox" checked={verified.includes(index)} onChange={(event) =>
+            setVerified(event.target.checked ? [...verified, index] : verified.filter((item) => item !== index))} />
+          第 {index + 1} 题 · 修订 #{entry.revision_id} · 自定义 {entry.score} 分
+          {entry.part_scores.length > 0 && ' · 小问 ' + entry.part_scores.join(' / ') + ' 分'}
+        </label>)}
+        <label className="check"><input type="checkbox" checked={acceptedTotal}
+          onChange={(event) => setAcceptedTotal(event.target.checked)} />确认本次自定义总分 {total} 分</label>
+        <button className="primary" disabled={!acceptedTotal || verified.length !== entries.length}
+          onClick={() => exportPair({ mode: 'custom_pair', confirmation: {
+            paper_id: preview.paper.id, identity: preview.identity, entries, total,
+          } })}>导出自定义计分双 PDF</button>
+      </fieldset>
+    </details>
+  </>
+}
+
 export function CompositionWorkspace({ state, confirmReplace }: {
   state: CompositionWorkspaceState
   confirmReplace: (action: () => void) => void
 }) {
   const { draft, saved, busy, dirty, papers, preview } = state
+  const scoreForm = useId()
   const [mode, setMode] = useState<PaperMode>('paper')
   const settings = (values: Partial<PaperSettings>) => state.edit({ ...draft, settings: { ...draft.settings, ...values } })
   const setItems = (items: PaperItem[]) => state.edit({ ...draft, items })
@@ -120,7 +157,7 @@ export function CompositionWorkspace({ state, confirmReplace }: {
         {dirty && <p role="status">{state.autosave.status}</p>}
         <section className="panel">
           <h2>{saved ? saved.title : '组卷篮'}</h2>
-          <p>{draft.items.length} 道题 · 总分 {totalScore(draft.items)} 分 · {saved ? '已保存' : dirty ? '有未保存修改' : '草稿'}</p>
+          <p>{draft.items.length} 道题 · {saved ? '快照分值合计' : '当前组卷分值合计'} {totalScore(draft.items)} 分（原卷待核） · {saved ? '已保存' : dirty ? '有未保存修改' : '草稿'}</p>
           {saved ? <>
             <p>组卷 ID {saved.id}{saved.previous_id && ' · 上一版 ' + saved.previous_id}</p>
             <p>{draft.settings.scope || '范围未填写'} · {draft.settings.duration_minutes ? draft.settings.duration_minutes + ' 分钟' : '不限时'} · A4 · 题距 {draft.settings.gap_mm} mm · 作答空间 {draft.settings.answer_space_mm} mm</p>
@@ -135,17 +172,19 @@ export function CompositionWorkspace({ state, confirmReplace }: {
               <label>试卷标题 <input value={draft.title} maxLength={160} onChange={(event) => state.edit({ ...draft, title: event.target.value })} /></label>
               <label>学科或范围 <input value={draft.settings.scope} maxLength={160} onChange={(event) => settings({ scope: event.target.value })} /></label>
               <label>考试时长（分钟） <input type="number" min={1} max={1440} value={draft.settings.duration_minutes ?? ''}
-                onChange={(event) => settings({ duration_minutes: event.target.value ? integer(event.target.value, 1, 1440) : null })} /></label>
+                onChange={(event) => settings({ duration_minutes: event.target.value ? layoutInteger(event.target.value, 1, 1440) : null })} /></label>
               <label>纸张 <output>A4</output></label>
               <label>题目间距（mm） <input type="number" min={0} max={20} value={draft.settings.gap_mm}
-                onChange={(event) => settings({ gap_mm: integer(event.target.value, 0, 20) })} /></label>
+                onChange={(event) => settings({ gap_mm: layoutInteger(event.target.value, 0, 20) })} /></label>
               <label>每题作答空间（mm） <input type="number" min={0} max={60} value={draft.settings.answer_space_mm}
-                onChange={(event) => settings({ answer_space_mm: integer(event.target.value, 0, 60) })} /></label>
+                onChange={(event) => settings({ answer_space_mm: layoutInteger(event.target.value, 0, 60) })} /></label>
             </fieldset>
             <div className="actions">
-              <button className="primary" disabled={busy || !draft.items.length || !draft.title.trim()} onClick={() => void state.save()}>
-                {draft.previous_id ? '保存为新版本' : '保存组卷'}
-              </button>
+              <form id={scoreForm} onSubmit={(event) => { event.preventDefault(); void state.save() }}>
+                <button className="primary" disabled={busy || !draft.items.length || !draft.title.trim()}>
+                  {draft.previous_id ? '保存为新版本' : '保存组卷'}
+                </button>
+              </form>
               {dirty && <button disabled={busy} onClick={() => confirmReplace(() => state.begin(null))}>清空草稿</button>}
             </div>
           </>}
@@ -160,24 +199,27 @@ export function CompositionWorkspace({ state, confirmReplace }: {
               const revision = question.revision
               const group = points.group
               return <li key={revision.id} data-revision-id={revision.id}>
-                <h3>第 {index + 1} 题 · {question.subject} · {revision.content.question_type}（{points.score} 分）</h3>
+                <h3>第 {index + 1} 题 · {question.subject} · {revision.content.question_type}</h3>
                 <p>{group} · 固定修订 #{revision.id}{question.summary && ' · ' + question.summary}</p>
-                {points.score !== revision.content.score && <p>原题修订分值 {revision.content.score} 分</p>}
+                <p>原题存储值 {revision.content.score} 分（原卷待核）
+                  {revision.content.parts.length > 0 && ' · 小问 ' + revision.content.parts.map((part) => part.score).join(' / ') + ' 分'}</p>
+                <p>{saved ? '组卷快照分值' : '当前组卷分值'} {points.score} 分</p>
                 <p>{question.snippet || '图片或公式题干'}</p>
                 <QuestionPreview item={item} />
-                {saved && points.part_scores.length > 0 && <p>小问分值 {points.part_scores.join(' / ')}</p>}
+                {saved && points.part_scores.length > 0 && <p>组卷快照小问分值 {points.part_scores.join(' / ')}</p>}
                 {!saved && <fieldset className="composition-fields" disabled={busy}>
                   <label>分组 <select value={group} onChange={(event) => setPoints(index, { ...points, group: event.target.value })}>
                     {draft.settings.groups.map((name) => <option key={name}>{name}</option>)}
                   </select></label>
-                  {points.part_scores.length ? points.part_scores.map((score, part) => <label key={revision.content.parts[part].id}>小问 {part + 1} 分值
-                    <input type="number" min={0} max={MAX_SCORE} value={score} onChange={(event) => {
-                      const others = points.score - score
-                      const next = integer(event.target.value, 0, MAX_SCORE - others)
-                      setPoints(index, { ...points, score: others + next, part_scores: points.part_scores.map((previous, i) => i === part ? next : previous) })
-                    }} />
-                  </label>) : <label>整题分值 <input type="number" min={0} max={MAX_SCORE} value={points.score}
-                    onChange={(event) => setPoints(index, { ...points, score: integer(event.target.value, 0, MAX_SCORE) })} /></label>}
+                  {points.part_scores.length ? points.part_scores.map((score, part) => {
+                    const others = points.score - score
+                    return <ScoreInput key={revision.content.parts[part].id} form={scoreForm} label={`小问 ${part + 1} 分值`}
+                      value={score} max={MAX_SCORE - others} apply={(next) => setPoints(index, {
+                        ...points, score: others + next,
+                        part_scores: points.part_scores.map((previous, i) => i === part ? next : previous),
+                      })} />
+                  }) : <ScoreInput form={scoreForm} label="整题分值" value={points.score}
+                    apply={(score) => setPoints(index, { ...points, score })} />}
                   <button disabled={draft.items[index - 1]?.points.group !== group} onClick={() => setItems(move(draft.items, index, -1))}>上移</button>
                   <button disabled={draft.items[index + 1]?.points.group !== group} onClick={() => setItems(move(draft.items, index, 1))}>下移</button>
                   <button onClick={() => setItems(draft.items.filter((_, i) => i !== index))}>移除</button>
@@ -193,14 +235,16 @@ export function CompositionWorkspace({ state, confirmReplace }: {
       <div className="actions">
         <button aria-pressed={mode === 'paper'} onClick={() => setMode('paper')}>题卷预览</button>
         <button aria-pressed={mode === 'answers'} onClick={() => setMode('answers')}>答案解析预览</button>
-        <button className="primary" disabled={busy || state.warnings.length > 0} onClick={() => void state.exportPair(false)}>导出双 PDF</button>
+
       </div>
+      <ExportScoring key={preview.identity} preview={preview} disabled={busy || state.warnings.length > 0}
+        exportPair={(scoring) => void state.exportPair(scoring)} />
       {state.warnings.length > 0 && <section className="image-warnings" aria-label="图片分辨率提示">
         <h3>图片分辨率提示</h3>
         <ul>{state.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
         <div className="actions">
           <button disabled={busy} onClick={state.dismissWarnings}>取消导出</button>
-          <button disabled={busy} onClick={() => void state.exportPair(true)}>确认并导出</button>
+          <button disabled={busy} onClick={() => { if (state.pendingScoring) void state.exportPair(state.pendingScoring, true) }}>确认并导出</button>
         </div>
       </section>}
       <CompositionPaper snapshot={preview[mode]} />

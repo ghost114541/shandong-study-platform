@@ -65,18 +65,18 @@ export function Content({ data, printImages }: { data: RichDocument; printImages
   })
 }
 
-export function Paper({ data, answer }: { data: PaperData; answer: boolean }) {
-  const total = data.questions.reduce((sum, q) => sum + q.score, 0)
-  return <article className="paper" aria-label={answer ? '答案卷' : '题卷'}>
+export function Paper({ data, answer, printIdentity }: { data: PaperData; answer: boolean; printIdentity?: string }) {
+  return <article className="paper" aria-label={answer ? '答案卷' : '题卷'}
+    data-print-identity={printIdentity} data-print-mode={answer ? 'answers' : 'paper'} data-custom-scoring={false}>
     <h1>{data.title}</h1>
-    <div className="paper-meta">{answer ? '答案卷' : '题卷'} · 总分 {total} 分{data.duration_minutes && ' · ' + data.duration_minutes + ' 分钟'}</div>
+    <div className="paper-meta">{answer ? '答案卷' : '题卷'} · 无计分练习{data.duration_minutes && ' · ' + data.duration_minutes + ' 分钟'}</div>
     {projectPaper(data, answer).map((q) => <section key={q.number}>
-      <h2>第 {q.number} 题 · {q.subject}（{q.score} 分）</h2>
+      <h2>第 {q.number} 题 · {q.subject}</h2>
       {q.stem && <Content data={q.stem} />}
       {answer && !q.stem && !q.parts.length && <p>暂无答案</p>}
       {q.analysis && <><p className="solution-label">解析</p><Content data={q.analysis} /></>}
       {q.parts.map((part) => <section key={part.label} className="paper-part">
-        <h3>（{part.label}）{part.score} 分</h3>
+        <h3>（{part.label}）</h3>
         {part.content ? <Content data={part.content} /> : <p>暂无答案</p>}
         {part.analysis && <><p className="solution-label">解析</p><Content data={part.analysis} /></>}
       </section>)}

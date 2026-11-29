@@ -1,6 +1,8 @@
 use crate::editor_ipc::database;
 use serde::Serialize;
-use shandong_poc_001b::db::{CompositionPrintSnapshot, PrintPair, Result as DbResult};
+use shandong_poc_001b::db::{
+    CompositionPrintSnapshot, PrintPair, PrintScoring, Result as DbResult,
+};
 use std::{
     collections::{BTreeMap, HashMap},
     path::PathBuf,
@@ -18,8 +20,32 @@ pub struct ExportResult {
 
 #[derive(Serialize)]
 pub struct PrintPayload {
-    snapshot: CompositionPrintSnapshot,
-    images: BTreeMap<String, String>,
+    #[serde(flatten)]
+    content: PrintContent,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "source", rename_all = "snake_case")]
+enum PrintContent {
+    Snapshot {
+        snapshot: CompositionPrintSnapshot,
+        images: BTreeMap<String, String>,
+    },
+    Demo {
+        identity: String,
+        mode: String,
+        long_sample: bool,
+        data: Option<serde_json::Value>,
+    },
+}
+
+impl PrintPayload {
+    fn identity(&self) -> &str {
+        match &self.content {
+            PrintContent::Snapshot { snapshot, .. } => &snapshot.identity,
+            PrintContent::Demo { identity, .. } => identity,
+        }
+    }
 }
 
 struct PrintJob {
@@ -84,7 +110,7 @@ pub fn composition_print_ready(
     let sender = job.ready.take().ok_or("打印就绪信号已处理。")?;
     let status = if let Some(error) = failure {
         Err(format!("打印视图准备失败：{error}"))
-    } else if job.served && identity.as_deref() == Some(&job.payload.snapshot.identity) {
+    } else if job.served && identity.as_deref() == Some(job.payload.identity()) {
         Ok(())
     } else {
         Err("打印视图使用的组卷快照不一致。".into())
@@ -98,15 +124,17 @@ pub async fn export_composition(
     id: String,
     identity: String,
     confirmed: bool,
+    scoring: Option<PrintScoring>,
 ) -> Result<ExportResult, String> {
     if window.label() != "main" {
         return Err("请从主窗口的已保存组卷预览发起导出。".into());
     }
+    let scoring = scoring.ok_or("请选择无计分练习，或逐题确认本次自定义计分。")?;
     #[cfg(any(windows, target_os = "macos"))]
     {
         let app = window.app_handle().clone();
         let prepared = database(app.clone(), move |db| {
-            db.prepare_composition_print(&id, &identity)
+            db.prepare_composition_print(&id, &identity, scoring)
         })
         .await
         .map_err(|error| error.message)?;
@@ -117,13 +145,7 @@ pub async fn export_composition(
                 answers: None,
             });
         }
-        let root = crate::data_directory(&app)?.join("pdf");
-        crate::library_paths::check_components(&root)
-            .map_err(|error| format!("PDF 导出目录不安全：{error}"))?;
-        std::fs::create_dir_all(&root)
-            .map_err(|error| format!("无法创建 PDF 导出目录：{error}"))?;
-        let root = crate::library_paths::directory(&root)
-            .map_err(|error| format!("PDF 导出目录不安全：{error}"))?;
+        let root = output_root(&app)?;
         let staging = tempfile::Builder::new()
             .prefix(".composition-staging-")
             .tempdir_in(&root)
@@ -136,11 +158,11 @@ pub async fn export_composition(
             .ok_or("无法分配打印任务标识。")?;
         let destination = root.join(format!(
             "composition-{}-{token}",
-            safe_directory_id(&prepared.pair.paper.id)
+            safe_directory_id(&prepared.snapshot.paper.id)
         ));
         for (suffix, filename, snapshot) in [
-            ("paper", "paper.pdf", prepared.pair.paper),
-            ("answers", "answers.pdf", prepared.pair.answers),
+            ("paper", "paper.pdf", prepared.snapshot.paper),
+            ("answers", "answers.pdf", prepared.snapshot.answers),
         ] {
             let images = snapshot
                 .attachment_ids()
@@ -156,7 +178,9 @@ pub async fn export_composition(
             render(
                 &window,
                 &format!("{token}-{suffix}"),
-                PrintPayload { snapshot, images },
+                PrintPayload {
+                    content: PrintContent::Snapshot { snapshot, images },
+                },
                 staging.path().join(filename),
             )
             .await?;
@@ -175,9 +199,117 @@ pub async fn export_composition(
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
-        let _ = (id, identity, confirmed);
+        let _ = (id, identity, confirmed, scoring);
         Err("此平台尚未提供双 PDF 导出。".into())
     }
+}
+
+#[tauri::command]
+pub async fn preview_single_question(
+    app: AppHandle,
+    revision_id: i64,
+    kind: String,
+) -> DbResult<CompositionPrintSnapshot> {
+    let answers = answer_mode(&kind).map_err(|message| shandong_poc_001b::db::DbError {
+        kind: shandong_poc_001b::db::ErrorKind::InvalidContent,
+        message,
+    })?;
+    database(app, move |db| {
+        db.single_print_snapshot(revision_id, answers)
+    })
+    .await
+}
+
+fn answer_mode(kind: &str) -> Result<bool, String> {
+    match kind {
+        "paper" => Ok(false),
+        "answers" => Ok(true),
+        _ => Err("请先打开题卷或答案卷预览。".into()),
+    }
+}
+
+#[tauri::command]
+pub async fn export_pdf(
+    window: WebviewWindow,
+    kind: String,
+    long_sample: bool,
+    revision_id: Option<i64>,
+    identity: Option<String>,
+    demo: Option<bool>,
+    demo_data: Option<serde_json::Value>,
+) -> Result<PathBuf, String> {
+    if window.label() != "main" {
+        return Err("请从主窗口预览发起单题及演示 PDF 导出。".into());
+    }
+    let answers = answer_mode(&kind)?;
+    #[cfg(any(windows, target_os = "macos"))]
+    {
+        let app = window.app_handle().clone();
+        let (filename, snapshot) = match (revision_id, identity, demo.unwrap_or(false)) {
+            (Some(id), Some(identity), false) if id > 0 && !long_sample => {
+                let prepared = database(app.clone(), move |db| {
+                    db.prepare_single_print(id, answers, &identity)
+                })
+                .await
+                .map_err(|error| error.message)?;
+                (format!("revision-{id}-{kind}.pdf"), Some(prepared))
+            }
+            (None, None, true) => (
+                match (answers, long_sample) {
+                    (true, _) => "answers.pdf",
+                    (false, true) => "paper-long.pdf",
+                    _ => "paper.pdf",
+                }
+                .into(),
+                None,
+            ),
+            _ => return Err("请重新打开无计分单题预览或演示工作区。".into()),
+        };
+        let root = output_root(&app)?;
+        let staging = tempfile::Builder::new()
+            .prefix(".single-staging-")
+            .tempdir_in(&root)
+            .map_err(|error| format!("无法创建 PDF 暂存目录：{error}"))?;
+        let token = staging
+            .path()
+            .file_name()
+            .and_then(|name| name.to_str())
+            .and_then(|name| name.strip_prefix(".single-staging-"))
+            .ok_or("无法分配打印任务标识。")?;
+        let content = if let Some(prepared) = snapshot {
+            PrintContent::Snapshot {
+                snapshot: prepared.snapshot,
+                images: prepared.images,
+            }
+        } else {
+            PrintContent::Demo {
+                identity: token.into(),
+                mode: kind,
+                long_sample,
+                data: demo_data,
+            }
+        };
+        let path = staging.path().join(&filename);
+        render(&window, token, PrintPayload { content }, path).await?;
+        let destination = root.join(format!("single-{token}"));
+        std::fs::rename(staging.path(), &destination)
+            .map_err(|error| format!("无法发布 PDF：{error}"))?;
+        Ok(destination.join(filename))
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = (answers, long_sample, revision_id, identity, demo, demo_data);
+        Err("此平台尚未提供 PDF 导出。".into())
+    }
+}
+
+#[cfg(any(windows, target_os = "macos"))]
+fn output_root(app: &AppHandle) -> Result<PathBuf, String> {
+    let root = crate::data_directory(app)?.join("pdf");
+    crate::library_paths::check_components(&root)
+        .map_err(|error| format!("PDF 导出目录不安全：{error}"))?;
+    std::fs::create_dir_all(&root).map_err(|error| format!("无法创建 PDF 导出目录：{error}"))?;
+    crate::library_paths::directory(&root).map_err(|error| format!("PDF 导出目录不安全：{error}"))
 }
 
 #[cfg(any(windows, target_os = "macos"))]
@@ -251,7 +383,7 @@ async fn render(
                 if window.url().map_err(|error| error.to_string())? != expected {
                     return Err("打印窗口已离开指定快照。".into());
                 }
-                verify_dom(&window, &payload.snapshot).await?;
+                verify_dom(&window, &payload).await?;
                 crate::pdf::print(window.clone(), &path).await
             }
             .await;
@@ -265,26 +397,39 @@ async fn render(
 }
 
 #[cfg(any(windows, target_os = "macos"))]
-async fn verify_dom(
-    window: &WebviewWindow,
-    snapshot: &CompositionPrintSnapshot,
-) -> Result<(), String> {
+async fn verify_dom(window: &WebviewWindow, payload: &PrintPayload) -> Result<(), String> {
     use std::time::Duration;
-    let expected = serde_json::json!([
-        snapshot.identity,
-        snapshot.mode(),
-        snapshot.manifest(),
-        snapshot.image_count()
-    ]);
+    let expected = match &payload.content {
+        PrintContent::Snapshot { snapshot, .. } => serde_json::json!([
+            snapshot.identity,
+            snapshot.mode(),
+            snapshot.manifest(),
+            snapshot.image_count(),
+            snapshot.custom_scoring
+        ]),
+        PrintContent::Demo { identity, mode, .. } => {
+            serde_json::json!([identity, mode, null, null, false])
+        }
+    };
     let script = format!(
         r#"(() => {{
-        const [identity, mode, manifest, imageCount] = {expected};
+        const [identity, mode, manifest, imageCount, scored] = {expected};
         const article = document.querySelector('.controlled-print > article');
-        if (!article || article.dataset.printIdentity !== identity || article.dataset.printMode !== mode || document.fonts.status !== 'loaded'
+        if (!article || article.dataset.printIdentity !== identity || article.dataset.printMode !== mode || article.dataset.customScoring !== String(scored) || document.fonts.status !== 'loaded'
             || [...document.fonts].some(font => font.status === 'error')
             || article.querySelector('[data-print-image-missing], .katex-error')) return false;
         const images = [...article.querySelectorAll('img')];
-        if (images.length !== imageCount || images.some(img => !img.complete || !img.naturalWidth || !img.naturalHeight)) return false;
+        if ((imageCount !== null && images.length !== imageCount) || images.some(img => !img.complete || !img.naturalWidth || !img.naturalHeight)) return false;
+        const visibleScores = [...article.querySelectorAll('[data-visible-score]')].map(node => node.textContent);
+        if (!scored && visibleScores.length) return false;
+        if (scored) {{
+            const total = manifest.reduce((sum, entry) => sum + entry[2], 0);
+            const scores = manifest.flatMap(([, , score, parts]) => [
+                '（' + score + ' 分）', ...parts.map(part => part + ' 分')
+            ]);
+            if (JSON.stringify(visibleScores) !== JSON.stringify(['自定义计分 · 总分 ' + total + ' 分', ...scores])) return false;
+        }}
+        if (manifest === null) return true;
         const rendered = [...article.querySelectorAll('[data-print-revision]')].map(entry => [
             entry.dataset.printGroup, Number(entry.dataset.printRevision), Number(entry.dataset.printScore),
             [...entry.querySelectorAll('[data-print-part-score]')].map(part => Number(part.dataset.printPartScore))

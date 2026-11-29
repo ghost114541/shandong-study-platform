@@ -1,16 +1,20 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useState } from 'react'
 import { protection } from './data-protection-api'
 import type { DraftContent, DraftRecord, DraftToken } from './data-protection-api'
 import { useAutosave } from './use-autosave'
+import { ScoreInput } from './score-input'
+import { MAX_SCORE } from './score-input-value'
 import { TrashButton } from './trash-button'
 import { FavoriteControl } from './favorite-controls'
 import { invoke } from '@tauri-apps/api/core'
 import { QuestionEditor } from './editor'
 import { AttachmentDeclarations } from './attachment-image'
 import type { ConfirmLeave, ReportGuard } from './leave-guard'
-import { CONTENT_VERSION, parseQuestionDraftContent, referencedAttachments, revisionToPaper, withRevisionContentVersion } from './model'
-import type { Attachment, PaperData, RevisionContent, RichDocument } from './model'
-import { Content, Paper } from './paper'
+import { CONTENT_VERSION, parseQuestionDraftContent, referencedAttachments, withRevisionContentVersion } from './model'
+import type { Attachment, RevisionContent, RichDocument } from './model'
+import { Content } from './paper'
+import { CompositionPaper } from './composition-paper'
+import type { PrintSnapshot } from './composition-api'
 import { QuestionKnowledge } from './question-knowledge'
 import { QuestionMetadataPanel } from './question-metadata'
 import { PaperLocations } from './paper-locations'
@@ -70,6 +74,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
   const [history, setHistory] = useState<RevisionSummary[]>([])
   const [returnFromQuestion, setReturnFromQuestion] = useState(initialQuestion?.id)
   const [selection, setSelection] = useState<Selection | null>(null)
+  const scoreForm = useId()
   const [draft, setDraft] = useState(emptyRevision)
   const [field, setField] = useState<Field>('stem')
   const [editorGeneration, setEditorGeneration] = useState(0)
@@ -81,7 +86,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
   const [draftConflict, setDraftConflict] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [preview, setPreview] = useState<{ data: PaperData; attachments: Attachment[]; revisionId: number; mode: Mode } | null>(null)
+  const [preview, setPreview] = useState<PrintSnapshot | null>(null)
   const revisionId = selection?.detail?.revision.id ?? null
   const readOnly = selection?.view !== 'current'
   const subjectName = (id: string) => subjects.find((subject) => subject.id === id)?.name ?? id
@@ -286,9 +291,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
 
   async function openPreview(mode: Mode) {
     if (!selection || revisionId === null || dirty) return
-    const saved = await sqlite.revision(revisionId)
-    if (saved?.revision.question_id !== selection.questionId) throw new Error('找不到预览所引用的已保存修订。')
-    setPreview({ mode, revisionId, attachments: saved.revision.content.attachments, data: revisionToPaper(saved.revision.content, subjectName(selection.subjectId)) })
+    setPreview(await invoke<PrintSnapshot>('preview_single_question', { kind: mode, revisionId }))
     setMessage('正在预览 SQLite 修订 #' + revisionId)
   }
 
@@ -299,14 +302,16 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
     await Promise.all(Array.from(document.querySelectorAll<HTMLImageElement>('.paper img')).map((img) => img.decode()
       .catch(() => { throw new Error('预览中有图片无法解码，无法导出完整 PDF。') })))
     await document.fonts.ready
-    const path = await invoke<string>('export_pdf', { kind: preview.mode, longSample: false, revisionId: preview.revisionId })
+    const path = await invoke<string>('export_pdf', { kind: preview.mode, longSample: false, revisionId, identity: preview.identity })
     setMessage('PDF 已保存到 ' + path)
   }
 
   return <>
     <header className="app-header">
       <div><h1>知卷</h1><p>本地 SQLite 题库</p></div>
-      <button className="primary" disabled={blocked || readOnly || !dirty || draftConflict} onClick={() => void perform(save)}>保存到 SQLite</button>
+      <form id={scoreForm} onSubmit={(event) => { event.preventDefault(); void perform(save) }}>
+        <button className="primary" disabled={blocked || readOnly || !dirty || draftConflict}>保存到 SQLite</button>
+      </form>
     </header>
     <main>
       <nav className="mode-bar" aria-label="题卷与答案">
@@ -315,7 +320,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
           <button aria-pressed={preview?.mode === 'paper'} disabled={blocked || dirty || revisionId === null} onClick={() => void perform(() => openPreview('paper'))}>题卷预览</button>
           <button aria-pressed={preview?.mode === 'answers'} disabled={blocked || dirty || revisionId === null} onClick={() => void perform(() => openPreview('answers'))}>答案卷预览</button>
         </div>
-        {preview && <button className="primary" disabled={blocked} onClick={() => void perform(exportPdf)}>导出当前 PDF</button>}
+        {preview && <button className="primary" disabled={blocked} onClick={() => void perform(exportPdf)}>导出无计分 PDF</button>}
       </nav>
       <div className="status" aria-live="polite">
         {error && <p role="alert">{error}</p>}
@@ -326,9 +331,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
           <button disabled={blocked} onClick={() => void perform(acceptNewBase)}>确认使用最新修订作为基线</button>
         </div>}
       </div>
-      {preview ? <AttachmentDeclarations.Provider key={preview.mode + preview.revisionId} value={preview.attachments}>
-        <Paper data={preview.data} answer={preview.mode === 'answers'} />
-      </AttachmentDeclarations.Provider> : <div className="workspace">
+      {preview ? <CompositionPaper snapshot={preview} /> : <div className="workspace">
         <aside className="sidebar">
           <h2>最近试题</h2>
           <label className="select-field">学科<select value={newSubject} disabled={blocked} onChange={(event) => setNewSubject(event.target.value)}>
@@ -372,17 +375,13 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
               const question_type = event.target.value
               update((previous) => ({ ...previous, question_type }))
             }} /></label>
-            <label>整题分值 <input aria-label="整题分值" type="number" min={0} max={0xffffffff} step={1}
-              value={draft.score} readOnly={Boolean(draft.parts.length)} onChange={(event) => {
-                const score = event.target.valueAsNumber
-                if (Number.isFinite(score)) update((previous) => ({ ...previous, score }))
-              }} /></label>
+            <ScoreInput key={identity.id} form={scoreForm} label="整题分值" value={draft.score}
+              readOnly={Boolean(draft.parts.length)} apply={(score) => update((previous) => ({ ...previous, score }))} />
+            {draft.parts.map((part, index) => <ScoreInput key={identity.id + ':' + part.id} form={scoreForm}
+              label={`小问 ${index + 1} 分值`} value={part.score} max={MAX_SCORE - (draft.score - part.score)}
+              apply={(score) => updatePartScore(index, score)} />)}
+            <p>分值为当前存储或编辑值，原卷待核。小数及未核分值可先使用无计分输出。</p>
             <button onClick={addPart}>添加小问</button>
-            {draft.parts.map((part, index) => <label key={part.id}>小问 {index + 1} 分值 <input aria-label={`小问 ${index + 1} 分值`}
-              type="number" min={0} max={0xffffffff} step={1} value={part.score} onChange={(event) => {
-                const score = event.target.valueAsNumber
-                if (Number.isFinite(score)) updatePartScore(index, score)
-              }} /></label>)}
           </fieldset>
           <label className="select-field">编辑内容<select value={field} disabled={blocked} onChange={(event) => setField(event.target.value as Field)}>
             <option value="stem">整题题干</option>

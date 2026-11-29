@@ -1,3 +1,4 @@
+use super::PrintScoring;
 use super::{
     Database, ErrorKind, PaperDraft, PaperPoints, PaperSelection, PaperSettings, RevisionContent,
     Scope,
@@ -131,7 +132,7 @@ fn dev006_projection_is_disjoint_and_identity_stays_pinned() {
         first.identity
     );
     assert!(
-        matches!(db.prepare_composition_print("version", &first.identity),
+        matches!(db.prepare_composition_print("version", &first.identity, PrintScoring::Practice),
         Err(error) if error.kind == ErrorKind::Conflict)
     );
     let paper = serde_json::to_string(&first.paper).unwrap();
@@ -182,7 +183,7 @@ fn dev006_invalid_answer_analysis_image_blocks_pair_only_at_export() {
     assert_eq!(pair.paper.image_count(), 0);
     assert_eq!(pair.answers.image_count(), 1);
     let verified = db
-        .prepare_composition_print("original", &pair.identity)
+        .prepare_composition_print("original", &pair.identity, PrintScoring::Practice)
         .unwrap();
     assert_eq!(verified.images.len(), 1);
     assert_eq!(verified.warnings.len(), 1);
@@ -193,7 +194,139 @@ fn dev006_invalid_answer_analysis_image_blocks_pair_only_at_export() {
         .join(&attachment.sha256);
     std::fs::remove_file(file).unwrap();
     assert!(
-        matches!(db.prepare_composition_print("original", &pair.identity),
+        matches!(db.prepare_composition_print("original", &pair.identity, PrintScoring::Practice),
         Err(error) if error.kind == ErrorKind::AttachmentMissing)
+    );
+}
+
+#[test]
+fn score_a_confirmation_matches_identity_order_pins_values_and_total() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = Database::open(&dir.path().join("study.sqlite3")).unwrap();
+    let a = db
+        .create_question_with_revision("a", "math", &content("STEM_A"))
+        .unwrap();
+    let b = db
+        .create_question_with_revision("b", "math", &content("STEM_B"))
+        .unwrap();
+    let mut original = draft(&[a, b]);
+    original.items[0].points.score = 0;
+    original.items[0].points.part_scores = vec![0, 0];
+    db.save_paper("original", &original).unwrap();
+    db.save_paper("copy", &original).unwrap();
+    let preview = db.composition_print_pair("original").unwrap();
+    let confirmation = serde_json::to_value(preview.score_confirmation().unwrap()).unwrap();
+    assert_eq!(confirmation["total"], 7);
+    assert_eq!(confirmation["entries"][0]["score"], 0);
+
+    let request = |confirmation| {
+        serde_json::from_value::<PrintScoring>(
+            json!({"mode":"custom_pair","confirmation":confirmation}),
+        )
+    };
+    let print = db
+        .prepare_composition_print(
+            "original",
+            &preview.identity,
+            request(confirmation.clone()).unwrap(),
+        )
+        .unwrap();
+    let paper = serde_json::to_value(&print.snapshot.paper).unwrap();
+    let answers = serde_json::to_value(&print.snapshot.answers).unwrap();
+    assert_eq!(paper["custom_scoring"], true);
+    assert_eq!(answers["custom_scoring"], true);
+    assert_ne!(print.snapshot.identity, preview.identity);
+    assert_eq!(
+        print.snapshot.paper.manifest(),
+        print.snapshot.answers.manifest()
+    );
+    assert_eq!(
+        db.load_paper("original").unwrap().items[0]
+            .question
+            .revision
+            .content
+            .score,
+        3
+    );
+
+    for path in [
+        "/paper_id",
+        "/identity",
+        "/total",
+        "/entries/0/score",
+        "/entries/0/part_scores/0",
+    ] {
+        let mut wrong = confirmation.clone();
+        let value = wrong.pointer_mut(path).unwrap();
+        *value = if value.is_string() {
+            json!("other")
+        } else {
+            json!(42)
+        };
+        assert!(matches!(
+            db.prepare_composition_print("original", &preview.identity, request(wrong).unwrap()),
+            Err(error) if error.kind == ErrorKind::Conflict
+        ));
+    }
+    for entries in [
+        json!([confirmation["entries"][1], confirmation["entries"][0]]),
+        json!([confirmation["entries"][0]]),
+        json!([
+            confirmation["entries"][0],
+            confirmation["entries"][1],
+            confirmation["entries"][0]
+        ]),
+    ] {
+        let mut wrong = confirmation.clone();
+        wrong["entries"] = entries;
+        assert!(db
+            .prepare_composition_print("original", &preview.identity, request(wrong).unwrap())
+            .is_err());
+    }
+    for bad in [json!(7.5), json!(4294967296_u64), json!(-1), json!("0")] {
+        let mut wrong = confirmation.clone();
+        wrong["entries"][0]["score"] = bad;
+        assert!(request(wrong).is_err());
+    }
+    let other = db.composition_print_pair("copy").unwrap();
+    assert!(db
+        .prepare_composition_print(
+            "copy",
+            &other.identity,
+            request(confirmation.clone()).unwrap()
+        )
+        .is_err());
+    let updated = db
+        .append_revision("a", Scope::User, Some(a), &content("STEM_A_NEW"))
+        .unwrap();
+    original.items[0].revision_id = updated;
+    original.previous_id = Some("original".into());
+    db.save_paper("new-version", &original).unwrap();
+    let updated_preview = db.composition_print_pair("new-version").unwrap();
+    assert!(db
+        .prepare_composition_print(
+            "new-version",
+            &updated_preview.identity,
+            request(confirmation).unwrap()
+        )
+        .is_err());
+    assert_eq!(
+        db.composition_print_pair("original").unwrap().identity,
+        preview.identity
+    );
+
+    let single = db.single_print_snapshot(a, false).unwrap();
+    assert!(db.prepare_single_print(a, true, &single.identity).is_err());
+    assert!(db
+        .prepare_single_print(updated, false, &single.identity)
+        .is_err());
+    assert_eq!(
+        serde_json::to_value(
+            db.prepare_single_print(a, false, &single.identity)
+                .unwrap()
+                .snapshot
+        )
+        .unwrap()["custom_scoring"],
+        false
     );
 }

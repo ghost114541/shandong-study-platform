@@ -1,12 +1,12 @@
 use super::{
     attachments::validate_image, content::has_content, Attachment, Database, DbError, ErrorKind,
-    PaperSettings, Result, SavedPaper,
+    PaperHeader, PaperItem, PaperPoints, PaperSettings, Result, SavedPaper,
 };
 use base64::{
     engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
     Engine,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
@@ -51,6 +51,30 @@ impl PrintEntry {
     }
 }
 
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConfirmedScore {
+    revision_id: i64,
+    score: u32,
+    part_scores: Vec<u32>,
+}
+
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScoreConfirmation {
+    paper_id: String,
+    identity: String,
+    total: u64,
+    entries: Vec<ConfirmedScore>,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
+pub enum PrintScoring {
+    Practice,
+    CustomPair { confirmation: ScoreConfirmation },
+}
+
 #[derive(Serialize)]
 pub struct CompositionPrintSnapshot {
     pub id: String,
@@ -58,6 +82,7 @@ pub struct CompositionPrintSnapshot {
     title: String,
     settings: PaperSettings,
     mode: Mode,
+    pub custom_scoring: bool,
     pub identity: String,
     entries: Vec<PrintEntry>,
 }
@@ -69,8 +94,8 @@ pub struct PrintPair {
     pub answers: CompositionPrintSnapshot,
 }
 
-pub struct PreparedPrintPair {
-    pub pair: PrintPair,
+pub struct PreparedPrint<T> {
+    pub snapshot: T,
     pub images: BTreeMap<String, String>,
     pub warnings: Vec<String>,
 }
@@ -112,7 +137,7 @@ impl CompositionPrintSnapshot {
             .collect()
     }
 
-    fn from_paper(paper: &SavedPaper, mode: Mode) -> Result<Self> {
+    fn from_paper(paper: &SavedPaper, mode: Mode, custom_scoring: bool) -> Result<Self> {
         let mut entries = Vec::with_capacity(paper.items.len());
         for item in &paper.items {
             let content = &item.question.revision.content;
@@ -166,12 +191,13 @@ impl CompositionPrintSnapshot {
             title: paper.header.title.clone(),
             settings: paper.settings.clone(),
             mode,
+            custom_scoring,
             identity: String::new(),
             entries,
         };
         // Hash the versioned canonical Rust serialization with an empty identity field.
         let mut digest = Sha256::new();
-        digest.update(b"knowpaper-composition-print-v1\0");
+        digest.update(b"knowpaper-composition-print-v2\0");
         serde_json::to_writer(DigestWriter(&mut digest), &result)
             .map_err(|error| DbError::new(ErrorKind::Integrity, error.to_string()))?;
         result.identity = URL_SAFE_NO_PAD.encode(digest.finalize());
@@ -201,39 +227,148 @@ fn images(doc: &Value) -> impl Iterator<Item = &str> {
         .filter_map(|block| block["attrs"]["src"].as_str())
 }
 
-impl Database {
-    pub fn composition_print_pair(&mut self, id: &str) -> Result<PrintPair> {
-        let saved = self.load_paper(id)?;
-        let paper = CompositionPrintSnapshot::from_paper(&saved, Mode::Paper)?;
-        let answers = CompositionPrintSnapshot::from_paper(&saved, Mode::Answers)?;
+impl PrintPair {
+    fn from_saved(saved: &SavedPaper, custom_scoring: bool) -> Result<Self> {
+        let paper = CompositionPrintSnapshot::from_paper(saved, Mode::Paper, custom_scoring)?;
+        let answers = CompositionPrintSnapshot::from_paper(saved, Mode::Answers, custom_scoring)?;
         let identity = URL_SAFE_NO_PAD.encode(Sha256::digest(format!(
             "{}:{}",
             paper.identity, answers.identity
         )));
-        Ok(PrintPair {
+        Ok(Self {
             identity,
             paper,
             answers,
         })
     }
 
+    pub fn score_confirmation(&self) -> Result<ScoreConfirmation> {
+        let entries: Vec<_> = self
+            .paper
+            .entries
+            .iter()
+            .map(|entry| ConfirmedScore {
+                revision_id: entry.revision_id,
+                score: entry.score,
+                part_scores: entry.parts.iter().map(|part| part.score).collect(),
+            })
+            .collect();
+        let total = entries
+            .iter()
+            .try_fold(0_u64, |sum, entry| sum.checked_add(u64::from(entry.score)))
+            .ok_or_else(|| DbError::new(ErrorKind::InvalidContent, "全卷分值超出支持范围。"))?;
+        Ok(ScoreConfirmation {
+            paper_id: self.paper.id.clone(),
+            identity: self.identity.clone(),
+            total,
+            entries,
+        })
+    }
+}
+
+impl Database {
+    pub fn composition_print_pair(&mut self, id: &str) -> Result<PrintPair> {
+        PrintPair::from_saved(&self.load_paper(id)?, false)
+    }
+
     pub fn prepare_composition_print(
         &mut self,
         id: &str,
         preview_identity: &str,
-    ) -> Result<PreparedPrintPair> {
-        let pair = self.composition_print_pair(id)?;
-        if pair.identity != preview_identity {
+        scoring: PrintScoring,
+    ) -> Result<PreparedPrint<PrintPair>> {
+        let saved = self.load_paper(id)?;
+        let preview = PrintPair::from_saved(&saved, false)?;
+        if preview.identity != preview_identity {
             return Err(DbError::new(
                 ErrorKind::Conflict,
                 "组卷内容与这次预览不一致，请重新生成预览。",
             ));
         }
+        let pair = match scoring {
+            PrintScoring::Practice => preview,
+            PrintScoring::CustomPair { confirmation } => {
+                if confirmation != preview.score_confirmation()? {
+                    return Err(DbError::new(
+                        ErrorKind::Conflict,
+                        "自定义计分确认与当前固定组卷不一致，请重新核对每题、小问和总分。",
+                    ));
+                }
+                PrintPair::from_saved(&saved, true)?
+            }
+        };
+        let (images, warnings) =
+            self.prepare_print_images(pair.paper.entries.iter().chain(&pair.answers.entries))?;
+        Ok(PreparedPrint {
+            snapshot: pair,
+            images,
+            warnings,
+        })
+    }
+
+    pub fn single_print_snapshot(
+        &self,
+        id: i64,
+        answers: bool,
+    ) -> Result<CompositionPrintSnapshot> {
+        let revision = self
+            .revision(id)?
+            .ok_or_else(|| DbError::new(ErrorKind::Missing, "PDF 引用的修订不存在。"))?;
+        let question = super::paper_composition::question(&self.connection, revision)?;
+        let content = &question.revision.content;
+        let points = PaperPoints {
+            group: "试题".into(),
+            score: content.score,
+            part_scores: content.parts.iter().map(|part| part.score).collect(),
+        };
+        let saved = SavedPaper {
+            header: PaperHeader {
+                id: format!("revision-{id}"),
+                title: "知卷试题".into(),
+                created_at: String::new(),
+                previous_id: None,
+                legacy: false,
+            },
+            settings: PaperSettings::default(),
+            items: vec![PaperItem { question, points }],
+        };
+        CompositionPrintSnapshot::from_paper(
+            &saved,
+            if answers { Mode::Answers } else { Mode::Paper },
+            false,
+        )
+    }
+
+    pub fn prepare_single_print(
+        &self,
+        id: i64,
+        answers: bool,
+        identity: &str,
+    ) -> Result<PreparedPrint<CompositionPrintSnapshot>> {
+        let snapshot = self.single_print_snapshot(id, answers)?;
+        if snapshot.identity != identity {
+            return Err(DbError::new(
+                ErrorKind::Conflict,
+                "单题打印快照已变化，请重新预览。",
+            ));
+        }
+        let (images, warnings) = self.prepare_print_images(snapshot.entries.iter())?;
+        Ok(PreparedPrint {
+            snapshot,
+            images,
+            warnings,
+        })
+    }
+
+    fn prepare_print_images<'a>(
+        &self,
+        entries: impl Iterator<Item = &'a PrintEntry>,
+    ) -> Result<(BTreeMap<String, String>, Vec<String>)> {
         let mut files = BTreeMap::new();
         let mut inline = BTreeSet::new();
         let mut warnings = Vec::new();
         let mut total_bytes = 0;
-        for entry in pair.paper.entries.iter().chain(&pair.answers.entries) {
+        for entry in entries {
             for attachment in &entry.attachments {
                 let linked: bool = self.connection.query_row(
                     "SELECT EXISTS(SELECT 1 FROM revision_attachment WHERE revision_id = ?1 AND attachment_id = ?2)",
@@ -311,11 +446,7 @@ impl Database {
             }
         }
         let images = files.into_iter().map(|(id, (_, url))| (id, url)).collect();
-        Ok(PreparedPrintPair {
-            pair,
-            images,
-            warnings,
-        })
+        Ok((images, warnings))
     }
 }
 

@@ -37,7 +37,7 @@ pub use paper_files::{ImportPaper, Location, PaperFile, PaperRecord, PdfRegion, 
 pub use pack_format::ValidatedPack;
 pub use pack_install::{PackHistory, PackInstallResult, PackPreview, PackProgress};
 pub use paper_composition::{PaperDraft, PaperHeader, PaperItem, PaperPoints, PaperQuestion, PaperSelection, PaperSettings, SavedPaper};
-pub use paper_print::{CompositionPrintSnapshot, PreparedPrintPair, PrintPair};
+pub use paper_print::{CompositionPrintSnapshot, PrintPair, PrintScoring};
 pub use questions::{Counts, Occurrence, QuestionSummary, Revision, RevisionSummary, Scope, Subject};
 pub use review::{Review, ReviewInput, ReviewStatus, Verdict};
 pub use trash::{TrashItem, TrashKind};

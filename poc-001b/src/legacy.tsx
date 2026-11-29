@@ -78,7 +78,7 @@ export function LegacyWorkspace({ reportGuard }: { reportGuard: ReportGuard }) {
     const images = Array.from(document.querySelectorAll<HTMLImageElement>('.paper img'))
     await Promise.all(images.map((image) => image.decode()))
     await document.fonts.ready
-    const path = await invoke<string>('export_pdf', { kind: mode, longSample })
+    const path = await invoke<string>('export_pdf', { kind: mode, longSample, demo: true, demoData: showOriginal ? null : parseQuestionSet(data) })
     return 'PDF 已保存到 ' + path
   }
 
@@ -103,7 +103,7 @@ export function LegacyWorkspace({ reportGuard }: { reportGuard: ReportGuard }) {
         </div>
         {mode !== 'edit' && <div className="actions">
           {mode === 'paper' && <label className="check"><input type="checkbox" checked={longSample} disabled={busy} onChange={(event) => setLongSample(event.target.checked)} />长题分页样本</label>}
-          <button className="primary" disabled={busy} onClick={() => void perform(exportPdf)}>导出当前 PDF</button>
+          <button className="primary" disabled={busy} onClick={() => void perform(exportPdf)}>导出无计分 PDF</button>
         </div>}
       </nav>
       <div className="status" aria-live="polite">
@@ -113,9 +113,9 @@ export function LegacyWorkspace({ reportGuard }: { reportGuard: ReportGuard }) {
       {!loaded ? null : mode === 'edit' ? <div className="workspace">
         <aside className="sidebar">
           <h2>示例试题</h2>
-          <p>{data.questions.length} 道整题 · {totalParts} 个小问 · {data.questions.reduce((sum, item) => sum + item.score, 0)} 分</p>
+          <p>{data.questions.length} 道整题 · {totalParts} 个小问 · {data.questions.reduce((sum, item) => sum + item.score, 0)} 分（存储值）</p>
           {(showOriginal ? original : data).questions.map((q, index) => <button key={q.id} aria-pressed={selected === index} onClick={() => pick(index)}>
-            <span>{index + 1}. {q.subject}</span><small>{q.score} 分</small>
+            <span>{index + 1}. {q.subject}</span><small>存储值 {q.score} 分</small>
           </button>)}
           <label className="check"><input type="checkbox" disabled={busy} checked={showOriginal} onChange={(event) => {
             setShowOriginal(event.target.checked)
