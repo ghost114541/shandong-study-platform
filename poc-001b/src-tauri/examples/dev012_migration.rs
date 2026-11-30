@@ -2,6 +2,8 @@
 mod library_paths;
 #[path = "../src/library_root.rs"]
 mod library_root;
+#[path = "../src/upgrade_binding.rs"]
+mod upgrade_binding;
 #[path = "../src/storage.rs"]
 mod storage;
 

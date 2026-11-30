@@ -235,10 +235,10 @@ pub async fn upgrade_exact_schema(window: WebviewWindow) -> Result<String> {
             checkpoint(work.app_handle(), "candidate-created");
             let id = stage.file_name().and_then(|name| name.to_str()).ok_or_else(|| message("缺少候选库标识。"))?;
             let archive = parent.join(format!("{id}-schema9.knowbackup"));
-            db.prepare_exact_schema_upgrade(&archive, &stage, id, &mut progress(&work))?;
+            let prepared = db.prepare_exact_schema_upgrade(&archive, &stage, id, &mut progress(&work))?;
             root.update(Phase::Verified, None).map_err(message)?;
             checkpoint(work.app_handle(), "candidate-verified");
-            root.queue_exact_schema_upgrade().map_err(message)?;
+            root.queue_exact_schema_upgrade(db, &prepared).map_err(message)?;
             work.state::<ProtectionSession>().frozen.store(true, Ordering::Release);
             checkpoint(work.app_handle(), "pending");
             Ok(display_path(&archive))

@@ -17,6 +17,7 @@ mod resource_pack_ipc;
 #[cfg(any(windows, target_os = "macos"))]
 mod pdf;
 mod storage;
+mod upgrade_binding;
 
 use editor_ipc::DatabaseStartup;
 use library_root::LibraryRoot;

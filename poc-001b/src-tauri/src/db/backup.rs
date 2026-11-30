@@ -77,22 +77,105 @@ pub struct LibraryDiagnostics {
 
 pub type ProtectionProgress<'a> = dyn FnMut(&str, u64, u64) -> Result<()> + 'a;
 
+#[derive(Debug)]
+pub struct PreparedExactUpgrade {
+    pub source_data_version: i64,
+    pub candidate_fingerprint: String,
+    pub archive_sha256: String,
+}
+
 impl Database {
+    pub fn upgrade_data_version(&self) -> Result<i64> {
+        Ok(self.connection.pragma_query_value(None, "data_version", |row| row.get::<_, i64>(0))?)
+    }
+
+    /// Keep a SQLite write reservation on this library until the caller has
+    /// committed the active-root pointer (or abandoned the switch).
+    pub fn hold_upgrade_state(&self) -> Result<UpgradeState<'_>> {
+        let tx = rusqlite::Transaction::new_unchecked(
+            &self.connection, rusqlite::TransactionBehavior::Immediate,
+        )?;
+        let schema = self.schema_version()?;
+        migrations::verify_snapshot_schema(&tx, schema)?;
+        check_integrity(&tx, true)?;
+        verify_registrations(&tx, schema)?;
+
+        fn field(hash: &mut Sha256, bytes: &[u8]) {
+            hash.update((bytes.len() as u64).to_le_bytes());
+            hash.update(bytes);
+        }
+        let mut digest = Sha256::new();
+        let mut business = Sha256::new();
+        field(&mut digest, b"knowpaper-upgrade-state-v1");
+        digest.update(schema.to_le_bytes());
+        let tables = {
+            let mut query = tx.prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")?;
+            let mapped = query.query_map([], |row| row.get::<_, String>(0))?;
+            mapped.collect::<rusqlite::Result<Vec<_>>>()?
+        };
+        // Include backup records and SQLite sequence state. Journal/WAL bytes
+        // can change on checkpoint without changing the logical database.
+        for table in tables {
+            let mut table_digest = Sha256::new();
+            field(&mut table_digest, table.as_bytes());
+            let name = table.replace('"', "\"\"");
+            let mut query = tx.prepare(&format!("SELECT * FROM \"{name}\""))?;
+            let columns = query.column_count();
+            let mut rows = query.query([])?;
+            let mut hashes = Vec::new();
+            while let Some(row) = rows.next()? {
+                let mut row_hash = Sha256::new();
+                use rusqlite::types::ValueRef;
+                for index in 0..columns {
+                    match row.get_ref(index)? {
+                        ValueRef::Null => row_hash.update([0]),
+                        ValueRef::Integer(value) => { row_hash.update([1]); row_hash.update(value.to_le_bytes()); }
+                        ValueRef::Real(value) => { row_hash.update([2]); row_hash.update(value.to_bits().to_le_bytes()); }
+                        ValueRef::Text(value) => { row_hash.update([3]); field(&mut row_hash, value); }
+                        ValueRef::Blob(value) => { row_hash.update([4]); field(&mut row_hash, value); }
+                    }
+                }
+                hashes.push(<[u8; 32]>::from(row_hash.finalize()));
+            }
+            hashes.sort_unstable();
+            table_digest.update((hashes.len() as u64).to_le_bytes());
+            for hash in hashes { table_digest.update(hash); }
+            let table_hash = table_digest.finalize();
+            digest.update(&table_hash);
+            if !matches!(table.as_str(), "schema_migration" | "backup_record") {
+                business.update(&table_hash);
+            }
+        }
+
+        let root = self.attachment_store.base_path();
+        let (resources, files) = capture_upgrade_resources(&tx, root, schema)?;
+        digest.update(resources);
+        business.update(resources);
+        Ok(UpgradeState {
+            fingerprint: digest.finalize().iter().map(|byte| format!("{byte:02x}")).collect(),
+            business_fingerprint: business.finalize().iter().map(|byte| format!("{byte:02x}")).collect(),
+            resources,
+            root,
+            schema,
+            tx,
+            _files: files,
+        })
+    }
+
     pub fn prepare_exact_schema_upgrade(
         &self,
         archive: &Path,
         candidate: &Path,
         id: &str,
         progress: &mut ProtectionProgress<'_>,
-    ) -> Result<()> {
+    ) -> Result<PreparedExactUpgrade> {
         if self.schema_version()? != migrations::EXACT_SCHEMA - 1
             || crate::system_path::contains(self.attachment_store.base_path(), candidate).map_err(file_error)?
             || crate::system_path::contains(candidate, self.attachment_store.base_path()).map_err(file_error)?
         {
             return Err(invalid("精确分值升级需要 Schema 9 活动库与独立候选目录。"));
         }
-        let version = || self.connection.pragma_query_value(None, "data_version", |row| row.get::<_, i64>(0));
-        let before = version()?;
+        let before = self.upgrade_data_version()?;
         self.verify_library()?;
         let written = self.create_backup(archive, id, progress)?;
         let restored = unpack_backup(archive, candidate, progress)?;
@@ -100,15 +183,20 @@ impl Database {
             return Err(invalid("恢复的候选库清单与刚创建的升级备份不匹配。"));
         }
         let mut staged = Database::open(&candidate.join(DATABASE_FILENAME))?;
+        let staged_version = staged.upgrade_data_version()?;
         staged.verify_library()?;
         progress("before-schema-upgrade", written.total_bytes, written.total_bytes)?;
         migrations::upgrade_exact_candidate(&mut staged.connection)?;
         staged.verify_library()?;
         progress("after-schema-upgrade", written.total_bytes, written.total_bytes)?;
-        if version()? != before {
+        let state = staged.hold_upgrade_state()?;
+        if self.upgrade_data_version()? != before || staged.upgrade_data_version()? != staged_version {
             return Err(DbError::new(ErrorKind::Conflict, "升级期间检测到其他连接修改了活动库，请重新执行。"));
         }
-        Ok(())
+        let archive_sha256 = self.connection.query_row(
+            "SELECT archive_sha256 FROM backup_record WHERE id=?1 AND verified=1", [id], |row| row.get(0),
+        )?;
+        Ok(PreparedExactUpgrade { source_data_version: before, candidate_fingerprint: state.fingerprint.clone(), archive_sha256 })
     }
 
     pub fn backup_history(&self) -> Result<Vec<BackupRecord>> {
@@ -607,6 +695,79 @@ fn open_root_file(root: &Path, path: &str) -> io::Result<cap_std::fs::File> {
     } else {
         open_regular(&store.data_dir()?, Path::new(first))
     }
+}
+
+fn open_root_file_for_upgrade(root: &Path, path: &str) -> io::Result<cap_std::fs::File> {
+    #[cfg(not(windows))]
+    return open_root_file(root, path);
+    #[cfg(windows)]
+    {
+        use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt};
+        use cap_std::fs::{OpenOptions, OpenOptionsExt};
+        let store = AttachmentStore::for_database(&root.join(DATABASE_FILENAME));
+        let mut options = OpenOptions::new();
+        options.read(true).follow(FollowSymlinks::No);
+        options.share_mode(1); // FILE_SHARE_READ. Hold until the pointer has been committed.
+        let mut segments = path.split('/');
+        let first = segments.next().unwrap();
+        let file = if segments.next().is_some() {
+            let hash = segments.next().unwrap();
+            store.resource_shard(first, hash, false)?.open_with(hash, &options)?
+        } else {
+            store.data_dir()?.open_with(first, &options)?
+        };
+        if !file.metadata()?.is_file() { return Err(io::Error::other("expected a regular file")); }
+        Ok(file)
+    }
+}
+
+pub struct UpgradeState<'a> {
+    pub fingerprint: String,
+    pub business_fingerprint: String,
+    resources: [u8; 32],
+    root: &'a Path,
+    schema: i32,
+    tx: rusqlite::Transaction<'a>,
+    _files: Vec<cap_std::fs::File>,
+}
+
+impl UpgradeState<'_> {
+    pub fn recheck_resources(&self) -> Result<()> {
+        let (resources, _) = capture_upgrade_resources(&self.tx, self.root, self.schema)?;
+        if self.resources != resources {
+            return Err(invalid("资源文件在切换校验期间发生变化。"));
+        }
+        Ok(())
+    }
+}
+
+fn capture_upgrade_resources(
+    connection: &Connection, root: &Path, schema: i32,
+) -> Result<([u8; 32], Vec<cap_std::fs::File>)> {
+    let mut digest = Sha256::new();
+    let mut files = Vec::new();
+    for member in inventory(connection, schema)?.values() {
+        let mut file = open_root_file_for_upgrade(root, &member.path)
+            .map_err(|error| member_error(&member.path, error))?;
+        check_stream(&mut file, &mut io::sink(), member, |_| Ok(()))?;
+        digest.update((member.path.len() as u64).to_le_bytes());
+        digest.update(member.path.as_bytes());
+        digest.update(member.sha256.as_bytes());
+        digest.update(member.bytes.to_le_bytes());
+        files.push(file);
+    }
+    match open_root_file_for_upgrade(root, LEGACY) {
+        Ok(mut file) => {
+            let (size, sha) = stream(&mut file, &mut io::sink(), MAX_LEGACY, |_| Ok(()))?;
+            digest.update(LEGACY.as_bytes());
+            digest.update(size.to_le_bytes());
+            digest.update(sha.as_bytes());
+            files.push(file);
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+        Err(error) => return Err(member_error(LEGACY, error)),
+    }
+    Ok((digest.finalize().into(), files))
 }
 
 fn legacy_file(root: &Path) -> Result<Option<cap_std::fs::File>> {

@@ -1,6 +1,7 @@
 use crate::library_paths as paths;
+use crate::upgrade_binding::{hold_archive, LibraryIdentity, PinnedLibrary};
 use serde::{Deserialize, Serialize};
-use shandong_poc_001b::db::{Database, DATABASE_FILENAME};
+use shandong_poc_001b::db::{Database, PreparedExactUpgrade, DATABASE_FILENAME};
 use std::{
     fs::{self, File},
     io::{self, Write},
@@ -33,9 +34,20 @@ struct Journal {
     #[serde(default)]
     candidate_schema: Option<i32>,
     #[serde(default)]
+    upgrade: Option<UpgradeBinding>,
+    #[serde(default)]
     retained: Vec<PathBuf>,
     #[serde(default)]
     managed: Vec<PathBuf>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct UpgradeBinding {
+    source: LibraryIdentity,
+    source_fingerprint: String,
+    candidate: LibraryIdentity,
+    candidate_fingerprint: String,
+    archive_sha256: String,
 }
 
 pub struct LibraryRoot {
@@ -43,6 +55,7 @@ pub struct LibraryRoot {
     control: PathBuf,
     journal: Journal,
     _profile_lock: File,
+    active_lock: Option<File>,
 }
 
 impl LibraryRoot {
@@ -80,6 +93,7 @@ impl LibraryRoot {
                 error: None,
                 candidate_parent: None,
                 candidate_schema: None,
+                upgrade: None,
                 retained: Vec::new(),
                 managed: Vec::new(),
             },
@@ -90,8 +104,9 @@ impl LibraryRoot {
             control,
             journal,
             _profile_lock: lock,
+            active_lock: None,
         };
-        if root.journal.version != 1
+        if !matches!(root.journal.version, 1 | 2)
             || root.recorded_paths().any(|path| !path.is_absolute())
             || root
                 .journal
@@ -111,11 +126,29 @@ impl LibraryRoot {
         verify: impl FnOnce(&Database) -> Result<(), String>,
         checkpoint: impl Fn(&str),
     ) -> Result<Database, String> {
+        if self.active_lock.is_none() {
+            self.active_lock = Some(lock_physical_library(self.active())?);
+        }
         if self.phase() == Phase::Pending {
             checkpoint("before-open");
             let switch = (|| {
                 let candidate = self.checked_pending()?;
+                let candidate_lock = lock_physical_library(&candidate)?;
                 let identity = same_file::Handle::from_path(&candidate).map_err(io_error)?;
+                let sources = self.journal.upgrade.clone();
+                let pinned = sources
+                    .as_ref()
+                    .map(|binding| -> Result<_, String> {
+                        let old = PinnedLibrary::open(self.active()).map_err(io_error)?;
+                        let staged = PinnedLibrary::open(&candidate).map_err(io_error)?;
+                        if old.identity != binding.source || staged.identity != binding.candidate {
+                            return Err(
+                                "原库或候选库的目录或数据库身份已变更，请重新准备升级。".into()
+                            );
+                        }
+                        Ok((old, staged))
+                    })
+                    .transpose()?;
                 let db = open_existing(&candidate)?;
                 if let Some(expected) = self.journal.candidate_schema {
                     if db.schema_version().map_err(|error| error.message)? != expected {
@@ -130,7 +163,55 @@ impl LibraryRoot {
                 if identity != same_file::Handle::from_path(rechecked).map_err(io_error)? {
                     return Err("候选目录在校验期间被更换。".into());
                 }
+                if self.journal.candidate_schema.is_some()
+                    && (self.journal.version != 2 || sources.is_none())
+                {
+                    return Err("待升级记录缺少跨重启核验，请重新准备升级。".into());
+                }
+                let old_db = if sources.is_some() {
+                    Some(open_existing(self.active())?)
+                } else {
+                    None
+                };
+                let reservations = if let (Some(binding), Some(old_db)) = (&sources, &old_db) {
+                    let old = old_db.hold_upgrade_state().map_err(|error| error.message)?;
+                    let staged = db.hold_upgrade_state().map_err(|error| error.message)?;
+                    let (archive, sha) =
+                        hold_archive(&upgrade_archive(&candidate)?).map_err(io_error)?;
+                    if old.fingerprint != binding.source_fingerprint {
+                        return Err(
+                            "原资源库在升级准备后发生变化，已保留各版本。请重新准备升级。".into(),
+                        );
+                    }
+                    if staged.fingerprint != binding.candidate_fingerprint
+                        || sha != binding.archive_sha256
+                    {
+                        return Err(
+                            "候选资源库或升级备份在准备后发生变化，已保留各版本。请重新准备升级。"
+                                .into(),
+                        );
+                    }
+                    Some((old, staged, archive))
+                } else {
+                    None
+                };
                 checkpoint("before-pointer");
+                if let Some((old, staged)) = &pinned {
+                    old.recheck().map_err(io_error)?;
+                    staged.recheck().map_err(io_error)?;
+                }
+                if let Some((old, staged, _)) = &reservations {
+                    old.recheck_resources().map_err(|error| error.message)?;
+                    staged.recheck_resources().map_err(|error| error.message)?;
+                    #[cfg(not(windows))]
+                    if let Some(binding) = &sources {
+                        if hold_archive(&upgrade_archive(&candidate)?).map_err(io_error)?.1
+                            != binding.archive_sha256
+                        {
+                            return Err("升级备份在切换校验期间发生变化。".into());
+                        }
+                    }
+                }
                 let mut next = self.journal.clone();
                 if let Some(previous) = next.previous.take() {
                     if previous != candidate && !next.retained.contains(&previous) {
@@ -146,9 +227,14 @@ impl LibraryRoot {
                 next.candidate = None;
                 next.candidate_parent = None;
                 next.candidate_schema = None;
+                next.upgrade = None;
                 next.phase = Phase::Switched;
                 next.error = None;
                 self.persist(next)?;
+                // Keep both SQLite write reservations and file pins until the
+                // pointer is durably published. Retain the active physical lock.
+                drop(reservations);
+                self.active_lock = Some(candidate_lock);
                 Ok::<_, String>(db)
             })();
             match switch {
@@ -296,6 +382,7 @@ impl LibraryRoot {
         next.candidate = Some(candidate.clone());
         next.candidate_parent = Some(parent);
         next.candidate_schema = None;
+        next.upgrade = None;
         next.phase = Phase::Precheck;
         next.error = None;
         self.persist(next)?;
@@ -397,6 +484,7 @@ impl LibraryRoot {
         next.candidate = next.previous.clone();
         next.candidate_parent = None;
         next.candidate_schema = None;
+        next.upgrade = None;
         next.phase = Phase::Precheck;
         next.error = None;
         self.persist(next)
@@ -407,13 +495,49 @@ impl LibraryRoot {
         self.update(Phase::Pending, None)
     }
 
-    pub fn queue_exact_schema_upgrade(&mut self) -> Result<(), String> {
-        self.checked_pending()?;
+    pub fn queue_exact_schema_upgrade(
+        &mut self,
+        source: &Database,
+        prepared: &PreparedExactUpgrade,
+    ) -> Result<(), String> {
+        let candidate = self.checked_pending()?;
         if self.phase() != Phase::Verified || self.journal.candidate_parent.is_none() {
             return Err("请先完成精确分值候选库校验。".into());
         }
+        let _candidate_lock = lock_physical_library(&candidate)?;
+        let source_identity = PinnedLibrary::open(self.active()).map_err(io_error)?;
+        let candidate_identity = PinnedLibrary::open(&candidate).map_err(io_error)?;
+        let staged = open_existing(&candidate)?;
+        if source.schema_version().map_err(|e| e.message)? != 9
+            || staged.schema_version().map_err(|e| e.message)? != 10
+        {
+            return Err("候选资源库的 Schema 与升级记录不匹配。".into());
+        }
+        let old = source.hold_upgrade_state().map_err(|e| e.message)?;
+        let new = staged.hold_upgrade_state().map_err(|e| e.message)?;
+        if source.upgrade_data_version().map_err(|e| e.message)? != prepared.source_data_version
+            || new.fingerprint != prepared.candidate_fingerprint
+            || old.business_fingerprint != new.business_fingerprint
+        {
+            return Err("原库或候选库在登记前发生变化，请重新准备升级。".into());
+        }
+        let (_archive, archive_sha256) =
+            hold_archive(&upgrade_archive(&candidate)?).map_err(io_error)?;
+        if archive_sha256 != prepared.archive_sha256 {
+            return Err("升级备份在登记前发生变化，请重新准备升级。".into());
+        }
         let mut next = self.journal.clone();
+        // Earlier clients do not enforce the durable binding. Version 2 makes
+        // them refuse this profile instead of consuming its pending journal.
+        next.version = 2;
         next.candidate_schema = Some(10);
+        next.upgrade = Some(UpgradeBinding {
+            source: source_identity.identity.clone(),
+            source_fingerprint: old.fingerprint.clone(),
+            candidate: candidate_identity.identity.clone(),
+            candidate_fingerprint: new.fingerprint.clone(),
+            archive_sha256,
+        });
         next.phase = Phase::Pending;
         self.persist(next)
     }
@@ -465,6 +589,7 @@ impl LibraryRoot {
             next.candidate = None;
             next.candidate_parent = None;
             next.candidate_schema = None;
+            next.upgrade = None;
         }
         self.persist(next)
     }
@@ -478,6 +603,36 @@ impl LibraryRoot {
         self.journal = next;
         Ok(())
     }
+}
+
+fn upgrade_archive(candidate: &Path) -> Result<PathBuf, String> {
+    let id = candidate
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or("缺少候选库标识。")?;
+    Ok(candidate.with_file_name(format!("{id}-schema9.knowbackup")))
+}
+
+fn lock_physical_library(root: &Path) -> Result<File, String> {
+    let root = paths::directory(root).map_err(io_error)?;
+    let path = root.join(".knowpaper-library.lock");
+    paths::regular_if_present(&path).map_err(io_error)?;
+    let mut options = File::options();
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.share_mode(3);
+    }
+    let file = options
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(path)
+        .map_err(io_error)?;
+    fs2::FileExt::try_lock_exclusive(&file)
+        .map_err(|_| "此资源库已由另一个应用配置打开。".to_owned())?;
+    Ok(file)
 }
 
 fn create_directory(path: &Path) -> Result<PathBuf, String> {
@@ -617,6 +772,118 @@ mod tests {
     }
 
     #[test]
+    fn score_b_restart_binding_rejects_valid_changes_and_replacements() {
+        for fault in [
+            "source-write",
+            "candidate-delete",
+            "candidate-draft",
+            "candidate-resource",
+            "candidate-replace-db",
+            "candidate-replace-root",
+            "archive",
+            "none",
+        ] {
+            let parent = tempfile::tempdir().unwrap();
+            let profile = parent.path().join("profile");
+            let mut root = LibraryRoot::lock(&profile).unwrap();
+            let mut db = root.open_database(|_| Ok(()), |_| {}).unwrap();
+            db.create_question("deletable", "math").unwrap();
+            db.put_draft(&shandong_poc_001b::db::DraftWrite {
+                token: shandong_poc_001b::db::DraftToken {
+                    id: "ab37cd49-1a35-4a37-a943-807cb9e02012".into(),
+                    sequence: 1,
+                },
+                object_type: "question".into(),
+                object_id: "deletable".into(),
+                base_revision: None,
+                payload: serde_json::json!({"note":"original"}),
+                attachments: vec![],
+            })
+            .unwrap();
+            fs::write(profile.join("questions.json"), b"{}").unwrap();
+            let other_profile = parent.path().join("profile2");
+            let mut other = LibraryRoot::lock(&other_profile).unwrap();
+            other.journal.active = profile.clone();
+            assert!(other
+                .open_database(|_| Ok(()), |_| {})
+                .err()
+                .unwrap()
+                .contains("另一个应用配置"));
+            let managed = root.managed_parent().unwrap();
+            let stage = root.create_stage(&managed).unwrap();
+            let archive = upgrade_archive(&stage).unwrap();
+            let prepared = db
+                .prepare_exact_schema_upgrade(&archive, &stage, "fixture", &mut |_, _, _| Ok(()))
+                .unwrap();
+            root.update(Phase::Verified, None).unwrap();
+            root.queue_exact_schema_upgrade(&db, &prepared).unwrap();
+            assert_eq!(root.journal.version, 2);
+            drop((db, root, other));
+            let old = profile.join(DATABASE_FILENAME);
+            let candidate = stage.join(DATABASE_FILENAME);
+            let write = |path: &Path, sql| {
+                rusqlite::Connection::open(path)
+                    .unwrap()
+                    .execute_batch(sql)
+                    .unwrap();
+            };
+            match fault {
+                "source-write" => write(
+                    &old,
+                    "INSERT INTO question(id,subject_id) VALUES('outside','math')",
+                ),
+                "candidate-delete" => {
+                    write(&candidate, "DELETE FROM question WHERE id='deletable'")
+                }
+                "candidate-draft" => write(
+                    &candidate,
+                    "UPDATE edit_draft SET payload_json='{\"note\":\"changed\"}'",
+                ),
+                "candidate-resource" => fs::remove_file(stage.join("questions.json")).unwrap(),
+                "candidate-replace-db" => {
+                    let original = candidate.with_extension("previous");
+                    fs::rename(&candidate, &original).unwrap();
+                    fs::copy(original, &candidate).unwrap();
+                }
+                "candidate-replace-root" => {
+                    let original = stage.with_extension("previous");
+                    fs::rename(&stage, &original).unwrap();
+                    fs::create_dir(&stage).unwrap();
+                    for name in [DATABASE_FILENAME, paths::OWNER_MARKER, "questions.json"] {
+                        fs::copy(original.join(name), stage.join(name)).unwrap();
+                    }
+                }
+                "archive" => fs::write(&archive, b"tampered").unwrap(),
+                _ => (),
+            }
+            let mut root = LibraryRoot::lock(&profile).unwrap();
+            let result = root.open_database(|db| db.verify_library().map_err(|error| error.message), |phase| {
+                if fault == "none" && phase == "before-pointer" {
+                    for path in [&old, &candidate] {
+                        let writer = rusqlite::Connection::open(path).unwrap();
+                        writer.busy_timeout(Duration::ZERO).unwrap();
+                        assert!(writer.execute("INSERT INTO question(id,subject_id) VALUES('racing','math')", []).is_err());
+                    }
+                    #[cfg(windows)]
+                    assert!(fs::write(stage.join("questions.json"), b"racing").is_err());
+                }
+            }).unwrap();
+            assert!(archive.is_file() && candidate.is_file(), "{fault}");
+            if fault == "none" {
+                assert_eq!(root.phase(), Phase::Complete);
+                assert_eq!(result.schema_version().unwrap(), 10);
+            } else {
+                assert_eq!(root.phase(), Phase::Failed, "{fault}");
+                assert_eq!(result.schema_version().unwrap(), 9);
+                assert_eq!(root.active(), profile.canonicalize().unwrap());
+            }
+            if fault == "source-write" {
+                assert_eq!(result.counts().unwrap().logical_questions, 2);
+            }
+        }
+    }
+
+    #[test]
     fn score_b_restart_rejects_non_upgraded_candidate_and_keeps_old_root() {
         let parent = tempfile::tempdir().unwrap();
         let profile = parent.path().join("profile");
@@ -628,7 +895,8 @@ mod tests {
         let stage = root.create_stage(&managed).unwrap();
         Database::open(&stage.join(DATABASE_FILENAME)).unwrap();
         root.update(Phase::Verified, None).unwrap();
-        root.queue_exact_schema_upgrade().unwrap();
+        root.journal.candidate_schema = Some(10);
+        root.queue_switch().unwrap();
         drop((db, root));
 
         let mut root = LibraryRoot::lock(&profile).unwrap();

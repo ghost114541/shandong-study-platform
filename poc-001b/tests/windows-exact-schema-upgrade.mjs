@@ -3,9 +3,11 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join, normalize, resolve } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const [exeArg, identifier, outputDir] = process.argv.slice(2)
+const [exeArg, identifier, outputDir, fault = 'none'] = process.argv.slice(2)
+assert.ok(['none', 'source-write', 'candidate-draft'].includes(fault))
 assert.equal(process.platform, 'win32')
 assert.match(identifier, /^org\.shandong-study\.score-b-test-[a-f0-9]{8}$/)
 const executable = resolve(exeArg)
@@ -140,32 +142,63 @@ try {
   assert.equal((await invoke('upgrade_exact_schema')).error?.kind, 'file_access')
   assert.equal((await invoke('read_revision', { revisionId: revision.id })).error?.kind, 'busy')
   await stop()
-  await start()
-  assert.equal(await call('database_status'), 10)
-  const after = await call('protection_status')
-  assert.equal(after.phase, 'complete')
-  assert.equal(canonical(after.previous), canonical(profile))
-  assert.ok(canonical(after.directory).startsWith(canonical(profile + '.knowpaper-libraries') + '\\'))
-  assert.deepEqual(await call('read_revision', { revisionId: revision.id }), previous)
-  assert.deepEqual(await call('load_draft', { id: token.id }), savedDraft)
-  assert.deepEqual(await call('read_composition', { id: paper.header.id }), paper)
-  const unsupported = await invoke('create_question', {
-    questionId: 'v3-gated', subjectId: 'math', contentJson: JSON.stringify({ ...content, schema_version: 3 }),
-  })
-  assert.equal(unsupported.error?.kind, 'unsupported_content')
-  assert.ok((await invoke('upgrade_exact_schema')).error, 'Schema 10 cannot be upgraded again')
-  await click('数据管理')
-  await click('回退上一次资源库')
-  await click('确认操作')
-  await until(async () => (await invoke('protection_status')).value?.phase === 'pending', 'rollback queued')
-  await stop()
-  await start()
-  assert.equal(await call('database_status'), 9)
-  const rolledBack = await call('protection_status')
-  assert.equal(canonical(rolledBack.directory), canonical(profile))
-  assert.equal(canonical(rolledBack.previous), canonical(after.directory))
-  assert.deepEqual(await call('read_revision', { revisionId: revision.id }), previous)
-  console.log('PASS Windows WebView2: Schema 9 startup, upgrade UI, pending IPC guard, Schema 10 restart, legacy revision/draft/fixed paper, v3 write gated, repeated upgrade rejected and Schema 9 rollback')
+  if (fault !== 'none') {
+    const journal = JSON.parse(readFileSync(join(profile, 'data-protection', 'root.json'), 'utf8'))
+    assert.equal(journal.version, 2)
+    assert.equal(journal.phase, 'pending')
+    assert.equal(canonical(journal.active), canonical(profile))
+    const managed = profile + '.knowpaper-libraries'
+    assert.ok(canonical(journal.candidate).startsWith(canonical(managed) + '\\'))
+    const candidate = journal.candidate.replace(/^\\\\\?\\/, '')
+    const archive = candidate + '-schema9.knowbackup'
+    const path = join(fault === 'source-write' ? profile : candidate, 'study.sqlite3')
+    const writer = new DatabaseSync(path)
+    try {
+      if (fault === 'source-write') writer.exec("INSERT INTO question(id,subject_id) VALUES('outside','math')")
+      else writer.exec("UPDATE edit_draft SET payload_json=json_set(payload_json,'$.field','answer')")
+    } finally { writer.close() }
+    await start()
+    assert.equal(await call('database_status'), 9)
+    const failed = await call('protection_status')
+    assert.equal(failed.phase, 'failed')
+    assert.match(failed.error, /发生变化/)
+    assert.equal(canonical(failed.directory), canonical(profile))
+    assert.ok(existsSync(archive) && existsSync(join(candidate, 'study.sqlite3')))
+    const source = new DatabaseSync(join(profile, 'study.sqlite3'), { readOnly: true })
+    try {
+      const observed = source.prepare("SELECT count(*) AS records FROM question WHERE id='outside'").get().records
+      assert.equal(observed, fault === 'source-write' ? 1 : 0)
+    } finally { source.close() }
+    assert.deepEqual(await call('load_draft', { id: token.id }), savedDraft)
+    console.log('PASS Windows WebView2: ' + fault + ' detected; prior library, candidate and backup retained')
+  } else {
+    await start()
+    assert.equal(await call('database_status'), 10)
+    const after = await call('protection_status')
+    assert.equal(after.phase, 'complete')
+    assert.equal(canonical(after.previous), canonical(profile))
+    assert.ok(canonical(after.directory).startsWith(canonical(profile + '.knowpaper-libraries') + '\\'))
+    assert.deepEqual(await call('read_revision', { revisionId: revision.id }), previous)
+    assert.deepEqual(await call('load_draft', { id: token.id }), savedDraft)
+    assert.deepEqual(await call('read_composition', { id: paper.header.id }), paper)
+    const unsupported = await invoke('create_question', {
+      questionId: 'v3-gated', subjectId: 'math', contentJson: JSON.stringify({ ...content, schema_version: 3 }),
+    })
+    assert.equal(unsupported.error?.kind, 'unsupported_content')
+    assert.ok((await invoke('upgrade_exact_schema')).error, 'Schema 10 cannot be upgraded again')
+    await click('数据管理')
+    await click('回退上一次资源库')
+    await click('确认操作')
+    await until(async () => (await invoke('protection_status')).value?.phase === 'pending', 'rollback queued')
+    await stop()
+    await start()
+    assert.equal(await call('database_status'), 9)
+    const rolledBack = await call('protection_status')
+    assert.equal(canonical(rolledBack.directory), canonical(profile))
+    assert.equal(canonical(rolledBack.previous), canonical(after.directory))
+    assert.deepEqual(await call('read_revision', { revisionId: revision.id }), previous)
+    console.log('PASS Windows WebView2: Schema 9 startup, upgrade UI, pending IPC guard, Schema 10 restart, legacy revision/draft/fixed paper, v3 write gated, repeated upgrade rejected and Schema 9 rollback')
+  }
 } finally {
   await stop(true)
 }

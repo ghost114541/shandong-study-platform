@@ -25,6 +25,7 @@ mod trash;
 
 pub use backup::{ensure_space, preflight_backup_space, unpack_backup, validate_staged_library, BackupManifest, BackupPreview, BackupRecord, LibraryDiagnostics, ProtectionProgress};
 pub use attachments::{AttachmentIntegrity, MAX_IMAGE_BYTES};
+pub use backup::{PreparedExactUpgrade, UpgradeState};
 pub use composition::{Composition, SavedItem};
 pub use content::{Attachment, ExactPartContent, ExactRevisionContent, PartContent, RevisionContent, UnmappedScore, CONTENT_VERSION, EXACT_CONTENT_VERSION};
 pub use drafts::{DraftRecord, DraftToken, DraftWrite};
