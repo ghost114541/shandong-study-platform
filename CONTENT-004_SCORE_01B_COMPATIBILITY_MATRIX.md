@@ -2,7 +2,7 @@
 
 P1-04、P1-05 的代码和合成回归通过，真实私人库与完整故障矩阵仍待验。P2-01 已复算并重新登记。本表保留 50 项。
 
-专项风险 **SCORE-B-P1-03 OPEN**。源区域更正后旧修订独立核验、旧固定组卷保全、证据资源缺失和篡改拒绝，以及资源包证据往返尚未验收。
+专项风险 **SCORE-B-P1-02、SCORE-B-P1-03 PARTIAL**。v3 写入来源绑定及旧修订区域快照通过合成业务测试。独立历史占位核验、正式计分输出和资源包往返待验。
 
 状态 **PARTIAL**。模型项的通过范围限于下表所述合成验证。
 
@@ -15,24 +15,24 @@ P1-04、P1-05 的代码和合成回归通过，真实私人库与完整故障矩
 | SCORE-B-T05 | 数值上限 | PASS | 新建模型按单项与整卷上限，历史投影保留 u32 全范围。 |
 | SCORE-B-T06 | 溢出保护 | PASS | Rust 受检整数累加，TS 安全整数输入检查及边界测试。 |
 | SCORE-B-T07 | 未知状态 | PASS | 模型区分未知和历史零，均没有已知计分单位。 |
-| SCORE-B-T08 | 真实零分 | PARTIAL | 两端模型实测识别真实零。实际 v3 写入、显示与打印待测。 |
+| SCORE-B-T08 | 真实零分 | PARTIAL | Windows 真实 IPC 保存并读回真实零分。精确输出待测。 |
 | SCORE-B-T09 | 历史整数状态 | PARTIAL | 合成历史兼容视图通过。真实库及应用读取待验。 |
-| SCORE-B-T10 | 小数小问 | PARTIAL | 模型验证精确小问值。编辑器持久化与显示待接入。 |
+| SCORE-B-T10 | 小数小问 | PARTIAL | 精确编辑及业务验证接入小问。实际组合输入及正式输出回归待测。 |
 | SCORE-B-T11 | 整题与小问 | PASS | 独立复审后的双端共享用例重测通过。10 分与 5＋5 分一致，10 分与 5＋4.5 分拒绝，完整已知小问派生 4.5 分。 |
-| SCORE-B-T12 | 部分未知小问 | PARTIAL | 原检查点 PASS 撤回。SCORE-B-P1-01 已通过新双端回归，涵盖未知的两种顺序、已知零、工程上限及非累加明细。正式编辑、存取和输出待实测。 |
-| SCORE-B-T13 | 计分权威来源 | PARTIAL | 模型和只读历史投影已定义。实际精确固定快照与输出一致性待实现。 |
-| SCORE-B-T14 | 内容 v3 | PARTIAL | 两端独立 v3 验证通过，保留表格。正式存取、IPC 和交换待接入。 |
+| SCORE-B-T12 | 部分未知小问 | PARTIAL | 保留原检查点撤回记录。Windows 实际 IPC 保存并读回部分未知小问，正式计分输出待验。 |
+| SCORE-B-T13 | 计分权威来源 | PARTIAL | v3 分值及由后端生成的来源快照共存于同一不可变修订。精确组卷尚待接入。 |
+| SCORE-B-T14 | 内容 v3 | PARTIAL | Schema 10 的 v3 新建、追加、当前和历史读取通过原生 IPC。旧 v1/v2 及 v3 表格读回，资源包交换待测。 |
 | SCORE-B-T15 | Schema 10 | PARTIAL | 显式隔离升级 9 → 10 通过。已按旧库、候选库和备份登记跨重启状态。真实库仍禁止升级。 |
 | SCORE-B-T16 | 迁移失败 | PARTIAL | 原库合法新增、候选合法删改、资源缺失和有效数据库替换均拒绝。完整进程终止矩阵和真实磁盘耗尽待验。 |
 | SCORE-B-T17 | 并发及指针切换 | PARTIAL | 同物理库锁与双侧 SQLite 写保留通过。两项 Windows 真实重启冲突通过，完整进程终止矩阵待验。 |
-| SCORE-B-T18 | 不可变旧修订 | NOT TESTED | 合成 JSON 字节保全验证通过。真实 765 条待验。 |
-| SCORE-B-T19 | 旧固定组卷 | NOT TESTED | 真实 38 条引用和历史快照待验。 |
-| SCORE-B-T20 | 精确草稿 | PARTIAL | 独立载荷校验具备。自动保存、版本化数据库记录及恢复待接入。 |
+| SCORE-B-T18 | 不可变旧修订 | PARTIAL | 合成旧版本与 v3 历史读回，真实 765 条仍待专项验证。 |
+| SCORE-B-T19 | 旧固定组卷 | PARTIAL | 合成旧固定引用在后续 v3 新修订后仍保留。真实 38 条及固定精确组卷待验。 |
+| SCORE-B-T20 | 精确草稿 | PARTIAL | Windows 原生自动保存 0.25 分草稿，强制退出后恢复并提交。正常退出后未提交精确草稿独立场景待测。 |
 | SCORE-B-T21 | 旧草稿 | PARTIAL | Windows 合成旧未提交草稿迁移后由实际 IPC 读取。真实草稿待验。 |
 | SCORE-B-T22 | 自定义赋分 | PARTIAL | Rust 类型定义独立来源。产品快照与实际组卷待接入。 |
 | SCORE-B-T23 | 未知计分输出 | NOT TESTED | 模型区分未知。精确正式输出未接入。 |
 | SCORE-B-T24 | 确认绑定 | NOT TESTED | 旧整数确认回归通过。精确身份与双卷模式待实现。 |
-| SCORE-B-T25 | IPC 防绕过 | NOT TESTED | 旧模型拒绝 v3 的纯解析测试通过。精确 IPC 尚待实现。 |
+| SCORE-B-T25 | IPC 防绕过 | PARTIAL | Windows 直接 IPC 拒绝非法精度、错误来源、伪造快照、陈旧基线和旧入口降级。精确组卷和资源包入口待测。 |
 | SCORE-B-T26 | 精确双 PDF | NOT TESTED | 模型总和 22.75，尚无正式 PDF。 |
 | SCORE-B-T27 | 无计分双 PDF | NOT TESTED | 未执行本轮 Windows 无计分 PDF 实测。 |
 | SCORE-B-T28 | 原 PDF 安全机制 | NOT TESTED | 未执行本轮原生路径及成对发布复验。 |
@@ -51,10 +51,10 @@ P1-04、P1-05 的代码和合成回归通过，真实私人库与完整故障矩
 | SCORE-B-T41 | 原 1,378 个资源 | NOT TESTED | 归档哈希匹配，待逐资源迁移校验。 |
 | SCORE-B-T42 | 新旧质量核对 | NOT TESTED | 暂无新真实修订及覆盖率重算。 |
 | SCORE-B-T43 | Schema 10 全库审计 | PARTIAL | 合成候选只读审核启用，真实及 v3 全库未执行。 |
-| SCORE-B-T44 | Windows 实际验收 | PARTIAL | Windows 正常 9 → 10 → 9 及原库新增、候选改稿冲突实测通过。正式 v3 与真实题库待验。 |
+| SCORE-B-T44 | Windows 实际验收 | PARTIAL | Windows 隔离库实际升级和回退。7.5、12.5 原生界面保存与 0.25 异常退出草稿恢复通过，真实题库未测试。 |
 | SCORE-B-T45 | 稳定备份 | NOT TESTED | 新版实际采样、生成、恢复与重新输出待执行。 |
-| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮 Rust、TypeScript、Windows 原生及只读保全脚本通过。P2-01 哈希差异已复算，正式精确计分仍待验证。 |
+| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮 90 个 Rust、52 个 TypeScript 用例及 Windows 原生 v3 业务通过。未重跑的历史脚本不计入。 |
 | SCORE-B-T47 | macOS 兼容 | BLOCKED | 当前仅 Windows，本轮 Apple Silicon 构建及实机业务验收待验证。 |
-| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 本轮测试源码、Rust EXE、Windows EXE、Git blob 原始 SHA-256 与工作区 SHA-256 分别登记。 |
+| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 本轮 Git 原始与 Windows 实际脚本和源码 SHA-256、两款 Rust 测试 EXE 及隔离 Windows EXE 分别登记。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 公开差异限通用源码、合成测试及汇总。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 本轮只操作专项分支，未执行合并或发布。 |

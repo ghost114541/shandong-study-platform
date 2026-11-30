@@ -1,5 +1,13 @@
 {
   "status": "PARTIAL",
+  "exact_v3_checkpoint": {
+    "private_library_accessed": false,
+    "schema10_migration_sql_changed": false,
+    "native_synthetic_revision_history_verified": true,
+    "native_forced_exit_exact_draft_restore_and_submit_verified": true,
+    "native_historical_source_after_region_correction_verified": true,
+    "real_question_corrections": 0
+  },
   "durable_binding_checkpoint": {
     "private_library_accessed": false,
     "includes_all_business_tables_in_per_library_fingerprint": true,

@@ -1,5 +1,6 @@
 {
   "status": "PARTIAL",
+  "exact_v3_checkpoint": "Windows synthetic 7.5 and 12.5 UI save, 0.25 draft recovery, unknown and true zero persisted. No private scores changed.",
   "durable_binding_checkpoint": "Only synthetic upgrade state changed. No private score data was accessed or reclassified.",
   "scope": "historical D baseline; no Schema 10 real-data re-audit",
   "baseline": {
