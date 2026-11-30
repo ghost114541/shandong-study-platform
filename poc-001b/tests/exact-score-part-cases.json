@@ -1,0 +1,13 @@
+[
+  {"name":"partial above known total","whole":500,"parts":[750,null],"valid":false},
+  {"name":"unknown before excessive part","whole":500,"parts":[null,750],"valid":false},
+  {"name":"known zero with positive part","whole":0,"parts":[25,null],"valid":false},
+  {"name":"partial below known total","whole":1000,"parts":[250,null],"valid":true,"effective":{"source":"original","score_units":1000}},
+  {"name":"complete exact match","whole":1000,"parts":[500,500],"valid":true,"effective":{"source":"original","score_units":1000}},
+  {"name":"complete below known total","whole":1000,"parts":[500,450],"valid":false},
+  {"name":"derive from complete parts","whole":null,"parts":[150,250,50],"valid":true,"effective":{"source":"derived_from_parts","score_units":450}},
+  {"name":"partial keeps whole unknown","whole":null,"parts":[250,null],"valid":true,"effective":null},
+  {"name":"partial above engineering limit","whole":null,"parts":[100000,null,25],"valid":false},
+  {"name":"separate detail is not cumulative","whole":500,"parts":[750,null],"covers":false,"valid":true,"effective":{"source":"original","score_units":500}},
+  {"name":"separate detail cannot derive total","whole":null,"parts":[750],"covers":false,"valid":true,"effective":null}
+]

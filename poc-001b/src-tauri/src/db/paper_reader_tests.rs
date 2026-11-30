@@ -70,6 +70,63 @@ fn regions(id: &str, key: &str) -> RegionLink {
 }
 
 #[test]
+fn score_b_p1_02_checks_immutable_revision_pdf_and_question_region() {
+    use serde_json::json;
+
+    let temp = tempfile::tempdir().unwrap();
+    let mut db = connection(&temp);
+    let file = db.import_pdf_bytes("source.pdf", &pdf(3, "score fixture"), &imported()).unwrap();
+    let newer = db.import_pdf_bytes("new.pdf", &pdf(3, "different version"), &ImportPaper {
+        paper_id: Some(file.paper_id.clone()), ..imported()
+    }).unwrap();
+    let answer = db.import_pdf_bytes("answer.pdf", &pdf(3, "answer version"), &ImportPaper {
+        paper_id: Some(file.paper_id.clone()), role: "answer".into(), ..imported()
+    }).unwrap();
+    let base = db.create_question_with_source("scored", "math", &content(), Some(&regions(&file.id, "1"))).unwrap();
+    let other = db.create_question_with_revision("unrelated", "math", &content()).unwrap();
+    let score = |paper: &str, version: &str, page| json!({
+        "state":"known","score_units":750,"evidence":{
+            "paper_id":paper,"paper_file_id":version,"page":page,
+            "basis":"Synthetic rubric","checked_on":"2024-02-29","method":"fixture"
+        }
+    });
+    let write_fixture = |question: &str, base: i64, score| {
+        let json = json!({
+            "schema_version":3,"question_type":"synthetic","original_score":score,
+            "stem":{"type":"doc","content":[{"type":"paragraph"}]},
+            "parts":[],"parts_cover_total":false
+        });
+        db.connection.execute(
+            "INSERT INTO question_revision(question_id,base_revision_id,scope,content_version,content_json)
+             VALUES (?1,?2,'user',3,?3)", rusqlite::params![question, base, json.to_string()]
+        ).unwrap();
+        db.connection.last_insert_rowid()
+    };
+    let valid_score = score(&file.paper_id, &file.id, 2);
+    let valid = write_fixture("scored", base, valid_score.clone());
+    assert!(db.exact_revision_with_bound_sources(valid).is_ok());
+    assert!(db.exact_revision_with_bound_sources(base).is_err());
+    for invalid in [
+        score("wrong-paper", &file.id, 2),
+        score(&file.paper_id, "missing-version", 2),
+        score(&file.paper_id, &newer.id, 2),
+        score(&file.paper_id, &file.id, 3),
+        score(&file.paper_id, &file.id, 4),
+        score(&file.paper_id, &answer.id, 2),
+        json!({"state":"historical_placeholder","stored_points":0,"evidence":valid_score["evidence"]}),
+    ] {
+        let rev = write_fixture("scored", base, invalid);
+        assert!(db.exact_revision_with_bound_sources(rev).is_err(), "revision {rev}");
+    }
+    let unrelated = write_fixture("unrelated", other, valid_score);
+    assert!(db.exact_revision_with_bound_sources(unrelated).is_err());
+    let target = temp.path().join(FOLDER).join(&file.sha256[..2]).join(&file.sha256);
+    fs::write(target, vec![b'x'; file.byte_size as usize]).unwrap();
+    assert_eq!(db.exact_revision_with_bound_sources(valid).unwrap_err().kind,
+               ErrorKind::AttachmentHashMismatch);
+}
+
+#[test]
 fn dev007_dedup_distinct_papers_same_name_versions_and_hash_failures() {
     let temp = tempfile::tempdir().unwrap();
     let mut db = connection(&temp);

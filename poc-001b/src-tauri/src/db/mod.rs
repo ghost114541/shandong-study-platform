@@ -19,6 +19,7 @@ mod paper_print;
 mod protection;
 mod questions;
 mod review;
+mod score_sources;
 mod search;
 mod trash;
 

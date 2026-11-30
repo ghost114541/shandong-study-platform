@@ -143,6 +143,61 @@ fn dev010_t06_restore_old_schema_in_isolation() {
 }
 
 #[test]
+fn score_b_restores_schema9_backup_before_upgrading_synthetic_candidate() {
+    let root = tempfile::tempdir().unwrap();
+    let backup = tempfile::tempdir().unwrap();
+    let mut db = open(root.path());
+    let attachment = db.import_attachment(&png(), Some("image/png")).unwrap();
+    let revision = db.create_question_with_revision("synthetic", "math", &item()).unwrap();
+    db.save_composition("pin", "Synthetic", &[revision]).unwrap();
+    let draft = draft("synthetic", 1, Some(revision), vec![attachment.id]);
+    assert!(db.put_draft(&draft).unwrap());
+    let archive = backup.path().join("source.knowbackup");
+    let mut progress = |_: &str, _: u64, _: u64| Ok(());
+    let manifest = db.create_backup(&archive, "score-candidate", &mut progress).unwrap();
+    let old_archive = fs::read(&archive).unwrap();
+    let stage = tempfile::tempdir().unwrap();
+    let preview = super::unpack_backup(&archive, stage.path(), &mut progress).unwrap();
+    assert_eq!(preview.manifest.database_sha256, manifest.database_sha256);
+    let mut candidate = open(stage.path());
+    candidate.verify_library().unwrap();
+    let resource = active_resource_path(stage.path(), &attachment.sha256);
+    fs::write(&resource, b"changed bytes").unwrap();
+    assert!(candidate.verify_library().is_err());
+    assert_eq!(candidate.schema_version().unwrap(), 9);
+    fs::write(&resource, png()).unwrap();
+    candidate.verify_library().unwrap();
+    let business = |db: &Database| {
+        [
+            ("question_revision", "content_json"),
+            ("edit_draft", "payload_json"),
+        ].map(|(table, column)| {
+            db.connection.query_row(&format!("SELECT {column} FROM {table}"), [],
+                |row| row.get::<_, String>(0)).unwrap()
+        })
+    };
+    let pin = |db: &Database| {
+        db.connection.query_row("SELECT revision_id FROM composition_item WHERE composition_id='pin'", [],
+            |row| row.get::<_, i64>(0)).unwrap()
+    };
+    let before = business(&db);
+    assert_eq!(before, business(&candidate));
+    let mut candidate_migrations: Vec<_> = migrations::MIGRATIONS.iter()
+        .map(|migration| migrations::Migration { ..*migration }).collect();
+    candidate_migrations.push(migrations::EXACT_SCORE_MIGRATION);
+    migrations::migrate(&mut candidate.connection, &candidate_migrations).unwrap();
+    candidate.verify_library().unwrap();
+    assert_eq!(candidate.schema_version().unwrap(), 10);
+    assert_eq!(db.schema_version().unwrap(), 9);
+    assert_eq!(before, business(&db));
+    assert_eq!(before, business(&candidate));
+    assert_eq!(pin(&db), revision);
+    assert_eq!(pin(&candidate), revision);
+    assert_eq!(fs::read(resource).unwrap(), png());
+    assert_eq!(fs::read(&archive).unwrap(), old_archive);
+}
+
+#[test]
 fn dev010_t15_t19_trash_preserves_fixed_references_and_public_rules() {
     let root = tempfile::tempdir().unwrap();
     let mut db = open(root.path());

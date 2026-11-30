@@ -214,6 +214,52 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn score_b_p1_01_shared_part_contract() {
+        let cases: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("../../../tests/exact-score-part-cases.json"))
+                .unwrap();
+        let evidence = json!({
+            "paper_id": "synthetic-paper", "paper_file_id": "synthetic-version",
+            "page": 1, "basis": "Synthetic rubric", "checked_on": "2024-02-29", "method": "fixture"
+        });
+        let original = |units: &serde_json::Value| match units.as_i64() {
+            None => json!({"state":"unknown"}),
+            Some(0) => json!({"state":"known_zero","evidence":evidence}),
+            Some(units) => json!({"state":"known","score_units":units,"evidence":evidence}),
+        };
+        let doc = json!({"type":"doc","content":[{"type":"paragraph"}]});
+        for case in cases {
+            let parts: Vec<_> = case["parts"].as_array().unwrap().iter().enumerate()
+                .map(|(index, units)| json!({"id": index.to_string(), "prompt":doc, "original_score": original(units)}))
+                .collect();
+            let payload = json!({
+                "schema_version":3, "question_type":"synthetic",
+                "original_score":original(&case["whole"]), "stem":doc, "parts":parts,
+                "parts_cover_total":case["covers"].as_bool().unwrap_or(true)
+            });
+            let draft: ExactRevisionContent = serde_json::from_value(payload.clone()).unwrap();
+            let result = ExactRevisionContent::from_json(&payload.to_string());
+            let valid = case["valid"].as_bool().unwrap();
+            assert_eq!(draft.validate(true).is_ok(), valid, "{}", case["name"]);
+            assert_eq!(result.is_ok(), valid, "{}", case["name"]);
+            if let Ok(content) = result {
+                let observed: Vec<_> = content
+                    .parts
+                    .iter()
+                    .map(|part| part.original_score.known_units().map(i64::from))
+                    .collect();
+                assert_eq!(json!(observed), case["parts"], "{}", case["name"]);
+                assert_eq!(
+                    json!(content.effective_original_total().unwrap()),
+                    case["effective"],
+                    "{}",
+                    case["name"]
+                );
+            }
+        }
+    }
+
+    #[test]
     fn decimal_input_and_totals_are_exact_and_bounded() {
         for (input, units, display) in [
             ("7.500", 750, "7.5"),
@@ -306,6 +352,8 @@ mod tests {
             None
         );
         payload["original_score"] = json!({"state":"known_zero", "evidence":evidence});
+        payload["parts"] = json!([]);
+        payload["parts_cover_total"] = json!(false);
         assert_eq!(
             parse(&payload).unwrap().effective_original_total().unwrap(),
             Some(EffectiveScore::Original {

@@ -217,6 +217,10 @@ impl ExactRevisionContent {
     }
 
     pub fn validate(&self, draft: bool) -> Result<()> {
+        self.validate_and_total(draft).map(|_| ())
+    }
+
+    fn validate_and_total(&self, draft: bool) -> Result<Option<ItemUnits>> {
         if self.schema_version != EXACT_CONTENT_VERSION {
             return Err(DbError::new(
                 ErrorKind::UnsupportedContent,
@@ -240,15 +244,7 @@ impl ExactRevisionContent {
         {
             return Err(invalid("原卷分值状态、证据或小问计分范围无效。"));
         }
-        if let Some(parts_total) = self.complete_parts_total()? {
-            if self
-                .original_score
-                .known_units()
-                .is_some_and(|total| total != parts_total)
-            {
-                return Err(invalid("小问分值之和与整题分值不一致。"));
-            }
-        }
+        let parts_total = self.validate_covered_parts()?;
         validate_body(
             &self.attachments,
             [
@@ -267,35 +263,44 @@ impl ExactRevisionContent {
                 )
             }),
             EXACT_CONTENT_VERSION,
-        )
+        )?;
+        Ok(parts_total)
     }
 
-    fn complete_parts_total(&self) -> Result<Option<ItemUnits>> {
-        if !self.parts_cover_total || self.parts.is_empty() {
+    fn validate_covered_parts(&self) -> Result<Option<ItemUnits>> {
+        if !self.parts_cover_total {
             return Ok(None);
         }
-        let mut total = Some(0i64);
+        let mut complete = true;
+        let mut total = 0i64;
         for part in &self.parts {
             let Some(units) = part.original_score.known_units() else {
-                return Ok(None);
+                complete = false;
+                continue;
             };
-            total = total.and_then(|sum| sum.checked_add(i64::from(units)));
+            total = total
+                .checked_add(i64::from(units))
+                .ok_or_else(|| invalid("小问总分超过整题分值上限。"))?;
         }
-        total
-            .and_then(|sum| ItemUnits::try_from(sum).ok())
-            .map(Some)
-            .ok_or_else(|| invalid("小问总分超过整题分值上限。"))
+        let total =
+            ItemUnits::try_from(total).map_err(|_| invalid("小问总分超过整题分值上限。"))?;
+        if self.original_score.known_units().is_some_and(|whole| {
+            i64::from(total) > i64::from(whole) || (complete && total != whole)
+        }) {
+            return Err(invalid("小问分值之和与整题分值不一致。"));
+        }
+        Ok(complete.then_some(total))
     }
 
     pub fn effective_original_total(&self) -> Result<Option<EffectiveScore>> {
-        self.validate(false)?;
+        let parts_total = self.validate_and_total(false)?;
         if let Some(score_units) = self.original_score.known_units() {
             return Ok(Some(EffectiveScore::Original { score_units }));
         }
         if matches!(self.original_score, OriginalScore::Unknown) {
-            return Ok(self
-                .complete_parts_total()?
-                .map(|score_units| EffectiveScore::DerivedFromParts { score_units }));
+            return Ok(
+                parts_total.map(|score_units| EffectiveScore::DerivedFromParts { score_units })
+            );
         }
         Ok(None)
     }

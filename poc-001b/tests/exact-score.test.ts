@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { parseExactDraftContent, parseExactRevisionContent, parseRevisionContent } from '../src/model.ts'
+import { effectiveOriginalTotal, parseExactDraftContent, parseExactRevisionContent, parseRevisionContent } from '../src/model.ts'
 import { formatScoreUnits, knownUnits, parseScoreUnits, projectLegacyScore, totalPaperUnits } from '../src/score-units.ts'
 
 const evidence = {
@@ -17,6 +18,39 @@ const exact = {
   parts: [150, 250, 50].map((score_units, index) => ({
     id: String(index), prompt: document, original_score: { state: 'known', score_units, evidence },
   })),
+}
+
+const partCases = JSON.parse(readFileSync(new URL('./exact-score-part-cases.json', import.meta.url), 'utf8')) as {
+  name: string
+  whole: number | null
+  parts: (number | null)[]
+  covers?: boolean
+  valid: boolean
+  effective?: ReturnType<typeof effectiveOriginalTotal>
+}[]
+
+for (const scenario of partCases) {
+  test('SCORE-B-P1-01 ' + scenario.name, () => {
+    function original(units: number | null) {
+      if (units === null) return { state: 'unknown' }
+      if (units === 0) return { state: 'known_zero', evidence }
+      return { state: 'known', score_units: units, evidence }
+    }
+    const payload = {
+      ...exact, original_score: original(scenario.whole), parts_cover_total: scenario.covers ?? true,
+      parts: scenario.parts.map((units, index) => ({
+        id: String(index), prompt: document, original_score: original(units),
+      })),
+    }
+    if (!scenario.valid) {
+      assert.throws(() => parseExactDraftContent(payload))
+      assert.throws(() => parseExactRevisionContent(payload))
+      return
+    }
+    const parsed = parseExactRevisionContent(payload)
+    assert.deepEqual(parsed.parts.map((part) => knownUnits(part.original_score) ?? null), scenario.parts)
+    assert.deepEqual(effectiveOriginalTotal(payload), scenario.effective)
+  })
 }
 
 test('exact decimal parsing, display and total enforce the new limits', () => {

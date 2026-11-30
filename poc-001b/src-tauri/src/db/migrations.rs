@@ -61,7 +61,7 @@ pub(super) const MIGRATIONS: &[Migration] = &[
 // Keep the candidate outside the startup registry until the app can stage
 // and verify the upgrade without migrating the active Schema 9 library.
 #[cfg(test)]
-const EXACT_SCORE_MIGRATION: Migration = Migration {
+pub(super) const EXACT_SCORE_MIGRATION: Migration = Migration {
     version: 10,
     name: "exact_scores",
     sql: include_str!("../../migrations/0010_exact_scores.sql"),

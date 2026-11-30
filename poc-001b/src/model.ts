@@ -175,18 +175,43 @@ const exactDraftContent = z.strictObject({
       || value.unmapped_scores.some((item) => knownUnits(item.original_score) === undefined)) {
     issue('原卷分值状态、证据或小问计分范围无效。')
   }
-  const partUnits = value.parts.map((part) => knownUnits(part.original_score))
-  if (value.parts_cover_total && partUnits.every((units) => units !== undefined)) {
-    const partTotal = partUnits.reduce((sum, units) => sum + units, 0)
-    const whole = knownUnits(value.original_score)
-    if (partTotal > maxItemUnits || (whole !== undefined && whole !== partTotal)) {
-      issue('小问分值之和与整题分值不一致或超过上限。')
-    }
+  if (!value.parts_cover_total) return
+  const { total, complete } = coveredPartUnits(value.parts)
+  const whole = knownUnits(value.original_score)
+  if (!Number.isSafeInteger(total) || total > maxItemUnits
+      || (whole !== undefined && (total > whole || (complete && whole !== total)))) {
+    issue('小问分值之和与整题分值不一致或超过上限。')
   }
 })
 
 const exactRevisionContent = exactDraftContent.safeExtend({ question_type: nonblank })
 export type ExactRevisionContent = z.infer<typeof exactRevisionContent>
+
+function coveredPartUnits(parts: ExactRevisionContent['parts']) {
+  let total = 0
+  let complete = true
+  for (const part of parts) {
+    const units = knownUnits(part.original_score)
+    if (units === undefined) {
+      complete = false
+    } else {
+      total += units
+      if (!Number.isSafeInteger(total)) return { total, complete: false }
+    }
+  }
+  return { total, complete }
+}
+
+export function effectiveOriginalTotal(input: unknown) {
+  const content = parseExactRevisionContent(input)
+  const known = knownUnits(content.original_score)
+  if (known !== undefined) return { source: 'original', score_units: known } as const
+  if (content.original_score.state === 'unknown' && content.parts_cover_total) {
+    const { total, complete } = coveredPartUnits(content.parts)
+    if (complete) return { source: 'derived_from_parts', score_units: total } as const
+  }
+  return null
+}
 
 export function parseExactRevisionContent(input: unknown): ExactRevisionContent {
   return exactRevisionContent.parse(input)
