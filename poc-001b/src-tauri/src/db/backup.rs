@@ -78,6 +78,39 @@ pub struct LibraryDiagnostics {
 pub type ProtectionProgress<'a> = dyn FnMut(&str, u64, u64) -> Result<()> + 'a;
 
 impl Database {
+    pub fn prepare_exact_schema_upgrade(
+        &self,
+        archive: &Path,
+        candidate: &Path,
+        id: &str,
+        progress: &mut ProtectionProgress<'_>,
+    ) -> Result<()> {
+        if self.schema_version()? != migrations::EXACT_SCHEMA - 1
+            || crate::system_path::contains(self.attachment_store.base_path(), candidate).map_err(file_error)?
+            || crate::system_path::contains(candidate, self.attachment_store.base_path()).map_err(file_error)?
+        {
+            return Err(invalid("精确分值升级需要 Schema 9 活动库与独立候选目录。"));
+        }
+        let version = || self.connection.pragma_query_value(None, "data_version", |row| row.get::<_, i64>(0));
+        let before = version()?;
+        self.verify_library()?;
+        let written = self.create_backup(archive, id, progress)?;
+        let restored = unpack_backup(archive, candidate, progress)?;
+        if written.files != restored.manifest.files || written.database_sha256 != restored.manifest.database_sha256 {
+            return Err(invalid("恢复的候选库清单与刚创建的升级备份不匹配。"));
+        }
+        let mut staged = Database::open(&candidate.join(DATABASE_FILENAME))?;
+        staged.verify_library()?;
+        progress("before-schema-upgrade", written.total_bytes, written.total_bytes)?;
+        migrations::upgrade_exact_candidate(&mut staged.connection)?;
+        staged.verify_library()?;
+        progress("after-schema-upgrade", written.total_bytes, written.total_bytes)?;
+        if version()? != before {
+            return Err(DbError::new(ErrorKind::Conflict, "升级期间检测到其他连接修改了活动库，请重新执行。"));
+        }
+        Ok(())
+    }
+
     pub fn backup_history(&self) -> Result<Vec<BackupRecord>> {
         let mut statement = self.connection.prepare(
             "SELECT id,created_at,archive_sha256,file_count,verified,error,location_label
@@ -641,7 +674,7 @@ fn read_manifest(zip: &mut ZipArchive<BufReader<File>>) -> Result<BackupManifest
 fn validate_manifest(manifest: &BackupManifest) -> Result<()> {
     if manifest.format != FORMAT
         || manifest.version != VERSION
-        || !(1..=migrations::MIGRATIONS.len() as i32).contains(&manifest.schema_version)
+        || !(1..=migrations::EXACT_SCHEMA).contains(&manifest.schema_version)
     {
         return Err(invalid(
             "不支持此备份格式或 Schema 版本。请使用兼容的知卷版本。",

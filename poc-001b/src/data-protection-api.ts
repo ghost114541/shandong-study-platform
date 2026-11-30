@@ -55,6 +55,7 @@ export interface RestorePreview {
 }
 
 export interface RootStatus {
+  schema_version: number | null
   directory: string
   previous: string | null
   phase: string
@@ -90,6 +91,7 @@ export const protection = {
   restore: () => invoke<void>('confirm_restore'),
   estimate: () => invoke<number>('storage_estimate'),
   migrate: () => invoke<boolean>('migrate_storage'),
+  upgradeExactSchema: () => invoke<string>('upgrade_exact_schema'),
   repairLayout: () => invoke<void>('repair_library_layout'),
   rollback: () => invoke<void>('rollback_library'),
   diagnostics: () => invoke<Diagnostics>('diagnose_library'),

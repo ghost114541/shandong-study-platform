@@ -184,6 +184,7 @@ fn main() {
             protection_ipc::storage_estimate,
             protection_ipc::migrate_storage,
             protection_ipc::repair_library_layout,
+            protection_ipc::upgrade_exact_schema,
             protection_ipc::rollback_library,
             protection_ipc::diagnose_library,
             draft_trash_ipc::list_drafts,

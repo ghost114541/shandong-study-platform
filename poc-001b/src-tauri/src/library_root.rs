@@ -31,6 +31,8 @@ struct Journal {
     #[serde(default)]
     candidate_parent: Option<PathBuf>,
     #[serde(default)]
+    candidate_schema: Option<i32>,
+    #[serde(default)]
     retained: Vec<PathBuf>,
     #[serde(default)]
     managed: Vec<PathBuf>,
@@ -77,6 +79,7 @@ impl LibraryRoot {
                 phase: Phase::Complete,
                 error: None,
                 candidate_parent: None,
+                candidate_schema: None,
                 retained: Vec::new(),
                 managed: Vec::new(),
             },
@@ -114,6 +117,11 @@ impl LibraryRoot {
                 let candidate = self.checked_pending()?;
                 let identity = same_file::Handle::from_path(&candidate).map_err(io_error)?;
                 let db = open_existing(&candidate)?;
+                if let Some(expected) = self.journal.candidate_schema {
+                    if db.schema_version().map_err(|error| error.message)? != expected {
+                        return Err("候选资源库的 Schema 与升级记录不匹配。".into());
+                    }
+                }
                 checkpoint("first-open");
                 verify(&db)?;
                 checkpoint("startup-verified");
@@ -137,6 +145,7 @@ impl LibraryRoot {
                 }
                 next.candidate = None;
                 next.candidate_parent = None;
+                next.candidate_schema = None;
                 next.phase = Phase::Switched;
                 next.error = None;
                 self.persist(next)?;
@@ -286,6 +295,7 @@ impl LibraryRoot {
         let mut next = self.journal.clone();
         next.candidate = Some(candidate.clone());
         next.candidate_parent = Some(parent);
+        next.candidate_schema = None;
         next.phase = Phase::Precheck;
         next.error = None;
         self.persist(next)?;
@@ -386,6 +396,7 @@ impl LibraryRoot {
         let mut next = self.journal.clone();
         next.candidate = next.previous.clone();
         next.candidate_parent = None;
+        next.candidate_schema = None;
         next.phase = Phase::Precheck;
         next.error = None;
         self.persist(next)
@@ -394,6 +405,17 @@ impl LibraryRoot {
     pub fn queue_switch(&mut self) -> Result<(), String> {
         self.checked_pending()?;
         self.update(Phase::Pending, None)
+    }
+
+    pub fn queue_exact_schema_upgrade(&mut self) -> Result<(), String> {
+        self.checked_pending()?;
+        if self.phase() != Phase::Verified || self.journal.candidate_parent.is_none() {
+            return Err("请先完成精确分值候选库校验。".into());
+        }
+        let mut next = self.journal.clone();
+        next.candidate_schema = Some(10);
+        next.phase = Phase::Pending;
+        self.persist(next)
     }
 
     pub fn check_cleanup(&self, requested: &Path) -> Result<(), String> {
@@ -442,6 +464,7 @@ impl LibraryRoot {
         if phase == Phase::Complete {
             next.candidate = None;
             next.candidate_parent = None;
+            next.candidate_schema = None;
         }
         self.persist(next)
     }
@@ -591,6 +614,29 @@ mod tests {
                 .unwrap();
             println!("终止 {point} 后重启成功，旧库仍可打开。");
         }
+    }
+
+    #[test]
+    fn score_b_restart_rejects_non_upgraded_candidate_and_keeps_old_root() {
+        let parent = tempfile::tempdir().unwrap();
+        let profile = parent.path().join("profile");
+        let mut root = LibraryRoot::lock(&profile).unwrap();
+        let db = root.open_database(|_| Ok(()), |_| {}).unwrap();
+        db.create_question("old", "math").unwrap();
+        assert!(LibraryRoot::lock(&profile).is_err());
+        let managed = root.managed_parent().unwrap();
+        let stage = root.create_stage(&managed).unwrap();
+        Database::open(&stage.join(DATABASE_FILENAME)).unwrap();
+        root.update(Phase::Verified, None).unwrap();
+        root.queue_exact_schema_upgrade().unwrap();
+        drop((db, root));
+
+        let mut root = LibraryRoot::lock(&profile).unwrap();
+        let db = root.open_database(|_| Ok(()), |_| {}).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 9);
+        assert_eq!(root.active(), profile.canonicalize().unwrap());
+        assert_eq!(root.phase(), Phase::Failed);
+        assert!(root.error().unwrap().contains("Schema"));
     }
 
     #[test]

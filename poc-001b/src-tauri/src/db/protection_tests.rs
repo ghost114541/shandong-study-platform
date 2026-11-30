@@ -198,6 +198,43 @@ fn score_b_restores_schema9_backup_before_upgrading_synthetic_candidate() {
 }
 
 #[test]
+fn score_b_explicit_upgrade_interruptions_preserve_schema9_and_backup() {
+    let root = tempfile::tempdir().unwrap();
+    let storage = tempfile::tempdir().unwrap();
+    let mut db = open(root.path());
+    let revision = db.create_question_with_revision("upgrade", "math", &item()).unwrap();
+    let progress = &mut |_: &str, _: u64, _: u64| Ok(());
+    for (index, fault) in ["unpack", "before-schema-upgrade", "after-schema-upgrade"].into_iter().enumerate() {
+        let stage = tempfile::tempdir_in(storage.path()).unwrap();
+        let backup = storage.path().join(format!("old-{index}.knowbackup"));
+        let result = db.prepare_exact_schema_upgrade(&backup, stage.path(), &format!("old-{index}"),
+            &mut |phase, _, _| {
+                if phase == fault { return Err(super::DbError::new(ErrorKind::Busy, "synthetic interruption")); }
+                Ok(())
+            });
+        assert_eq!(result.unwrap_err().kind, ErrorKind::Busy);
+        assert!(backup.is_file());
+        assert_eq!(db.schema_version().unwrap(), 9);
+        assert_eq!(db.current_revision("upgrade").unwrap().unwrap().id, revision);
+        let restore = tempfile::tempdir_in(storage.path()).unwrap();
+        assert_eq!(super::unpack_backup(&backup, restore.path(), progress).unwrap().manifest.schema_version, 9);
+        assert_eq!(open(restore.path()).schema_version().unwrap(), 9);
+    }
+    let stage = tempfile::tempdir_in(storage.path()).unwrap();
+    let backup = storage.path().join("successful.knowbackup");
+    db.prepare_exact_schema_upgrade(&backup, stage.path(), "ready", progress).unwrap();
+    let upgraded = open(stage.path());
+    assert_eq!(upgraded.schema_version().unwrap(), 10);
+    assert_eq!(db.schema_version().unwrap(), 9);
+    assert_eq!(upgraded.current_revision("upgrade").unwrap().unwrap().id, revision);
+    let archived = storage.path().join("upgraded.knowbackup");
+    upgraded.create_backup(&archived, "upgraded", progress).unwrap();
+    let restore = tempfile::tempdir_in(storage.path()).unwrap();
+    assert_eq!(super::unpack_backup(&archived, restore.path(), progress).unwrap().manifest.schema_version, 10);
+    assert_eq!(open(restore.path()).schema_version().unwrap(), 10);
+}
+
+#[test]
 fn dev010_t15_t19_trash_preserves_fixed_references_and_public_rules() {
     let root = tempfile::tempdir().unwrap();
     let mut db = open(root.path());

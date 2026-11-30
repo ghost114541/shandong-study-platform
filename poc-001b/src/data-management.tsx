@@ -12,6 +12,7 @@ const progressLabels: Record<string, string> = {
   legacy: '复制旧版题库资料', archive: '写入备份归档', verify: '校验文件',
   digest: '计算归档摘要', publish: '发布已验证备份', unpack: '隔离暂存并校验文件',
   unpacked: '校验数据库和迁移历史', validated: '预检完成', verified: '迁移验证完成',
+  'before-schema-upgrade': '验证独立候选库', 'after-schema-upgrade': '校验 Schema 10 候选库',
 }
 const decimalBytes = (value: number) => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(value / 1024 ** 2) + ' MiB'
 
@@ -115,10 +116,20 @@ export function DataManagement({ panel: initial, reportGuard, prepare, onPending
       <section className="panel">
         <h2>资源库存储位置</h2>
         <p className="protection-path">{status?.directory ?? '正在读取资源库目录…'}</p>
+        {status?.schema_version != null && <p>Schema {status.schema_version}</p>}
         {status?.layout_warning && <p role="alert">{status.layout_warning}</p>}
         {status?.previous && <p className="protection-path">保留的回退库 {status.previous}</p>}
         {status?.previous_protection && <p role="status">旧库清理检查已拒绝。{status.previous_protection}</p>}
         <div className="actions">
+          {status?.schema_version === 9 && <button disabled={locked || Boolean(preview)} onClick={() => request(
+            '将创建已验证的 Schema 9 备份并升级独立候选库。重新打开知卷后切换。原资源库及草稿会保留。',
+            () => void run('正在准备 Schema 10 升级…', async () => {
+              await prepare()
+              const archive = await protection.upgradeExactSchema()
+              finishSwitch()
+              setNotice('已准备好切换。请关闭并重新打开知卷。旧版备份保存在 ' + archive)
+            }, true),
+          )}>升级资源库至 Schema 10</button>}
           <button disabled={locked || !status || Boolean(preview)} onClick={() => void run('估算磁盘空间…', async () => {
             const required = await protection.estimate()
             request('会在新目录创建独立资源库，约需 ' + decimalBytes(required + 16 * 1024 ** 2) +

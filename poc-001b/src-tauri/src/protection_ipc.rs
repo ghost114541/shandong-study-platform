@@ -50,6 +50,7 @@ impl Drop for Busy<'_> {
 
 #[derive(Serialize)]
 pub struct ProtectionStatus {
+    schema_version: Option<i32>,
     directory: String,
     previous: Option<String>,
     phase: Phase,
@@ -68,6 +69,7 @@ pub fn protection_status(window: WebviewWindow) -> Result<ProtectionStatus> {
         .ok_or_else(|| message("资源库未打开。"))?;
     let root = state.try_lock().map_err(lock_error)?;
     Ok(ProtectionStatus {
+        schema_version: window.state::<crate::editor_ipc::DatabaseStartup>().0.as_ref().ok().copied(),
         directory: display_path(root.active()),
         previous: root.previous().map(display_path),
         phase: root.phase(),
@@ -209,6 +211,43 @@ pub async fn migrate_storage(window: WebviewWindow) -> Result<bool> {
     };
     copy_library(window.clone(), Some(path)).await?;
     Ok(true)
+}
+
+#[tauri::command]
+pub async fn upgrade_exact_schema(window: WebviewWindow) -> Result<String> {
+    let session = window.state::<ProtectionSession>();
+    let _busy = session.begin(&window)?;
+    if session.preview.lock().map_err(lock_error)?.is_some() {
+        return Err(message("请结束当前的备份恢复预检。"));
+    }
+    let work = window.clone();
+    database(window.app_handle().clone(), move |db| {
+        if db.schema_version()? != 9 {
+            return Err(message("当前资源库无需执行 Schema 9 至 10 升级。"));
+        }
+        let mut root = work.state::<Mutex<LibraryRoot>>().inner().lock().map_err(lock_error)?;
+        let parent = root.managed_parent().map_err(message)?;
+        let required = db.estimated_library_bytes()?.saturating_mul(2).saturating_add(32 * 1024 * 1024);
+        ensure_space(&parent, required)?;
+        let stage = root.create_stage(&parent).map_err(message)?;
+        root.update(Phase::Staging, None).map_err(message)?;
+        let result: Result<String> = (|| {
+            checkpoint(work.app_handle(), "candidate-created");
+            let id = stage.file_name().and_then(|name| name.to_str()).ok_or_else(|| message("缺少候选库标识。"))?;
+            let archive = parent.join(format!("{id}-schema9.knowbackup"));
+            db.prepare_exact_schema_upgrade(&archive, &stage, id, &mut progress(&work))?;
+            root.update(Phase::Verified, None).map_err(message)?;
+            checkpoint(work.app_handle(), "candidate-verified");
+            root.queue_exact_schema_upgrade().map_err(message)?;
+            work.state::<ProtectionSession>().frozen.store(true, Ordering::Release);
+            checkpoint(work.app_handle(), "pending");
+            Ok(display_path(&archive))
+        })();
+        if let Err(error) = &result {
+            root.update(Phase::Failed, Some(error.message.clone())).map_err(message)?;
+        }
+        result
+    }).await
 }
 
 #[tauri::command]
