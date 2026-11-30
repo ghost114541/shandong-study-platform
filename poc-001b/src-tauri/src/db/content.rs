@@ -563,10 +563,12 @@ pub(super) fn has_content(doc: &Value) -> bool {
 }
 
 pub(super) fn table_search_text(content: &RevisionContent) -> String {
+    table_search_documents(std::iter::once(&content.stem).chain(content.parts.iter().map(|part| &part.prompt)))
+}
+
+pub(super) fn table_search_documents<'a>(documents: impl Iterator<Item = &'a Value>) -> String {
     let mut result = String::new();
-    for paragraph in std::iter::once(&content.stem)
-        .chain(content.parts.iter().map(|part| &part.prompt))
-        .flat_map(table_paragraphs)
+    for paragraph in documents.flat_map(table_paragraphs)
     {
         result.push('\n');
         for node in children(paragraph) {

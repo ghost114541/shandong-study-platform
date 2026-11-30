@@ -82,7 +82,7 @@ impl Revision {
     }
 }
 
-fn decode_scope(scope: &str) -> Result<Scope> {
+pub(super) fn decode_scope(scope: &str) -> Result<Scope> {
     match scope {
         "public" => Ok(Scope::Public),
         "user" => Ok(Scope::User),
@@ -333,27 +333,7 @@ impl Database {
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let hidden: bool = tx.query_row(
-            "SELECT EXISTS(SELECT 1 FROM question_identity i JOIN trash_item t ON t.target_id=i.logical_id
-                WHERE i.original_id=?1 AND t.resource_type='question' AND t.restored_at IS NULL)",
-            [question], |row| row.get(0),
-        )?;
-        if hidden {
-            return Err(DbError::new(ErrorKind::Conflict, "请先从回收站恢复试题。"));
-        }
-        let current = tx
-            .query_row(
-                "SELECT id FROM current_question_revision WHERE question_id = ?1",
-                [question],
-                |row| row.get(0),
-            )
-            .optional()?;
-        if current != expected_current {
-            return Err(DbError::new(
-                ErrorKind::Conflict,
-                "当前修订已改变。请保留修改并检查最新修订后再继续。",
-            ));
-        }
+        let current = checked_user_base(&tx, question, expected_current)?;
         let id = insert_revision(
             &tx,
             &self.attachment_store,
@@ -403,7 +383,40 @@ impl Database {
     }
 }
 
-pub(super) fn insert_question(connection: &rusqlite::Connection, id: &str, subject: &str) -> Result<()> {
+pub(super) fn checked_user_base(
+    tx: &rusqlite::Connection,
+    question: &str,
+    expected_current: Option<i64>,
+) -> Result<Option<i64>> {
+    let hidden: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM question_identity i JOIN trash_item t ON t.target_id=i.logical_id
+                WHERE i.original_id=?1 AND t.resource_type='question' AND t.restored_at IS NULL)",
+            [question], |row| row.get(0),
+        )?;
+    if hidden {
+        return Err(DbError::new(ErrorKind::Conflict, "请先从回收站恢复试题。"));
+    }
+    let current = tx
+        .query_row(
+            "SELECT id FROM current_question_revision WHERE question_id = ?1",
+            [question],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if current != expected_current {
+        return Err(DbError::new(
+            ErrorKind::Conflict,
+            "当前修订已改变。请保留修改并检查最新修订后再继续。",
+        ));
+    }
+    Ok(current)
+}
+
+pub(super) fn insert_question(
+    connection: &rusqlite::Connection,
+    id: &str,
+    subject: &str,
+) -> Result<()> {
     connection.execute(
         "INSERT INTO question (id, subject_id) VALUES (?1, ?2)",
         params![id, subject],
@@ -420,6 +433,12 @@ pub(super) fn insert_revision(
     content: &RevisionContent,
     json: &str,
 ) -> Result<i64> {
+    if scope == Scope::User && connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM current_question_revision WHERE question_id=?1 AND content_version=?2)",
+        params![question, super::EXACT_CONTENT_VERSION], |row| row.get::<_, bool>(0),
+    )? {
+        return Err(DbError::new(ErrorKind::UnsupportedContent, "精确分值修订须使用 v3 保存入口。"));
+    }
     for attachment in &content.attachments {
         store.verify_declaration(connection, attachment)?;
     }

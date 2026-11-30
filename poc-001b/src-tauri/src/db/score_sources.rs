@@ -1,22 +1,272 @@
 use super::{
-    exact_score::OriginalScore, Database, DbError, ErrorKind, ExactRevisionContent, Result,
-    EXACT_CONTENT_VERSION,
+    attachments::AttachmentStore,
+    content::table_search_documents,
+    exact_score::{OriginalScore, ScoreEvidence},
+    paper_files::{read_registered_pdf, save_regions},
+    questions::{checked_user_base, insert_question},
+    Database, DbError, DraftToken, ErrorKind, ExactRevisionContent, PdfRegion, RegionLink, Result,
+    Scope, EXACT_CONTENT_VERSION,
 };
-use rusqlite::OptionalExtension;
-use std::collections::{HashMap, HashSet};
+use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Debug, Serialize)]
+pub struct ExactRevision {
+    pub id: i64,
+    pub question_id: String,
+    pub base_revision_id: Option<i64>,
+    pub scope: Scope,
+    pub content: ExactRevisionContent,
+    pub source_snapshot: Vec<BoundSource>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoundSource {
+    pub paper_id: String,
+    pub paper_file_id: String,
+    pub sha256: String,
+    pub page: u32,
+    pub occurrences: Vec<BoundOccurrence>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoundOccurrence {
+    pub source_key: String,
+    pub ordinal: u32,
+    pub region: PdfRegion,
+}
+
+fn invalid(message: impl Into<String>) -> DbError {
+    DbError::new(ErrorKind::InvalidContent, message)
+}
+
+fn corrupt() -> DbError {
+    DbError::new(ErrorKind::Integrity, "修订缺少有效的不可变分值来源快照。")
+}
+
+fn evidence_items(content: &ExactRevisionContent) -> Result<BTreeMap<(&str, u32), &ScoreEvidence>> {
+    let scores = std::iter::once(&content.original_score)
+        .chain(content.parts.iter().map(|part| &part.original_score))
+        .chain(
+            content
+                .unmapped_scores
+                .iter()
+                .map(|detail| &detail.original_score),
+        );
+    let mut items = BTreeMap::new();
+    for score in scores {
+        let evidence = match score {
+            OriginalScore::Known { evidence, .. } | OriginalScore::KnownZero { evidence } => {
+                evidence
+            }
+            OriginalScore::HistoricalPlaceholder { .. } => {
+                return Err(invalid(
+                    "历史占位认定尚无独立核验记录，请保留历史待核状态。",
+                ));
+            }
+            _ => continue,
+        };
+        if let Some(previous) =
+            items.insert((evidence.paper_file_id.as_str(), evidence.page), evidence)
+        {
+            if previous.paper_id != evidence.paper_id {
+                return Err(invalid("相同 PDF 版本和页码的原卷标识不一致。"));
+            }
+        }
+    }
+    Ok(items)
+}
+
+fn bind_sources(
+    db: &Connection,
+    store: &AttachmentStore,
+    question: &str,
+    content: &ExactRevisionContent,
+) -> Result<Vec<BoundSource>> {
+    let mut files = BTreeMap::new();
+    let mut bindings = Vec::new();
+    for ((id, page), evidence) in evidence_items(content)? {
+        let file = match files.entry(id) {
+            std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                entry.insert(read_registered_pdf(db, store, id)?.0)
+            }
+        };
+        if file.role != "original"
+            || evidence.paper_id != file.paper_id
+            || !(1..=file.page_count).contains(&page)
+        {
+            return Err(invalid("分值证据的原卷、PDF 版本或页码不匹配。"));
+        }
+        let mut query = db.prepare(
+            "SELECT region.source_key, region.ordinal, region.x0, region.y0, region.x1, region.y1
+             FROM paper_region AS region JOIN question_occurrence AS occurrence
+               USING(paper_id, source_key, question_id)
+             WHERE region.question_id=?1 AND region.paper_id=?2
+               AND region.file_id=?3 AND region.page_index=?4
+             ORDER BY region.source_key, region.ordinal",
+        )?;
+        let rows = query.query_map(params![question, file.paper_id, file.id, page - 1], |row| {
+            Ok(BoundOccurrence {
+                source_key: row.get(0)?,
+                ordinal: row.get(1)?,
+                region: PdfRegion {
+                    page_index: page - 1,
+                    rect: [row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?],
+                },
+            })
+        })?;
+        let occurrences = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+        if occurrences.is_empty() {
+            return Err(invalid("分值证据页未与该修订所属试题的来源区域对应。"));
+        }
+        bindings.push(BoundSource {
+            paper_id: file.paper_id.clone(),
+            paper_file_id: id.into(),
+            sha256: file.sha256.clone(),
+            page,
+            occurrences,
+        });
+    }
+    Ok(bindings)
+}
 
 impl Database {
-    /// Resolve source references for the exact immutable revision supplied by ID.
-    /// This checks provenance and PDF integrity, without certifying the rubric's transcription.
+    fn require_exact_schema(&self) -> Result<()> {
+        if self.schema_version()? != 10 {
+            return Err(DbError::new(
+                ErrorKind::IncompatibleDatabase,
+                "保存或读取精确试题需要 Schema 10。",
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn save_exact_question(
+        &mut self,
+        question: &str,
+        new_subject: Option<&str>,
+        expected_current: Option<i64>,
+        content: &ExactRevisionContent,
+        source: Option<&RegionLink>,
+        draft: Option<&DraftToken>,
+    ) -> Result<ExactRevision> {
+        self.require_exact_schema()?;
+        content.validate(false)?;
+        let tx = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if let Some(subject) = new_subject {
+            if expected_current.is_some() {
+                return Err(invalid("新试题不能指定已有修订。"));
+            }
+            insert_question(&tx, question, subject)?;
+            if let Some(link) = source {
+                read_registered_pdf(&tx, &self.attachment_store, &link.file_id)?;
+                save_regions(&tx, question, link, false)?;
+            }
+        } else {
+            if expected_current.is_none() || source.is_some() {
+                return Err(invalid(
+                    "更新需指定当前修订，来源区域更正须使用原卷业务入口。",
+                ));
+            }
+            checked_user_base(&tx, question, expected_current)?;
+        }
+        let source_snapshot = bind_sources(&tx, &self.attachment_store, question, content)?;
+        for attachment in &content.attachments {
+            self.attachment_store.verify_declaration(&tx, attachment)?;
+        }
+        for part in &content.parts {
+            tx.execute(
+                "INSERT INTO question_part (question_id,id) VALUES (?1,?2)
+                ON CONFLICT(question_id,id) DO NOTHING",
+                params![question, part.id],
+            )?;
+        }
+        let json_error = |error: serde_json::Error| invalid(error.to_string());
+        let mut payload = serde_json::to_value(content).map_err(json_error)?;
+        payload["source_snapshot"] = serde_json::to_value(&source_snapshot).map_err(json_error)?;
+        let payload = serde_json::to_string(&payload).map_err(json_error)?;
+        if payload.len() > 32 * 1024 * 1024 {
+            return Err(invalid("题目修订超过 32 MiB。"));
+        }
+        tx.execute(
+            "INSERT INTO question_revision(question_id,scope,base_revision_id,content_version,content_json)
+             VALUES (?1,'user',?2,?3,?4)", params![question, expected_current, EXACT_CONTENT_VERSION, payload],
+        )?;
+        let id = tx.last_insert_rowid();
+        let text = table_search_documents(
+            std::iter::once(&content.stem).chain(content.parts.iter().map(|part| &part.prompt)),
+        );
+        if !text.is_empty() {
+            tx.execute(
+                "UPDATE revision_search_text SET text=text || ?1 WHERE revision_id=?2",
+                params![text, id],
+            )?;
+        }
+        for attachment in &content.attachments {
+            tx.execute(
+                "INSERT INTO revision_attachment(revision_id,attachment_id) VALUES (?1,?2)",
+                params![id, attachment.id],
+            )?;
+        }
+        if let Some(token) = draft {
+            let saved = tx.query_row(
+                "SELECT payload_json FROM edit_draft
+                 WHERE id=?1 AND sequence=?2 AND object_type='question' AND object_id=?3
+                   AND state='active' AND base_revision IS ?4",
+                params![token.id, token.sequence, question, expected_current],
+                |row| row.get::<_, String>(0),
+            ).optional()?;
+            let saved_content = saved.as_deref().and_then(|json| serde_json::from_str::<Value>(json).ok())
+                .and_then(|mut payload| payload.as_object_mut()?.remove("content"))
+                .and_then(|value| serde_json::from_value::<ExactRevisionContent>(value).ok());
+            if saved_content.as_ref() != Some(content) {
+                return Err(DbError::new(ErrorKind::Conflict, "精确草稿已改变，请重新打开并保存。"));
+            }
+            super::drafts::close_draft(&tx, token, "question", question)?;
+        }
+        tx.commit()?;
+        Ok(ExactRevision {
+            id,
+            question_id: question.into(),
+            base_revision_id: expected_current,
+            scope: Scope::User,
+            content: content.clone(),
+            source_snapshot,
+        })
+    }
+
+    pub fn current_exact_revision(&self, question: &str) -> Result<Option<ExactRevision>> {
+        let id = self
+            .connection
+            .query_row(
+                "SELECT id FROM current_question_revision WHERE question_id=?1",
+                [question],
+                |row| row.get::<_, i64>(0),
+            )
+            .optional()?;
+        id.map(|id| self.read_exact_revision(id)).transpose()
+    }
+
     pub fn exact_revision_with_bound_sources(
         &self,
         revision_id: i64,
     ) -> Result<ExactRevisionContent> {
+        Ok(self.read_exact_revision(revision_id)?.content)
+    }
+
+    pub fn read_exact_revision(&self, revision_id: i64) -> Result<ExactRevision> {
+        self.require_exact_schema()?;
         let tx = self.connection.unchecked_transaction()?;
-        let (question_id, version, payload): (String, u32, String) = tx.query_row(
-            "SELECT question_id, content_version, content_json FROM question_revision WHERE id=?1",
-            [revision_id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        let (question_id, base_revision_id, scope, version, json): (String, Option<i64>, String, u32, String) = tx.query_row(
+            "SELECT question_id,base_revision_id,scope,content_version,content_json FROM question_revision WHERE id=?1",
+            [revision_id], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?,row.get(4)?)),
         ).optional()?.ok_or_else(|| DbError::new(ErrorKind::Missing, "试题修订不存在。"))?;
         if version != EXACT_CONTENT_VERSION {
             return Err(DbError::new(
@@ -24,66 +274,58 @@ impl Database {
                 "该修订未登记精确分值内容。",
             ));
         }
-        let content = ExactRevisionContent::from_json(&payload)?;
-        let scores = std::iter::once(&content.original_score)
-            .chain(content.parts.iter().map(|part| &part.original_score))
-            .chain(
-                content
-                    .unmapped_scores
-                    .iter()
-                    .map(|detail| &detail.original_score),
-            );
-        let mut files = HashMap::new();
-        let mut locations = HashSet::new();
-        for score in scores {
-            let evidence = match score {
-                OriginalScore::Known { evidence, .. } | OriginalScore::KnownZero { evidence } => {
-                    evidence
-                }
-                OriginalScore::HistoricalPlaceholder { .. } => {
-                    return Err(DbError::new(
-                        ErrorKind::InvalidContent,
-                        "历史占位认定尚无独立核验记录，请保留历史待核状态。",
-                    ));
-                }
-                _ => continue,
-            };
-            if !files.contains_key(evidence.paper_file_id.as_str()) {
-                let (file, _) = self.paper_pdf(&evidence.paper_file_id)?;
-                files.insert(evidence.paper_file_id.as_str(), file);
-            }
-            let file = &files[evidence.paper_file_id.as_str()];
-            if file.role != "original"
-                || evidence.paper_id != file.paper_id
-                || !(1..=file.page_count).contains(&evidence.page)
+        let mut payload: Value = serde_json::from_str(&json).map_err(|_| corrupt())?;
+        let bound = payload
+            .as_object_mut()
+            .and_then(|object| object.remove("source_snapshot"))
+            .ok_or_else(corrupt)?;
+        let source_snapshot: Vec<BoundSource> =
+            serde_json::from_value(bound).map_err(|_| corrupt())?;
+        let content = ExactRevisionContent::from_json(&payload.to_string())?;
+        let expected = evidence_items(&content)?;
+        let mut observed = BTreeSet::new();
+        let mut files = BTreeMap::new();
+        for bound in &source_snapshot {
+            let key = (bound.paper_file_id.as_str(), bound.page);
+            let evidence = expected.get(&key).ok_or_else(corrupt)?;
+            if !observed.insert(key)
+                || evidence.paper_id != bound.paper_id
+                || bound.occurrences.is_empty()
             {
-                return Err(DbError::new(
-                    ErrorKind::InvalidContent,
-                    "分值证据的原卷、PDF 版本或页码不匹配。",
-                ));
+                return Err(corrupt());
             }
-            if locations.insert((evidence.paper_file_id.as_str(), evidence.page)) {
-                let linked: bool = tx.query_row(
-                    "SELECT EXISTS (
-                        SELECT 1 FROM paper_region AS region
-                        JOIN question_occurrence AS occurrence
-                          ON (occurrence.paper_id, occurrence.source_key, occurrence.question_id) =
-                             (region.paper_id, region.source_key, region.question_id)
-                        WHERE region.question_id=?1 AND region.paper_id=?2
-                          AND region.file_id=?3 AND region.page_index=?4
-                    )",
-                    rusqlite::params![question_id, file.paper_id, file.id, evidence.page - 1],
-                    |row| row.get(0),
-                )?;
-                if !linked {
-                    return Err(DbError::new(
-                        ErrorKind::InvalidContent,
-                        "分值证据页未与该修订所属试题的来源区域对应。",
-                    ));
+            let file = match files.entry(key.0) {
+                std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                std::collections::btree_map::Entry::Vacant(entry) => {
+                    entry.insert(read_registered_pdf(&tx, &self.attachment_store, key.0)?.0)
                 }
+            };
+            if file.role != "original"
+                || file.paper_id != bound.paper_id
+                || file.sha256 != bound.sha256
+                || !(1..=file.page_count).contains(&bound.page)
+                || bound.occurrences.iter().any(|entry| {
+                    let [x0, y0, x1, y1] = entry.region.rect;
+                    entry.source_key.trim().is_empty()
+                        || entry.ordinal >= 64
+                        || entry.region.page_index != bound.page - 1
+                        || !(0.0 <= x0 && x0 < x1 && x1 <= 1.0 && 0.0 <= y0 && y0 < y1 && y1 <= 1.0)
+                })
+            {
+                return Err(corrupt());
             }
         }
+        if observed.len() != expected.len() {
+            return Err(corrupt());
+        }
         tx.commit()?;
-        Ok(content)
+        Ok(ExactRevision {
+            id: revision_id,
+            question_id,
+            base_revision_id,
+            scope: super::questions::decode_scope(&scope)?,
+            content,
+            source_snapshot,
+        })
     }
 }

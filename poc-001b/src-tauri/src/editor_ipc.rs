@@ -229,6 +229,33 @@ pub async fn read_revision(app: AppHandle, revision_id: i64) -> Result<Option<Re
 }
 
 #[tauri::command]
+pub async fn read_exact_revision(app: AppHandle, revision_id: i64) -> Result<shandong_poc_001b::db::ExactRevision> {
+    database(app, move |db| db.read_exact_revision(revision_id)).await
+}
+
+#[tauri::command]
+pub async fn current_exact_revision(app: AppHandle, question_id: String) -> Result<Option<shandong_poc_001b::db::ExactRevision>> {
+    database(app, move |db| db.current_exact_revision(&question_id)).await
+}
+
+#[tauri::command]
+pub async fn save_exact_question(
+    app: AppHandle,
+    question_id: String,
+    new_subject: Option<String>,
+    expected_current: Option<i64>,
+    content_json: String,
+    source: Option<shandong_poc_001b::db::RegionLink>,
+    draft_token: Option<shandong_poc_001b::db::DraftToken>,
+) -> Result<shandong_poc_001b::db::ExactRevision> {
+    database(app, move |db| {
+        let content = shandong_poc_001b::db::ExactRevisionContent::from_json(&content_json)?;
+        db.save_exact_question(&question_id, new_subject.as_deref(), expected_current, &content,
+            source.as_ref(), draft_token.as_ref())
+    }).await
+}
+
+#[tauri::command]
 pub async fn create_question(
     app: AppHandle,
     question_id: String,

@@ -230,7 +230,7 @@ export function DataManagement({ panel: initial, reportGuard, prepare, onPending
     </section>}
     {panel === 'drafts' && <section className="panel">
       <h2>可恢复草稿</h2>
-      <ul className="protection-list">{drafts.map((record) => <li key={record.id}>
+      <ul className="protection-list">{drafts.map((record) => <li key={record.id} data-draft-id={record.id}>
         <div><strong>{record.object_type === 'question' ? '试题草稿' : '组卷草稿'}</strong> · {localTime(record.saved_at)}
           <small>{record.object_id}{record.conflict ? ' · 当前修订已改变' : ''}</small></div>
         <div className="actions">

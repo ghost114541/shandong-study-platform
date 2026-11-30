@@ -43,6 +43,7 @@ pub use paper_composition::{PaperDraft, PaperHeader, PaperItem, PaperPoints, Pap
 pub use paper_print::{CompositionPrintSnapshot, PrintPair, PrintScoring};
 pub use questions::{Counts, Occurrence, QuestionSummary, Revision, RevisionSummary, Scope, Subject};
 pub use review::{Review, ReviewInput, ReviewStatus, Verdict};
+pub use score_sources::ExactRevision;
 pub use trash::{TrashItem, TrashKind};
 pub use search::{SearchHit, SearchPage, SearchQuery, SearchSort, TextFilter};
 

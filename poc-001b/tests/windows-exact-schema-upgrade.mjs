@@ -186,6 +186,11 @@ try {
     })
     assert.equal(unsupported.error?.kind, 'unsupported_content')
     assert.ok((await invoke('upgrade_exact_schema')).error, 'Schema 10 cannot be upgraded again')
+    if (process.env.KNOWPAPER_TEST_EXACT_V3 === '1') {
+      const { verifyExactRevision } = await import('./windows-exact-revision.mjs')
+      await verifyExactRevision({ click, invoke, call, evaluate, until, start, stop,
+        pid: () => processHandle.pid, outputDir, legacyContent: content, legacyRevision: revision })
+    }
     await click('数据管理')
     await click('回退上一次资源库')
     await click('确认操作')

@@ -48,7 +48,19 @@ impl Database {
         }
         if draft.object_type == "question" {
             if let Some(content) = draft.payload.get("content") {
-                super::RevisionContent::validate_draft(content)?;
+                if content.get("schema_version").and_then(Value::as_u64) == Some(3) {
+                    if self.schema_version()? != 10 {
+                        return Err(DbError::new(ErrorKind::IncompatibleDatabase, "精确分值草稿需要 Schema 10。"));
+                    }
+                    let exact: super::ExactRevisionContent = serde_json::from_value(content.clone())
+                        .map_err(|error| invalid(&error.to_string()))?;
+                    exact.validate(true)?;
+                    if exact.attachments.iter().any(|attachment| !draft.attachments.contains(&attachment.id)) {
+                        return Err(invalid("精确草稿缺少附件登记。"));
+                    }
+                } else {
+                    super::RevisionContent::validate_draft(content)?;
+                }
             }
         }
         let tx = self
@@ -70,7 +82,9 @@ impl Database {
              ON CONFLICT(id) DO UPDATE SET payload_json=excluded.payload_json,sequence=excluded.sequence,
                  base_revision=excluded.base_revision,edited_at=CURRENT_TIMESTAMP,saved_at=CURRENT_TIMESTAMP
              WHERE edit_draft.state='active' AND excluded.sequence>edit_draft.sequence
-                 AND edit_draft.object_type=excluded.object_type AND edit_draft.object_id=excluded.object_id",
+                 AND edit_draft.object_type=excluded.object_type AND edit_draft.object_id=excluded.object_id
+                 AND (json_extract(edit_draft.payload_json,'$.content.schema_version') IS NOT 3
+                    OR json_extract(excluded.payload_json,'$.content.schema_version') IS 3)",
             params![draft.token.id, draft.object_type, draft.object_id, draft.base_revision, json, draft.token.sequence],
         )?;
         if changed > 0 {

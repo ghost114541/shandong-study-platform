@@ -90,22 +90,36 @@ fn score_b_p1_02_checks_immutable_revision_pdf_and_question_region() {
             "basis":"Synthetic rubric","checked_on":"2024-02-29","method":"fixture"
         }
     });
-    let write_fixture = |question: &str, base: i64, score| {
-        let json = json!({
+    let payload = |score| {
+        crate::db::ExactRevisionContent::from_json(&json!({
             "schema_version":3,"question_type":"synthetic","original_score":score,
             "stem":{"type":"doc","content":[{"type":"paragraph"}]},
             "parts":[],"parts_cover_total":false
-        });
-        db.connection.execute(
-            "INSERT INTO question_revision(question_id,base_revision_id,scope,content_version,content_json)
-             VALUES (?1,?2,'user',3,?3)", rusqlite::params![question, base, json.to_string()]
-        ).unwrap();
-        db.connection.last_insert_rowid()
+        }).to_string()).unwrap()
     };
     let valid_score = score(&file.paper_id, &file.id, 2);
-    let valid = write_fixture("scored", base, valid_score.clone());
-    assert!(db.exact_revision_with_bound_sources(valid).is_ok());
+    let initial = payload(valid_score.clone());
+    assert_eq!(db.save_exact_question("scored", None, Some(base), &initial, None, None).unwrap_err().kind,
+        ErrorKind::IncompatibleDatabase);
+    crate::db::migrations::upgrade_exact_candidate(&mut db.connection).unwrap();
+    db.save_composition("legacy-pin", "Synthetic", &[base]).unwrap();
+    let valid = db.save_exact_question("scored", None, Some(base), &initial, None, None).unwrap();
+    assert_eq!(db.read_exact_revision(valid.id).unwrap().source_snapshot, valid.source_snapshot);
+    assert_eq!(db.load_composition("legacy-pin").unwrap().items[0].revision.id, base);
     assert!(db.exact_revision_with_bound_sources(base).is_err());
+    assert_eq!(db.append_user_revision("scored", Some(valid.id), &content()).unwrap_err().kind,
+        ErrorKind::UnsupportedContent);
+    assert_eq!(db.save_exact_question("scored", None, Some(base), &initial, None, None).unwrap_err().kind,
+        ErrorKind::Conflict);
+    let mut corrected = regions(&file.id, "1");
+    corrected.regions[1].rect = [0.25, 0.3, 0.65, 0.7];
+    db.link_pdf_regions("scored", &corrected, true).unwrap();
+    let old_sources = db.read_exact_revision(valid.id).unwrap().source_snapshot;
+    assert_eq!(old_sources, valid.source_snapshot);
+    let corrected_revision = db.save_exact_question("scored", None, Some(valid.id), &initial, None, None).unwrap();
+    assert_ne!(corrected_revision.source_snapshot, old_sources);
+    assert_eq!(db.current_exact_revision("scored").unwrap().unwrap().id, corrected_revision.id);
+    assert_eq!(db.load_composition("legacy-pin").unwrap().items[0].revision.id, base);
     for invalid in [
         score("wrong-paper", &file.id, 2),
         score(&file.paper_id, "missing-version", 2),
@@ -115,14 +129,16 @@ fn score_b_p1_02_checks_immutable_revision_pdf_and_question_region() {
         score(&file.paper_id, &answer.id, 2),
         json!({"state":"historical_placeholder","stored_points":0,"evidence":valid_score["evidence"]}),
     ] {
-        let rev = write_fixture("scored", base, invalid);
-        assert!(db.exact_revision_with_bound_sources(rev).is_err(), "revision {rev}");
+        assert!(db.save_exact_question("scored", None, Some(corrected_revision.id), &payload(invalid), None, None).is_err());
     }
-    let unrelated = write_fixture("unrelated", other, valid_score);
-    assert!(db.exact_revision_with_bound_sources(unrelated).is_err());
+    assert!(db.save_exact_question("unrelated", None, Some(other), &initial, None, None).is_err());
+    assert!(db.save_exact_question("bad-create", Some("math"), None, &initial, None, None).is_err());
+    assert!(db.current_revision("bad-create").unwrap().is_none());
+    let created = db.save_exact_question("new-exact", Some("math"), None, &payload(json!({"state":"unknown"})), None, None).unwrap();
+    assert!(db.read_exact_revision(created.id).unwrap().source_snapshot.is_empty());
     let target = temp.path().join(FOLDER).join(&file.sha256[..2]).join(&file.sha256);
     fs::write(target, vec![b'x'; file.byte_size as usize]).unwrap();
-    assert_eq!(db.exact_revision_with_bound_sources(valid).unwrap_err().kind,
+    assert_eq!(db.exact_revision_with_bound_sources(valid.id).unwrap_err().kind,
                ErrorKind::AttachmentHashMismatch);
 }
 

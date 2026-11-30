@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { SQLiteWorkspace } from './sqlite-workspace'
+import { ExactWorkspace } from './exact-workspace'
 import { LegacyWorkspace } from './legacy'
 import { KnowledgeWorkspace } from './knowledge-workspace'
 import { SearchWorkspace } from './search-workspace'
@@ -27,6 +28,7 @@ import './style.css'
 const PaperLibrary = lazy(() => import('./paper-library').then(({ PaperLibrary }) => ({ default: PaperLibrary })))
 
 type Workspace = { name: 'editor'; question?: QuestionSummary; source?: ReaderTarget; draft?: ScreenshotDraft; recovered?: DraftRecord }
+  | { name: 'exact'; recovered?: DraftRecord }
   | { name: 'search'; seed?: SearchSeed } | { name: 'papers'; target?: ReaderTarget }
   | { name: 'knowledge'; target?: KnowledgeTarget }
   | { name: 'data'; panel?: 'drafts' }
@@ -45,6 +47,7 @@ function App() {
   const draftGuard = useRef({ dirty: composition.dirty, busy: composition.busy, draft: composition.autosave })
   draftGuard.current = { dirty: composition.dirty, busy: composition.busy, draft: composition.autosave }
   const [storagePending, setStoragePending] = useState(false)
+  const [exactAvailable, setExactAvailable] = useState(false)
   const [recoveryNotice, setRecoveryNotice] = useState(false)
   const [startupWarning, setStartupWarning] = useState('')
   const [canKeep, setCanKeep] = useState(false)
@@ -66,6 +69,7 @@ function App() {
   useEffect(() => {
     void protection.drafts().then((records) => setRecoveryNotice(records.length > 0)).catch(() => {})
     void protection.status().then((status) => {
+      setExactAvailable(status.schema_version === 10)
       setStartupWarning(status.error ?? status.layout_warning ?? status.pack_warning ?? (status.previous && status.phase === 'complete'
         ? '已打开切换后的资源库。可在数据管理中回退。' : ''))
     }).catch(() => {})
@@ -141,8 +145,9 @@ function App() {
   async function recoverDraft(record: DraftRecord) {
     setRecoveryNotice(false)
     if (record.object_type === 'question') {
-      await protection.load(record.id)
-      navigate({ name: 'editor', recovered: record })
+      const payload = await protection.load<{ content?: { schema_version?: number } }>(record.id)
+      if (payload.content?.schema_version === 3) navigate({ name: 'exact', recovered: record })
+      else navigate({ name: 'editor', recovered: record })
     } else if (composition.dirty) {
       await composition.autosave.flush()
       await composition.recover(record)
@@ -171,6 +176,8 @@ function App() {
   return <>
     <nav className="workspace-switch" aria-label="切换工作区">
       <button aria-pressed={workspace.name === 'editor'} disabled={guard.busy || composition.busy || storagePending} onClick={() => navigate({ name: 'editor' })}>SQLite 题库</button>
+      {exactAvailable && <button aria-pressed={workspace.name === 'exact'} disabled={guard.busy || composition.busy || storagePending}
+        onClick={() => navigate({ name: 'exact' })}>精确分值编辑</button>}
       <button aria-pressed={workspace.name === 'knowledge'} disabled={guard.busy || composition.busy || storagePending} onClick={() => navigate({ name: 'knowledge' })}>知识库</button>
       <button aria-pressed={workspace.name === 'search'} disabled={guard.busy || composition.busy || storagePending} onClick={() => navigate({ name: 'search' })}>试题检索</button>
       <button aria-pressed={workspace.name === 'papers'} disabled={guard.busy || composition.busy || storagePending} onClick={() => navigate({ name: 'papers' })}>试卷库</button>
@@ -196,6 +203,7 @@ function App() {
       initialQuestion={workspace.question} initialDraft={workspace.draft} recovered={workspace.recovered}
       returnReader={workspace.source ?? workspace.draft?.target} onTrashed={libraryChanged}
       openReader={(target) => navigate({ name: 'papers', target })} />}
+    {workspace.name === 'exact' && <ExactWorkspace recovered={workspace.recovered} reportGuard={reportGuard} />}
     {workspace.name === 'papers' && <Suspense fallback={<p role="status">正在加载试卷库…</p>}>
       <PaperLibrary initialTarget={workspace.target} reportGuard={reportGuard} confirmLeave={confirmLeave}
         openQuestion={(question, source) => navigate({ name: 'editor', question, source })}

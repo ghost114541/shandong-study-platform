@@ -399,9 +399,42 @@ impl Database {
     }
 
     pub fn paper_pdf(&self, id: &str) -> Result<(PaperFile, Vec<u8>)> {
-        let file = registered(&self.connection, id)?;
-        let dir = self
-            .attachment_store
+        read_registered_pdf(&self.connection, &self.attachment_store, id)
+    }
+
+    pub fn link_pdf_regions(
+        &mut self,
+        question: &str,
+        link: &RegionLink,
+        correct: bool,
+    ) -> Result<()> {
+        self.paper_pdf(&link.file_id)?;
+        let exists = match self.current_revision(question) {
+            Ok(revision) => revision.is_some(),
+            Err(error) if error.kind == ErrorKind::UnsupportedContent => {
+                self.current_exact_revision(question)?.is_some()
+            }
+            Err(error) => return Err(error),
+        };
+        if !exists {
+            return Err(invalid("关联的试题修订不存在或无法读取。"));
+        }
+        let tx = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        save_regions(&tx, question, link, correct)?;
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+pub(super) fn read_registered_pdf(
+    db: &Connection,
+    store: &super::attachments::AttachmentStore,
+    id: &str,
+) -> Result<(PaperFile, Vec<u8>)> {
+        let file = registered(db, id)?;
+        let dir = store
             .resource_shard(FOLDER, &file.sha256, false)
             .map_err(access)?;
         let bytes = read_bounded(open_regular(&dir, Path::new(&file.sha256)).map_err(access)?)?;
@@ -414,24 +447,7 @@ impl Database {
         Ok((file, bytes))
     }
 
-    pub fn link_pdf_regions(
-        &mut self,
-        question: &str,
-        link: &RegionLink,
-        correct: bool,
-    ) -> Result<()> {
-        self.paper_pdf(&link.file_id)?;
-        if self.current_revision(question)?.is_none() {
-            return Err(invalid("关联的试题修订不存在或无法读取。"));
-        }
-        let tx = self
-            .connection
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        save_regions(&tx, question, link, correct)?;
-        tx.commit()?;
-        Ok(())
-    }
-
+impl Database {
     pub fn pdf_locations(
         &self,
         file: Option<&str>,
