@@ -318,7 +318,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
     {base !== null && <section key={questionId}>
       {returnReader && <button onClick={() => openReader(returnReader)}>返回原卷定位</button>}
       <PaperLocations questionId={questionId} open={(location) => openReader({
-        fileId: location.file_id, page: location.page_index + 1, location,
+        fileId: location.file_id, page: location.page_index, location,
         returnQuestion: { id: questionId, subject_id: currentSubject ?? '', current_revision_id: base },
       })} />
       {currentSubject && <QuestionKnowledge questionId={questionId} subjectId={currentSubject} editable />}
