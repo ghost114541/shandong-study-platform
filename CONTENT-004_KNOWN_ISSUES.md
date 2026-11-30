@@ -1,5 +1,8 @@
 # CONTENT-004 已知问题
 
+- **SCORE-B-P1-04 与 SCORE-B-P1-05** 已实现跨重启状态校验。受控升级按物理库锁和 SQLite 写入保护提交指针，状态变更时保留两个库和升级备份。真实库仍禁止升级，专项进程终止矩阵、旧客户端和非 Windows 实机验收待完成。
+- **SCORE-B-P2-01** 已复算。实际 Windows 文件第 27 行采用 CRLF，其余 26 行采用 LF。仅归一化该 CRLF 后即与 Git 原始 blob 逐字节相同。专项与全量 TypeScript 回归均已重跑。
+
 > SCORE-01B 为 **PARTIAL**。C-P1-SCORE-01、原卷打印及分值输入状态问题继续开放。[本轮差额](CONTENT-004_SCORE_01B_REPORT.md)
 
 - **SCORE-B-P1-01** 双端模型已修复，正式业务回归待测。**SCORE-B-P1-02 PARTIAL**，不可变修订的后端来源结构绑定已验证，写入、资源包及历史占位独立核验仍待完成。[验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)

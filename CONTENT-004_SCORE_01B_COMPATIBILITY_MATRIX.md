@@ -1,5 +1,7 @@
 # CONTENT-004-SCORE-01B 验收矩阵
 
+P1-04、P1-05 的代码和合成回归通过，真实私人库与完整故障矩阵仍待验。P2-01 已复算并重新登记。本表保留 50 项。
+
 专项风险 **SCORE-B-P1-03 OPEN**。源区域更正后旧修订独立核验、旧固定组卷保全、证据资源缺失和篡改拒绝，以及资源包证据往返尚未验收。
 
 状态 **PARTIAL**。模型项的通过范围限于下表所述合成验证。
@@ -20,9 +22,9 @@
 | SCORE-B-T12 | 部分未知小问 | PARTIAL | 原检查点 PASS 撤回。SCORE-B-P1-01 已通过新双端回归，涵盖未知的两种顺序、已知零、工程上限及非累加明细。正式编辑、存取和输出待实测。 |
 | SCORE-B-T13 | 计分权威来源 | PARTIAL | 模型和只读历史投影已定义。实际精确固定快照与输出一致性待实现。 |
 | SCORE-B-T14 | 内容 v3 | PARTIAL | 两端独立 v3 验证通过，保留表格。正式存取、IPC 和交换待接入。 |
-| SCORE-B-T15 | Schema 10 | PARTIAL | 显式隔离升级及启用已在 Windows 合成库实测。普通 Schema 9 启动维持原版本。真实库仍待验。 |
-| SCORE-B-T16 | 迁移失败 | PARTIAL | 解包及迁移前后中断、坏资源拒绝、DDL 回滚和错误状态保留旧库实测。物理磁盘耗尽与真实库待测。 |
-| SCORE-B-T17 | 并发及指针切换 | PARTIAL | 同配置锁、既有指针终止、Windows 候选切换与回退通过。新路径完整进程终止矩阵待测。 |
+| SCORE-B-T15 | Schema 10 | PARTIAL | 显式隔离升级 9 → 10 通过。已按旧库、候选库和备份登记跨重启状态。真实库仍禁止升级。 |
+| SCORE-B-T16 | 迁移失败 | PARTIAL | 原库合法新增、候选合法删改、资源缺失和有效数据库替换均拒绝。完整进程终止矩阵和真实磁盘耗尽待验。 |
+| SCORE-B-T17 | 并发及指针切换 | PARTIAL | 同物理库锁与双侧 SQLite 写保留通过。两项 Windows 真实重启冲突通过，完整进程终止矩阵待验。 |
 | SCORE-B-T18 | 不可变旧修订 | NOT TESTED | 合成 JSON 字节保全验证通过。真实 765 条待验。 |
 | SCORE-B-T19 | 旧固定组卷 | NOT TESTED | 真实 38 条引用和历史快照待验。 |
 | SCORE-B-T20 | 精确草稿 | PARTIAL | 独立载荷校验具备。自动保存、版本化数据库记录及恢复待接入。 |
@@ -49,10 +51,10 @@
 | SCORE-B-T41 | 原 1,378 个资源 | NOT TESTED | 归档哈希匹配，待逐资源迁移校验。 |
 | SCORE-B-T42 | 新旧质量核对 | NOT TESTED | 暂无新真实修订及覆盖率重算。 |
 | SCORE-B-T43 | Schema 10 全库审计 | PARTIAL | 合成候选只读审核启用，真实及 v3 全库未执行。 |
-| SCORE-B-T44 | Windows 实际验收 | PARTIAL | Windows 应用实际完成 9 → 10 → 9，重读旧修订、草稿和固定组卷。正式 v3 与真实数据业务验收待测。 |
+| SCORE-B-T44 | Windows 实际验收 | PARTIAL | Windows 正常 9 → 10 → 9 及原库新增、候选改稿冲突实测通过。正式 v3 与真实题库待验。 |
 | SCORE-B-T45 | 稳定备份 | NOT TESTED | 新版实际采样、生成、恢复与重新输出待执行。 |
-| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮 Rust、TypeScript、Windows 原生及只读保全脚本通过。精确编辑、来源快照和输出正式业务回归待测。 |
+| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮 Rust、TypeScript、Windows 原生及只读保全脚本通过。P2-01 哈希差异已复算，正式精确计分仍待验证。 |
 | SCORE-B-T47 | macOS 兼容 | BLOCKED | 当前仅 Windows，本轮 Apple Silicon 构建及实机业务验收待验证。 |
-| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 已登记原生隔离 EXE、默认标识构建、Rust 测试 EXE 和实际执行脚本 SHA-256。完整正式业务验收二进制待验证。 |
+| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 本轮测试源码、Rust EXE、Windows EXE、Git blob 原始 SHA-256 与工作区 SHA-256 分别登记。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 公开差异限通用源码、合成测试及汇总。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 本轮只操作专项分支，未执行合并或发布。 |

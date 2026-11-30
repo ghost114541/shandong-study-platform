@@ -1,5 +1,42 @@
 # SCORE-01B 源码及测试版本
 
+## 跨重启一致性检查点
+
+源码 `ab3b41954058af4b2119c3645151496a8ac64d8f`，续做基线 `73fe94925300e80fabdc2a11bf883954415ad5f1`。Windows 原生测试使用隔离应用标识与内嵌前端协议。默认标识构建未启动。实际历史 macOS 和 Windows 知识库脚本本轮未执行。测试后仅修改交接文档。
+
+| 执行文件 | SHA-256 | 状态 |
+| --- | --- | --- |
+| Rust 库测试 EXE | `37f7dbe3d71c40657d0451c9a456a9cce667175adc3b580d65916ad7aaccafb6` | 已执行 |
+| Rust 应用测试 EXE | `eb3b3d2cfd2bd475852f6d6775c22dea47255d7e222303890b22a5edc40111e7` | 已执行 |
+| 隔离标识 Windows EXE | `101cb7ce88ffbaf76e8bb11198467c3be9d611e741ae3055068ccc6d70f32856` | 已执行 |
+| 默认标识 Windows Release EXE | `8af3cc90c793157b283e10bf0aed936e879d171a0f97566623ffa9243b05858a` | 已编译，未启动 |
+
+| 文件 | Git blob | Git 原始字节 SHA-256 | Windows 实际工作区 SHA-256 |
+| --- | --- | --- | --- |
+| `poc-001b/scripts/content002_trace_audit.py` | `ac51d50e08f64ee2572a47145622cc93a4598f3f` | `9ef8d5f46243b996e1e65ac87279478aa324541070b238632c55e569ef8c9c85` | `8d5a404335796f873866d22309b028be8a95ab76bbe7c91d167f1df1e10af8de` |
+| `poc-001b/scripts/content003_trace.py` | `918de66608bb6b607165165b50aaac46a8fb13bb` | `cafbbf28c5fa95dc71d48d0651e7a92ad24951d2a1e4121593d509d81d6c22fa` | `4efc5cefb2c68c14f251bfc715ed84700ff308fcd261cac4c3afdba644089025` |
+| `poc-001b/scripts/content004_stable_snapshot.py` | `4184c0446b5da548afb7381bf7bb880a42f9f608` | `6d93ad670936801712905dadbca80bf32fc0a89e8635ddba1265b3b145b92b57` | `6d93ad670936801712905dadbca80bf32fc0a89e8635ddba1265b3b145b92b57` |
+| `poc-001b/src-tauri/examples/dev012_migration.rs` | `875e622e17bede9918868a7f5215dad438504b52` | `07856db73db60b71417af7ff4907b1d921bda3445083af71cad16dab8ce5173e` | `07856db73db60b71417af7ff4907b1d921bda3445083af71cad16dab8ce5173e` |
+| `poc-001b/src-tauri/migrations/0010_exact_scores.sql` | `d40b12ca9d9ba70b7f9708234b4a019df3d53942` | `c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722` | `c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722` |
+| `poc-001b/src-tauri/src/db/backup.rs` | `7d69f730d31cf02d63bbd180e62fbd208abeefa1` | `56223e90e09026634d885b83f93d31ce3686d2031a28bcf1f5d8dbb959369c4f` | `56223e90e09026634d885b83f93d31ce3686d2031a28bcf1f5d8dbb959369c4f` |
+| `poc-001b/src-tauri/src/db/mod.rs` | `8c7139f6eea8cdf86ed409eac97076eac58d144c` | `a8e7da64d6ff912a5c24bc4ae2ed02ea958547175b78f3804265743fa0025216` | `d8b77c267f2c6e7e0ec96e7a1f0936c9021d75958f8f21a967518192d66ff653` |
+| `poc-001b/src-tauri/src/library_root.rs` | `a240d1d7226d72d9b217accda4f042c5da8f9929` | `f41e6ffd1b07ad28229696616088446f0e2802f54d3743ab600385ec40fba645` | `f41e6ffd1b07ad28229696616088446f0e2802f54d3743ab600385ec40fba645` |
+| `poc-001b/src-tauri/src/main.rs` | `65f99978318722bab1b814d7e125ca6984d98c68` | `d4fd2a7b943d6cafb329bbe15217ff03c92376447dbfddb0b307d9c77e3727aa` | `c5e5031a496436ab6d075b111cf868f860da43404277765191075c2d30629a2f` |
+| `poc-001b/src-tauri/src/protection_ipc.rs` | `1065868703294209690a353843400e8c6a8c41e8` | `26130eed6b2e9c3ae9350d1186ca7989a187f0339fcea2bae0c51e5b78541535` | `26130eed6b2e9c3ae9350d1186ca7989a187f0339fcea2bae0c51e5b78541535` |
+| `poc-001b/src-tauri/src/upgrade_binding.rs` | `ff28a70d687ef9043934243e844c004ce7c7a90d` | `0ac200e8a7df109c153fb1b23ec95be3d44ac94b48c905df1899a8d1395be75d` | `0ac200e8a7df109c153fb1b23ec95be3d44ac94b48c905df1899a8d1395be75d` |
+| `poc-001b/tests/dev013-table.test.ts` | `7699e524949bbf81d2320a3865454b7ee61f3363` | `d40daff56c4e9cb4f533a7ce12b780f0d83331898e51a87fb2a580dfee83d4f7` | `d40daff56c4e9cb4f533a7ce12b780f0d83331898e51a87fb2a580dfee83d4f7` |
+| `poc-001b/tests/exact-score-part-cases.json` | `1a7534a16646c8ac1b2f2a6a718ee0bfd65f002d` | `a86636bc7cfe7b6e07bf5653d6342f39c824a5ba835ac6ccfbf7d38a523f1285` | `a86636bc7cfe7b6e07bf5653d6342f39c824a5ba835ac6ccfbf7d38a523f1285` |
+| `poc-001b/tests/exact-score.test.ts` | `5c659ec4f58d83f30913b20edac379c26e75031a` | `a437101fd747e12813b9074f7315fdd7c55d5af3ce5aba05ed91bb5639f708b0` | `a437101fd747e12813b9074f7315fdd7c55d5af3ce5aba05ed91bb5639f708b0` |
+| `poc-001b/tests/latest-read.test.ts` | `2349e625d20bb6ef18e09ddb00f342bcffe79266` | `91f618277b0763f00041a9cf58cf7ca63635200e960158466e9d19efee0ff97d` | `1e414f61bbedce6c4a2caf370cb848c6083857fa21ffb83b7030f323cb899299` |
+| `poc-001b/tests/model.test.ts` | `886e97bfbb170f2ab61c0cafbccfa178a323bf40` | `f2503ef04635f077c0b9bae2ca2a6dc2036dfd0ac50bb1a0d25d3009ae5500e8` | `f2503ef04635f077c0b9bae2ca2a6dc2036dfd0ac50bb1a0d25d3009ae5500e8` |
+| `poc-001b/tests/pdf-geometry.test.ts` | `5f00da431216570fe5531c84e155c63ef1a667da` | `07a68676078e21547e235b2ba744ba07043ab6cd38c30bf6128bf42248e957d8` | `07a68676078e21547e235b2ba744ba07043ab6cd38c30bf6128bf42248e957d8` |
+| `poc-001b/tests/revision-contract.test.ts` | `b54d59e6d319b05ce0daa5eb074f98246f5f53b7` | `f953651ecbd9457161a2abb666d52e81347dc68ce8c4ab7a06036adbba8b282f` | `f953651ecbd9457161a2abb666d52e81347dc68ce8c4ab7a06036adbba8b282f` |
+| `poc-001b/tests/score-input.test.ts` | `1608e5285771d7e1e6af7a14a57f09a7f0cd95ca` | `d8098e4312acc76233eac3f46e04a09466d1bba6bba2c9f5c0ce159a3654240c` | `9125ea827f97f2de7d759d7b5eca5527fbf0e7e5620ced8c9985a00b391cc8be` |
+| `poc-001b/tests/windows-exact-schema-preservation.py` | `9e9b73b2aeda24bf19ca994bd76660b852692a7d` | `a10913a22a788ce7398d9bb277f39999f23dda0037df8cfd369eebc624e23e1f` | `a10913a22a788ce7398d9bb277f39999f23dda0037df8cfd369eebc624e23e1f` |
+| `poc-001b/tests/windows-exact-schema-upgrade.mjs` | `c03051b993564d9e0b0cec80ea8ef25e17ce1aa1` | `a107b89dfa11e209636dd061e0844d23a5051055d67eb2b9e8918648fcad17f2` | `a107b89dfa11e209636dd061e0844d23a5051055d67eb2b9e8918648fcad17f2` |
+
+P2-01 复算方式为用 `git cat-file blob HEAD:poc-001b/tests/latest-read.test.ts` 以二进制读取 Git 原始字节，并用 Python `Path.read_bytes()` 读取 Windows 文件。原始字节 1090 字节，27 个 LF。工作区 1091 字节，其中第 27 行为 CRLF，其余 26 行为 LF。对工作区执行 `replace(bytes((13, 10)), bytes((10,)))` 后与原始字节完全相同，归一化 SHA-256 为 `91f618277b0763f00041a9cf58cf7ca63635200e960158466e9d19efee0ff97d`。该文件 Git 内容无变更，专项及全量回归使用实际工作区字节。
+
 ## 受控升级检查点
 
 本机测试和构建源码 `5931fe00f4055553db194d76ccbde4c9ed4ccc9d`，续做基线 `3d2376d977fe5cc07cd1141249d6bd51c9185071`。测试之后只更新了公开交接文档。两个 Windows 应用均以 Release 模式和内嵌前端协议构建。启动验证使用独立应用标识。

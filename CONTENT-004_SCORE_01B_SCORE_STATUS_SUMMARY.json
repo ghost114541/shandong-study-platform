@@ -1,5 +1,6 @@
 {
   "status": "PARTIAL",
+  "durable_binding_checkpoint": "Only synthetic upgrade state changed. No private score data was accessed or reclassified.",
   "scope": "historical D baseline; no Schema 10 real-data re-audit",
   "baseline": {
     "confirmed_integer_totals": 109,

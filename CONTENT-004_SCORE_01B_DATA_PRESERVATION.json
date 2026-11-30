@@ -1,5 +1,12 @@
 {
   "status": "PARTIAL",
+  "durable_binding_checkpoint": {
+    "private_library_accessed": false,
+    "includes_all_business_tables_in_per_library_fingerprint": true,
+    "logical_fingerprint_excludes_sqlite_runtime_file_bytes": true,
+    "failed_restart_keeps_source_candidate_and_archive": true,
+    "real_question_corrections": 0
+  },
   "scope": "synthetic controlled upgrade; historical archive SHA-256 evidence retained",
   "controlled_upgrade_checkpoint": {
     "private_library_accessed": false,
