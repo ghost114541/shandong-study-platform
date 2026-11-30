@@ -1,0 +1,17 @@
+{
+  "status": "PARTIAL",
+  "scope": "historical D baseline; no Schema 10 real-data re-audit",
+  "baseline": {
+    "confirmed_integer_totals": 109,
+    "confirmed_fractional_totals_stored_as_zero": 8,
+    "historical_positive_pending": 507,
+    "historical_zero_pending": 126,
+    "original_scores_pending": 633,
+    "additional_integer_total_with_fractional_parts": 7
+  },
+  "real_v3_corrections_created": 0,
+  "known_correction_targets": 15,
+  "remaining_targets": 15,
+  "final_schema10_score_distribution": null,
+  "formal_human_review_baseline": 0
+}

@@ -1,4 +1,9 @@
 {
+  "score_01b_checkpoint": {
+    "status": "PARTIAL",
+    "metrics_scope": "historical Schema 9 baseline",
+    "real_schema10_reaudit": false
+  },
   "schema": 9,
   "audit_date": "2026-11-29",
   "mode": "full",

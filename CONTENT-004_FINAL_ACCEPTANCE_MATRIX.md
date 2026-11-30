@@ -1,5 +1,7 @@
 # CONTENT-004 全阶段验收矩阵
 
+SCORE-01B 单列为 **PARTIAL**。本表的 D 阶段真实库结果供迁移前基线使用。[专项验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)
+
 2026-11-29，实测依据为 Windows 应用及实际恢复后的活动库。桌面端证据已归档，网页端独立复验待执行。
 
 | 编号 | 项目 | 状态 | 证据 |

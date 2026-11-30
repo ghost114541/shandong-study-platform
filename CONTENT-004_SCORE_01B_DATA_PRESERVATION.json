@@ -1,0 +1,23 @@
+{
+  "status": "PARTIAL",
+  "scope": "synthetic migration candidate and read-only archive SHA-256 verification",
+  "archived_hashes_matched": {
+    "CONTENT-004-SCORE-01A.knowbackup": "17ed46cca8035122c5d8d0cf4aa66d87ca4a35a877564fd333db4e9ed1d35a13",
+    "CONTENT-004-D-FINAL.knowbackup": "460af6bb09c3539f9e30e0f895047fb5d0a744024e9f315ebbb95aa954ce463c",
+    "CONTENT-004-D-FINAL-private-evidence.zip": "3581c40d4194c93407aa5acbe27fa2f4016366d785b546e88398df98956b1669"
+  },
+  "historical_baseline": {
+    "business_tables": 43,
+    "logical_questions": 750,
+    "revisions": 765,
+    "fixed_items": 38,
+    "registered_resources": 1378,
+    "unsaved_drafts": 1
+  },
+  "schema9_baseline_fingerprint": "682e88afae4dbe3d4c7dbd11a7fdf7469f3a8a02cda0b19ccc24cb74ad801edb",
+  "historical_fingerprint_recomputed": false,
+  "real_database_migrated": false,
+  "official_pointer_switched": false,
+  "schema10_real_preservation_check": "NOT TESTED",
+  "final_application_backup_generated": false
+}

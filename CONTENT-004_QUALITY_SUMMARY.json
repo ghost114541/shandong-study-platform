@@ -1,4 +1,9 @@
 {
+  "score_01b_checkpoint": {
+    "status": "PARTIAL",
+    "metrics_scope": "historical Schema 9 baseline",
+    "real_schema10_reaudit": false
+  },
   "new_answer_correspondence_checked": 152,
   "b_new_logical_questions": 135,
   "actual_current_answer_checked": 646,

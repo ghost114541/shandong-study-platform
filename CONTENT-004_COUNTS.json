@@ -1,4 +1,9 @@
 {
+  "score_01b_checkpoint": {
+    "status": "PARTIAL",
+    "metrics_scope": "historical Schema 9 baseline",
+    "real_schema10_reaudit": false
+  },
   "pdf_resources": 154,
   "fixed_items": 38,
   "occurrences": 752,

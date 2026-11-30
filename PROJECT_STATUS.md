@@ -1,6 +1,12 @@
+# CONTENT-004-SCORE-01B 精确分值
+
+**PARTIAL**。已验证定点分值、独立内容 v3 校验和 Schema 10 合成迁移候选。应用仍运行 Schema 9。精确计分业务接入、隔离迁移、15 道真实题勘误及跨版本实测待完成。
+
+[本轮部分交接](CONTENT-004_SCORE_01B_REPORT.md) · [50 项验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)
+
 # CONTENT-004-SCORE-01A 分值安全
 
-D 内容建设由用户转达独立验收结论 **CONDITIONAL PASS**，题量 750 道、765 条修订与 45 套软件内合格完整试卷。SCORE-01A 在独立分支上处理整数输入和输出安全。正式小数计分仍 OPEN，SCORE-01B 待独立审查与授权。
+D 内容建设由用户转达独立验收结论 **CONDITIONAL PASS**，题量 750 道、765 条修订与 45 套软件内合格完整试卷。SCORE-01A 在独立分支上处理整数输入和输出安全，用户转达的独立验收结论为 **CONDITIONAL PASS**。正式小数计分仍 OPEN。
 
 [专项报告](CONTENT-004_SCORE_01A_REPORT.md) · [验收矩阵](CONTENT-004_SCORE_01A_TEST_RESULTS.md) · [精确迁移设计](CONTENT-004_SCORE_MIGRATION_DESIGN.md)
 
