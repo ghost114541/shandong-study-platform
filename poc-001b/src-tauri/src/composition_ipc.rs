@@ -1,5 +1,5 @@
 use crate::editor_ipc::database;
-use shandong_poc_001b::db::{PaperDraft, PaperHeader, PaperQuestion, Result, SavedPaper};
+use shandong_poc_001b::db::{ExactPaperDraft, SavedExactPaper, PaperDraft, PaperHeader, PaperQuestion, Result, SavedPaper};
 use tauri::AppHandle;
 
 #[tauri::command]
@@ -34,4 +34,19 @@ pub async fn save_composition(
     app: AppHandle, draft: PaperDraft, draft_token: Option<shandong_poc_001b::db::DraftToken>,
 ) -> Result<SavedPaper> {
     database(app, move |db| db.create_paper_and_close_draft(&draft, draft_token.as_ref())).await
+}
+
+#[tauri::command]
+pub async fn save_exact_composition(app: AppHandle, draft: ExactPaperDraft) -> Result<SavedExactPaper> {
+    database(app, move |db| db.save_exact_paper(draft)).await
+}
+
+#[tauri::command]
+pub async fn read_exact_composition(app: AppHandle, id: String) -> Result<SavedExactPaper> {
+    database(app, move |db| db.load_exact_paper(&id)).await
+}
+
+#[tauri::command]
+pub async fn list_exact_compositions(app: AppHandle) -> Result<Vec<PaperHeader>> {
+    database(app, |db| db.list_exact_papers()).await
 }

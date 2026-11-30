@@ -1,5 +1,5 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use shandong_poc_001b::db::{
     Attachment, AttachmentIntegrity, Database, DbError, ErrorKind, KnowledgePoint, QuestionSummary,
     Result, Review, ReviewStatus, Revision, RevisionContent, RevisionSummary, Scope, SearchPage,
@@ -48,6 +48,7 @@ pub struct RevisionDetail {
 
 #[derive(Serialize)]
 pub struct RevisionReview {
+    latest_review_id: Option<i64>,
     review: Option<Review>,
     review_status: ReviewStatus,
 }
@@ -55,6 +56,7 @@ pub struct RevisionReview {
 fn evaluate_review(db: &Database, id: i64) -> Result<RevisionReview> {
     let (review_status, review) = db.review_today(id)?;
     Ok(RevisionReview {
+        latest_review_id: db.latest_review(id)?.map(|record| record.id),
         review,
         review_status,
     })
@@ -74,6 +76,33 @@ fn detail(db: &Database, revision: Option<Revision>) -> Result<Option<RevisionDe
 #[tauri::command]
 pub async fn revision_review(app: AppHandle, revision_id: i64) -> Result<RevisionReview> {
     database(app, move |db| evaluate_review(db, revision_id)).await
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewSubmission {
+    reviewer: String,
+    evidence: String,
+    checked_on: String,
+    verdict: shandong_poc_001b::db::Verdict,
+    expires_on: Option<String>,
+    review_of: Option<i64>,
+}
+
+#[tauri::command]
+pub async fn record_revision_review(
+    app: AppHandle, revision_id: i64, input: ReviewSubmission,
+) -> Result<RevisionReview> {
+    database(app, move |db| {
+        if input.reviewer.trim().is_empty() || input.evidence.trim().is_empty() {
+            return Err(DbError { kind: ErrorKind::InvalidContent, message: "请填写审核人及独立核对依据。".into() });
+        }
+        db.record_review(revision_id, shandong_poc_001b::db::ReviewInput {
+            reviewer: &input.reviewer, checked_on: &input.checked_on, evidence: &input.evidence,
+            verdict: input.verdict, expires_on: input.expires_on.as_deref(), review_of: input.review_of,
+        })?;
+        evaluate_review(db, revision_id)
+    }).await
 }
 
 #[tauri::command]
@@ -233,9 +262,19 @@ pub async fn read_exact_revision(app: AppHandle, revision_id: i64) -> Result<sha
     database(app, move |db| db.read_exact_revision(revision_id)).await
 }
 
+#[cfg(feature = "score-ipc-test-delay")]
+async fn delay_exact_response() {
+    let delay = std::env::var("KNOWPAPER_TEST_EXACT_IPC_DELAY_MS").ok()
+        .and_then(|value| value.parse::<u64>().ok()).unwrap_or_default().min(5000);
+    tokio::time::sleep(std::time::Duration::from_millis(delay)).await;
+}
+
 #[tauri::command]
 pub async fn current_exact_revision(app: AppHandle, question_id: String) -> Result<Option<shandong_poc_001b::db::ExactRevision>> {
-    database(app, move |db| db.current_exact_revision(&question_id)).await
+    let result = database(app, move |db| db.current_exact_revision(&question_id)).await;
+    #[cfg(feature = "score-ipc-test-delay")]
+    delay_exact_response().await;
+    result
 }
 
 #[tauri::command]
@@ -248,11 +287,14 @@ pub async fn save_exact_question(
     source: Option<shandong_poc_001b::db::RegionLink>,
     draft_token: Option<shandong_poc_001b::db::DraftToken>,
 ) -> Result<shandong_poc_001b::db::ExactRevision> {
-    database(app, move |db| {
+    let result = database(app, move |db| {
         let content = shandong_poc_001b::db::ExactRevisionContent::from_json(&content_json)?;
         db.save_exact_question(&question_id, new_subject.as_deref(), expected_current, &content,
             source.as_ref(), draft_token.as_ref())
-    }).await
+    }).await;
+    #[cfg(feature = "score-ipc-test-delay")]
+    delay_exact_response().await;
+    result
 }
 
 #[tauri::command]

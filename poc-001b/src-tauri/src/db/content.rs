@@ -206,6 +206,13 @@ impl RevisionContent {
 }
 
 impl ExactRevisionContent {
+    pub(crate) fn has_answers(&self) -> bool {
+        if self.parts.is_empty() {
+            return self.answer.as_ref().is_some_and(has_content);
+        }
+        self.parts.iter().all(|part| part.answer.as_ref().is_some_and(has_content))
+    }
+
     pub fn from_json(json: &str) -> Result<Self> {
         if json.len() > MAX_BYTES {
             return Err(invalid("题目修订超过 32 MiB。"));
@@ -237,9 +244,10 @@ impl ExactRevisionContent {
                 .iter()
                 .any(|part| !part.original_score.validate())
             || self.unmapped_scores.iter().any(|item| {
-                item.label.trim().is_empty()
-                    || item.original_score.known_units().is_none()
+                (!draft && (item.label.trim().is_empty() || item.original_score.known_units().is_none()))
                     || !item.original_score.validate()
+                    || (!matches!(item.original_score, OriginalScore::Unknown)
+                        && item.original_score.known_units().is_none())
             })
         {
             return Err(invalid("原卷分值状态、证据或小问计分范围无效。"));

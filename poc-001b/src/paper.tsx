@@ -7,8 +7,13 @@ import { projectPaper } from './model'
 import type { PaperData, RichBlock, RichDocument, RichParagraph } from './model'
 
 function Formula({ latex, block = false, punctuation }: { latex: string; block?: boolean; punctuation?: string }) {
-  const html = katex.renderToString(latex, { ...mathOptions, throwOnError: false, displayMode: block })
-  const formula = <span className="formula-source" dangerouslySetInnerHTML={{ __html: html }} />
+  let formula
+  try {
+    const html = katex.renderToString(latex, { ...mathOptions, throwOnError: true, displayMode: block })
+    formula = <span className="formula-source" dangerouslySetInnerHTML={{ __html: html }} />
+  } catch {
+    formula = <span className="formula-source katex-error">{latex}</span>
+  }
   return block ? <span className="display-formula">{formula}{punctuation}</span> : formula
 }
 

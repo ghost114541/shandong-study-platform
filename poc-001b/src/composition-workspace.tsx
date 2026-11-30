@@ -92,7 +92,7 @@ function ExportScoring({ preview, disabled, exportPair }: {
   const [verified, setVerified] = useState<number[]>([])
   const [acceptedTotal, setAcceptedTotal] = useState(false)
   const entries = preview.paper.entries.map(({ revision_id, score, parts }) => ({
-    revision_id, score, part_scores: parts.map((part) => part.score),
+    revision_id, score: score ?? 0, part_scores: parts.map((part) => part.score ?? 0),
   }))
   const total = entries.reduce((sum, entry) => sum + entry.score, 0)
 

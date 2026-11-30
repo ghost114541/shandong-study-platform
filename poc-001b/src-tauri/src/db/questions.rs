@@ -307,7 +307,7 @@ impl Database {
             super::paper_files::save_regions(&tx, question, link, false)?;
         }
         if let Some(token) = draft {
-            super::drafts::close_draft(&tx, token, "question", question)?;
+            super::drafts::close_legacy_question_draft(&tx, token, question)?;
         }
         tx.commit()?;
         Ok(id)
@@ -344,7 +344,7 @@ impl Database {
             &json,
         )?;
         if let Some(token) = draft {
-            super::drafts::close_draft(&tx, token, "question", question)?;
+            super::drafts::close_legacy_question_draft(&tx, token, question)?;
         }
         tx.commit()?;
         Ok(id)

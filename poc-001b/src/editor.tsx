@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { mergeAttributes } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
@@ -53,11 +53,12 @@ interface Props {
   onChange: (data: RichDocument, imported?: Attachment) => void
   externalImages?: boolean
   tables?: boolean
+  readOnly?: boolean
   onImportingChange?: (importing: boolean) => void
   onError: (message: string) => void
 }
 
-export function QuestionEditor({ content, onChange, onError, externalImages = false, tables = false, onImportingChange }: Props) {
+export function QuestionEditor({ content, onChange, onError, externalImages = false, tables = false, readOnly = false, onImportingChange }: Props) {
   const [draft, setDraft] = useState<FormulaDraft | null>(null)
   const [formulaError, setFormulaError] = useState('')
   const [imageBusy, setImageBusy] = useState(false)
@@ -82,6 +83,7 @@ export function QuestionEditor({ content, onChange, onError, externalImages = fa
       }),
     ],
     content,
+    editable: !readOnly,
     editorProps: {
       attributes: { 'aria-label': '题目内容', spellcheck: 'false' },
       handleDOMEvents: {
@@ -112,6 +114,9 @@ export function QuestionEditor({ content, onChange, onError, externalImages = fa
       }
     },
   })
+  useLayoutEffect(() => {
+    editor.setEditable(!readOnly, false)
+  }, [editor, readOnly])
   const formatting = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -144,7 +149,7 @@ export function QuestionEditor({ content, onChange, onError, externalImages = fa
 
   function applyFormula(event: FormEvent) {
     event.preventDefault()
-    if (!draft) return
+    if (!draft || readOnly) return
     const latex = draft.latex
     if (!/\P{White_Space}/u.test(latex) || latex.length > 4000) {
       setFormulaError('请输入 1–4000 字符的 LaTeX。')
@@ -166,7 +171,7 @@ export function QuestionEditor({ content, onChange, onError, externalImages = fa
   async function insertImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ''
-    if (!file) return
+    if (!file || readOnly) return
     if (file.size > imageByteLimit || (!externalImages && !imageTypes.includes(file.type))) {
       onError('请选择不超过 5 MiB 的 PNG、JPEG、WebP 或 GIF。')
       return

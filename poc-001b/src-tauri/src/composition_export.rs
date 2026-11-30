@@ -405,15 +405,16 @@ async fn verify_dom(window: &WebviewWindow, payload: &PrintPayload) -> Result<()
             snapshot.mode(),
             snapshot.manifest(),
             snapshot.image_count(),
-            snapshot.custom_scoring
+            snapshot.custom_scoring,
+            snapshot.visible_score_labels()
         ]),
         PrintContent::Demo { identity, mode, .. } => {
-            serde_json::json!([identity, mode, null, null, false])
+            serde_json::json!([identity, mode, null, null, false, []])
         }
     };
     let script = format!(
         r#"(() => {{
-        const [identity, mode, manifest, imageCount, scored] = {expected};
+        const [identity, mode, manifest, imageCount, scored, expectedScores] = {expected};
         const article = document.querySelector('.controlled-print > article');
         if (!article || article.dataset.printIdentity !== identity || article.dataset.printMode !== mode || article.dataset.customScoring !== String(scored) || document.fonts.status !== 'loaded'
             || [...document.fonts].some(font => font.status === 'error')
@@ -421,18 +422,11 @@ async fn verify_dom(window: &WebviewWindow, payload: &PrintPayload) -> Result<()
         const images = [...article.querySelectorAll('img')];
         if ((imageCount !== null && images.length !== imageCount) || images.some(img => !img.complete || !img.naturalWidth || !img.naturalHeight)) return false;
         const visibleScores = [...article.querySelectorAll('[data-visible-score]')].map(node => node.textContent);
-        if (!scored && visibleScores.length) return false;
-        if (scored) {{
-            const total = manifest.reduce((sum, entry) => sum + entry[2], 0);
-            const scores = manifest.flatMap(([, , score, parts]) => [
-                '（' + score + ' 分）', ...parts.map(part => part + ' 分')
-            ]);
-            if (JSON.stringify(visibleScores) !== JSON.stringify(['自定义计分 · 总分 ' + total + ' 分', ...scores])) return false;
-        }}
+        if (JSON.stringify(visibleScores) !== JSON.stringify(expectedScores)) return false;
         if (manifest === null) return true;
         const rendered = [...article.querySelectorAll('[data-print-revision]')].map(entry => [
-            entry.dataset.printGroup, Number(entry.dataset.printRevision), Number(entry.dataset.printScore),
-            [...entry.querySelectorAll('[data-print-part-score]')].map(part => Number(part.dataset.printPartScore))
+            entry.dataset.printGroup, Number(entry.dataset.printRevision), entry.dataset.printScore === undefined ? null : Number(entry.dataset.printScore),
+            [...entry.querySelectorAll('[data-print-part]')].map(part => part.dataset.printPartScore === undefined ? null : Number(part.dataset.printPartScore))
         ]);
         return JSON.stringify(rendered) === JSON.stringify(manifest);
     }})()"#

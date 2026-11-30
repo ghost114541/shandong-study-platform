@@ -144,6 +144,7 @@ pub struct FavoriteItem {
     pub subject_id: Option<String>,
     pub subject: Option<String>,
     pub revision_id: Option<i64>,
+    pub content_version: Option<u32>,
     pub question_type: Option<String>,
     pub review: Option<ReviewStatus>,
     pub year: Option<i32>,
@@ -456,6 +457,7 @@ impl Database {
             PAGE_SIZE + 1,
             i64::from(query.page) * i64::from(PAGE_SIZE),
         ])?;
+        let exact = self.schema_version()? == 10;
         let mut items = Vec::new();
         while let Some(row) = rows.next()? {
             if items.len() == PAGE_SIZE as usize {
@@ -479,7 +481,8 @@ impl Database {
             let content_version = row.get::<_, Option<u32>>(13)?;
             let unavailable = match kind.as_str() {
                 "question" if revision_id.is_none() => Some("试题暂无可读修订。"),
-                "question" if !content_version.is_some_and(supported_version) => {
+                "question" if !content_version.is_some_and(|version|
+                    supported_version(version) || (exact && version == super::EXACT_CONTENT_VERSION)) => {
                     Some("试题修订格式暂不支持。")
                 }
                 "knowledge" if disabled => Some("知识点已停用。"),
@@ -494,6 +497,7 @@ impl Database {
                 id,
                 kind,
                 revision_id,
+                content_version,
                 review,
                 unavailable,
                 versions,

@@ -32,6 +32,7 @@ export interface FavoriteItem extends FavoriteRef {
   subject_id: string | null
   subject: string | null
   revision_id: number | null
+  content_version: number | null
   question_type: string | null
   review: ReviewStatus | null
   year: number | null

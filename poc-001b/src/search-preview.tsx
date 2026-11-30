@@ -3,20 +3,21 @@ import { difficultyLabel } from './metadata-api'
 import { Content } from './paper'
 import { AttachmentDeclarations } from './attachment-image'
 import { reviewStatusLabel } from './sqlite-api'
-import type { RevisionDetail } from './sqlite-api'
+import type { ExactRevisionDetail, RevisionDetail } from './sqlite-api'
 import type { KnowledgeLink, SearchHit } from './knowledge-api'
+import { displayScore } from './score-units'
 import { FavoriteControl } from './favorite-controls'
 import type { FavoriteStatus } from './favorites-api'
 
 export interface LoadedPreview {
-  detail: RevisionDetail
+  detail: RevisionDetail | ExactRevisionDetail
   links: KnowledgeLink[]
 }
 
-export function SearchPreview({ hit, subject, loaded, error, close, open, add, adding, favorite }: {
+export function SearchPreview({ hit, subject, loaded, error, close, open, add, adding, addExact, favorite }: {
   hit: SearchHit; subject: string; loaded: LoadedPreview | null; error: string
   close: () => void; open: () => void
-  add: (id: number) => void; adding: boolean; favorite?: FavoriteStatus
+  add: (id: number) => void; adding: boolean; addExact?: (id: number) => void; favorite?: FavoriteStatus
 }) {
   const [showAnswers, setShowAnswers] = useState(false)
   const content = loaded?.detail.revision.content
@@ -36,7 +37,7 @@ export function SearchPreview({ hit, subject, loaded, error, close, open, add, a
       <p>知识点 {points.join('、') || '未关联'}</p>
       <div className="preview-stem"><Content data={content.stem} />
         {content.parts.map((part, index) => <section key={part.id}>
-          <h3>小问 {index + 1} · 存储值 {part.score} 分（原卷待核）</h3>
+          <h3>小问 {index + 1} · {'original_score' in part ? displayScore(part.original_score) : '存储值 ' + part.score + ' 分（原卷待核）'}</h3>
           <Content data={part.prompt} />
         </section>)}
       </div>
@@ -44,7 +45,8 @@ export function SearchPreview({ hit, subject, loaded, error, close, open, add, a
         <button type="button" aria-expanded={showAnswers} aria-controls="search-preview-answer"
           onClick={() => setShowAnswers(!showAnswers)}>{showAnswers ? '收起答案' : '展开答案'}</button>
         <button type="button" onClick={open}>打开完整试题</button>
-        <button type="button" disabled={adding} onClick={() => add(loaded.detail.revision.id)}>加入组卷</button>
+        {content.schema_version !== 3 && <button type="button" disabled={adding} onClick={() => add(loaded.detail.revision.id)}>加入组卷</button>}
+        {addExact && <button type="button" onClick={() => addExact(loaded.detail.revision.id)}>加入精确组卷</button>}
       </div>
       {showAnswers && <section id="search-preview-answer" className="preview-answers">
         {content.answer && <Content data={content.answer} />}

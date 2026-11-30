@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
-import { parseRevisionContent } from './model'
-import type { RevisionContent } from './model'
+import { parseExactRevisionContent, parseRevisionContent } from './model'
+import type { ExactRevisionContent, RevisionContent } from './model'
 import type { RegionLink } from './paper-reader-api'
 
 export interface Subject {
@@ -33,6 +33,7 @@ export const reviewLabels = {
 export type ReviewStatus = keyof typeof reviewLabels
 
 export interface RevisionReview {
+  latest_review_id: number | null
   review_status: ReviewStatus
   review: {
     verdict: 'passed' | 'disputed' | 'failed'
@@ -47,6 +48,10 @@ export function reviewStatusLabel({ review, review_status }: RevisionReview): st
   return review
     ? [label, review.reviewer, review.checked_on, review.expires_on && '有效至 ' + review.expires_on].filter(Boolean).join(' · ')
     : label
+}
+
+export interface ExactRevisionDetail extends RevisionReview {
+  revision: RevisionSummary & { question_id: string; subject_id: string; content: ExactRevisionContent }
 }
 
 export interface RevisionDetail extends RevisionReview {
@@ -72,6 +77,17 @@ export const sqlite = {
   current: (questionId: string) => read('current_revision', { questionId }),
   original: (questionId: string) => read('public_original', { questionId }),
   revision: (revisionId: number) => read('read_revision', { revisionId }),
+  async mixedRevision(revisionId: number): Promise<RevisionDetail | ExactRevisionDetail | null> {
+    try { return await read('read_revision', { revisionId }) }
+    catch (error) {
+      if ((error as { kind?: string }).kind !== 'unsupported_content') throw error
+      const [revision, review] = await Promise.all([
+        invoke<ExactRevisionDetail['revision']>('read_exact_revision', { revisionId }),
+        sqlite.review(revisionId),
+      ])
+      return { ...review, revision: { ...revision, content: parseExactRevisionContent(revision.content) } }
+    }
+  },
   review: (revisionId: number) => invoke<RevisionReview>('revision_review', { revisionId }),
   async save(questionId: string, subjectId: string, fresh: boolean, expectedCurrent: number | null, draft: RevisionContent, source?: RegionLink, draftToken?: DraftToken): Promise<Revision> {
     const contentJson = JSON.stringify(parseRevisionContent(draft))

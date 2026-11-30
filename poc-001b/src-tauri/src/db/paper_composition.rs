@@ -86,7 +86,7 @@ fn invalid(message: impl Into<String>) -> DbError {
 
 const MAX_ITEMS: usize = 500;
 
-fn validate_settings(title: &str, settings: &PaperSettings) -> Result<()> {
+pub(super) fn validate_settings(title: &str, settings: &PaperSettings) -> Result<()> {
     let mut unique = HashSet::new();
     if title.trim().is_empty()
         || title.chars().count() > 160
@@ -136,10 +136,10 @@ pub(super) fn validate_item(
         .ok_or_else(|| invalid("题目的分组不存在。"))
 }
 
-const HEADER: &str =
+pub(super) const HEADER: &str =
     "SELECT id, title, created_at, previous_id, settings_json IS NULL FROM composition";
 
-fn header(row: &rusqlite::Row<'_>) -> rusqlite::Result<PaperHeader> {
+pub(super) fn header(row: &rusqlite::Row<'_>) -> rusqlite::Result<PaperHeader> {
     Ok(PaperHeader {
         id: row.get(0)?,
         title: row.get(1)?,
@@ -175,11 +175,11 @@ pub(super) fn question(db: &Connection, revision: Revision) -> Result<PaperQuest
     })
 }
 
-fn json<T: Serialize>(value: &T) -> Result<String> {
+pub(super) fn json<T: Serialize>(value: &T) -> Result<String> {
     serde_json::to_string(value).map_err(|error| invalid(error.to_string()))
 }
 
-fn decode<T: serde::de::DeserializeOwned>(value: &str) -> Result<T> {
+pub(super) fn decode<T: serde::de::DeserializeOwned>(value: &str) -> Result<T> {
     serde_json::from_str(value)
         .map_err(|error| DbError::new(ErrorKind::Integrity, format!("组卷配置无法读取：{error}")))
 }
@@ -232,7 +232,7 @@ impl Database {
     pub fn list_papers(&self) -> Result<Vec<PaperHeader>> {
         let mut statement = self
             .connection
-            .prepare(&format!("{HEADER} ORDER BY created_at DESC, rowid DESC"))?;
+            .prepare(&format!("{HEADER} WHERE json_type(settings_json,'$.snapshot_version') IS NULL ORDER BY created_at DESC, rowid DESC"))?;
         let papers = statement
             .query_map([], header)?
             .collect::<rusqlite::Result<_>>()?;

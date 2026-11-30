@@ -13,10 +13,10 @@ import { favorites } from './favorites-api'
 import type { FavoriteRef } from './favorites-api'
 import { useFavoriteRead } from './use-favorites'
 
-export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onAdd, adding, basketError, basketStatus }: {
+export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onAdd, onAddExact, adding, basketError, basketStatus }: {
   seed?: SearchSeed; active: boolean; openQuestion: (question: QuestionSummary) => void
   resourceEpoch: number
-  onAdd: (id: number) => void; adding: boolean; basketError: string; basketStatus: string
+  onAddExact?: (id: number) => void; onAdd: (id: number) => void; adding: boolean; basketError: string; basketStatus: string
 }) {
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [points, setPoints] = useState<KnowledgePoint[]>([])
@@ -89,7 +89,7 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
     setSelected(hit)
     setPreview(null)
     setPreviewError('')
-    void Promise.all([sqlite.revision(hit.current_revision_id), knowledge.forQuestion(hit.id)]).then(([detail, links]) => {
+    void Promise.all([sqlite.mixedRevision(hit.current_revision_id), knowledge.forQuestion(hit.id)]).then(([detail, links]) => {
       if (!detail || detail.revision.question_id !== hit.id || detail.revision.id !== hit.current_revision_id) {
         throw new Error('找不到搜索结果指定的修订。')
       }
@@ -189,8 +189,10 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
                 const checkedNow = event.target.checked
                 setChecked((previous) => checkedNow ? [...previous, hit.id] : previous.filter((id) => id !== hit.id))
               }} />选择</label>
-            <button className="basket-add" type="button" disabled={busy || adding}
-              onClick={() => onAdd(hit.current_revision_id)}>加入组卷</button>
+            {hit.content_version !== 3 && <button className="basket-add" type="button" disabled={busy || adding}
+              onClick={() => onAdd(hit.current_revision_id)}>加入组卷</button>}
+            {onAddExact && <button type="button" disabled={busy}
+              onClick={() => onAddExact(hit.current_revision_id)}>加入精确组卷</button>}
             <FavoriteControl kind="question" id={hit.id} known={saved.value?.[index]} shared disabled={busy} />
           </div>
         </li>)}
@@ -203,7 +205,7 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
     </section>
       {selected && <SearchPreview key={previewRequest.current} hit={selected} subject={subjectName(selected.subject_id)}
         loaded={preview} error={previewError} close={closePreview} open={() => { closePreview(); openQuestion(selected) }}
-        adding={adding} add={(id) => onAdd(id)} favorite={saved.value?.[selectedIndex]} />}
+        adding={adding} add={(id) => onAdd(id)} addExact={onAddExact} favorite={saved.value?.[selectedIndex]} />}
     </div>}
     {batch && <FavoritePicker targets={batch} onClose={() => setBatch(null)} onSuccess={(message) => {
       setFavoriteMessage(message)

@@ -46,6 +46,7 @@ impl Database {
         if json.len() > 16 * 1024 * 1024 {
             return Err(invalid("草稿超过 16 MiB，请缩小编辑内容。"));
         }
+        let mut exact_content = None;
         if draft.object_type == "question" {
             if let Some(content) = draft.payload.get("content") {
                 if content.get("schema_version").and_then(Value::as_u64) == Some(3) {
@@ -58,6 +59,7 @@ impl Database {
                     if exact.attachments.iter().any(|attachment| !draft.attachments.contains(&attachment.id)) {
                         return Err(invalid("精确草稿缺少附件登记。"));
                     }
+                    exact_content = Some(exact);
                 } else {
                     super::RevisionContent::validate_draft(content)?;
                 }
@@ -75,6 +77,9 @@ impl Database {
             if id != draft.object_id {
                 return Err(invalid("草稿基准属于另一道题。"));
             }
+        }
+        if let Some(exact) = exact_content {
+            super::score_sources::validate_historical_scores(&tx, &draft.object_id, draft.base_revision, &exact)?;
         }
         let changed = tx.execute(
             "INSERT INTO edit_draft (id,object_type,object_id,base_revision,format_version,payload_json,sequence,state)
@@ -187,6 +192,65 @@ impl Database {
         tx.commit()?;
         Ok(())
     }
+}
+
+pub(super) fn close_legacy_question_draft(
+    db: &Connection,
+    token: &DraftToken,
+    question: &str,
+) -> Result<()> {
+    validate_token(token)?;
+    let exact: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM edit_draft WHERE id=?1 AND state='active'
+             AND json_extract(payload_json,'$.content.schema_version')=3)",
+        [&token.id],
+        |row| row.get(0),
+    )?;
+    if exact {
+        return Err(invalid("请使用精确编辑提交此草稿。"));
+    }
+    close_draft(db, token, "question", question)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ExactDraftPayload {
+    content: super::ExactRevisionContent,
+    new_subject: Option<String>,
+    source: Option<super::RegionLink>,
+}
+
+pub(super) fn close_exact_question_draft(
+    db: &Connection,
+    token: &DraftToken,
+    question: &str,
+    base: Option<i64>,
+    subject: Option<&str>,
+    source: Option<&super::RegionLink>,
+    content: &super::ExactRevisionContent,
+) -> Result<()> {
+    validate_token(token)?;
+    let saved = db.query_row(
+        "SELECT payload_json FROM edit_draft
+         WHERE id=?1 AND sequence=?2 AND object_type='question' AND object_id=?3
+           AND state='active' AND base_revision IS ?4",
+        params![token.id, token.sequence, question, base],
+        |row| row.get::<_, String>(0),
+    ).optional()?.and_then(|json| serde_json::from_str::<ExactDraftPayload>(&json).ok());
+    if !saved.is_some_and(|payload| {
+        &payload.content == content && payload.new_subject.as_deref() == subject
+            && payload.source.as_ref() == source
+    }) {
+        return Err(invalid("精确草稿已改变，请重新打开并保存。"));
+    }
+    let mut statement = db.prepare("SELECT attachment_id FROM draft_attachment WHERE draft_id=?1")?;
+    let actual = statement.query_map([&token.id], |row| row.get::<_, String>(0))?
+        .collect::<rusqlite::Result<std::collections::BTreeSet<_>>>()?;
+    let expected = content.attachments.iter().map(|attachment| attachment.id.clone()).collect();
+    if actual != expected {
+        return Err(invalid("精确草稿的附件登记与提交内容不一致。"));
+    }
+    close_draft(db, token, "question", question)
 }
 
 pub(super) fn close_draft(

@@ -264,7 +264,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
     if (!selection || readOnly || !dirty || draftConflict) return
     const revision = await sqlite.save(selection.questionId, selection.subjectId, selection.fresh, revisionId,
       { ...draft, attachments: referencedAttachments(draft) }, selection.screenshot?.link, autosave.token())
-    setSelection({ ...selection, detail: { revision, review: null, review_status: 'unreviewed' }, fresh: false })
+    setSelection({ ...selection, detail: { revision, review: null, latest_review_id: null, review_status: 'unreviewed' }, fresh: false })
     setDraft(revision.content)
     setIdentity({ id: crypto.randomUUID(), sequence: 0 })
     setDirty(false)

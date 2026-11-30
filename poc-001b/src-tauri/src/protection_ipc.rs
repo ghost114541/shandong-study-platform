@@ -448,20 +448,22 @@ fn progress(window: &WebviewWindow) -> impl FnMut(&str, u64, u64) -> Result<()> 
 
 #[allow(unused_variables)]
 pub fn checkpoint(app: &tauri::AppHandle, phase: &str) {
-    #[cfg(all(debug_assertions, feature = "dev010-test-hooks"))]
-    if app
-        .config()
-        .identifier
-        .strip_prefix("org.shandong-study.dev010-")
-        .is_some_and(|suffix| {
-            suffix.len() == 8 && suffix.bytes().all(|byte| byte.is_ascii_hexdigit())
-        })
-        && std::env::var("KNOWPAPER_DEV010_PAUSE").as_deref() == Ok(phase)
+    #[cfg(any(all(debug_assertions, feature = "dev010-test-hooks"), feature = "score-ipc-test-delay"))]
     {
-        let path = app.path().app_data_dir().expect("isolated profile");
-        std::fs::write(path.join("dev010-test-ready"), phase).expect("checkpoint marker");
-        loop {
-            std::thread::park();
+        let identifier = &app.config().identifier;
+        let isolated = |prefix| identifier.strip_prefix(prefix).is_some_and(|suffix| {
+            suffix.len() == 8 && suffix.bytes().all(|byte| byte.is_ascii_hexdigit())
+        });
+        let old_test = cfg!(all(debug_assertions, feature = "dev010-test-hooks"))
+            && isolated("org.shandong-study.dev010-");
+        let exact_test = cfg!(feature = "score-ipc-test-delay")
+            && isolated("org.shandong-study.score-b-test-");
+        if (old_test || exact_test) && std::env::var("KNOWPAPER_DEV010_PAUSE").as_deref() == Ok(phase) {
+            let path = app.path().app_data_dir().expect("isolated profile");
+            std::fs::write(path.join("dev010-test-ready"), phase).expect("checkpoint marker");
+            loop {
+                std::thread::park();
+            }
         }
     }
 }

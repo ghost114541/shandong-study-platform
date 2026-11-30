@@ -5,6 +5,8 @@ import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
 import { paintPage, png } from './pdf-document'
 import { describeError } from './sqlite-api'
 
+type PreparedPages = { fileId: string; first: number; last: number; urls: string[] }
+
 const MAX_PRINT_BYTES = 48 * 1024 * 1024
 const MAX_PRINT_PIXELS = 72_000_000
 
@@ -12,7 +14,7 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
   const dialog = useRef<HTMLDialogElement>(null)
   const [start, setStart] = useState('1')
   const [end, setEnd] = useState(String(pdf.numPages))
-  const [pages, setPages] = useState<string[]>([])
+  const [prepared, setPrepared] = useState<PreparedPages | null>(null)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -23,13 +25,23 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
 
   useEffect(() => {
     dialog.current?.showModal()
+    const finish = () => document.body.classList.remove('printing-source-pdf')
+    window.addEventListener('afterprint', finish)
     return () => {
+      window.removeEventListener('afterprint', finish)
       active.current = false
       task.current?.cancel()
       urls.current.forEach((url) => URL.revokeObjectURL(url))
       document.body.classList.remove('printing-source-pdf')
     }
   }, [])
+
+  function clearPrepared() {
+    setPrepared(null)
+    document.body.classList.remove('printing-source-pdf')
+    urls.current.forEach((url) => URL.revokeObjectURL(url))
+    urls.current = []
+  }
 
   function pageRange() {
     const first = Number(start)
@@ -48,9 +60,7 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
     if (!range) return
     const { first, last } = range
     setBusy(true)
-    setPages([])
-    urls.current.forEach((url) => URL.revokeObjectURL(url))
-    urls.current = []
+    clearPrepared()
     let total = 0
     let pixels = 0
     const canvas = document.createElement('canvas')
@@ -77,12 +87,13 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
           image.src = url
           return image.decode()
         }))
-        if (active.current) setPages([...urls.current])
+        if (active.current) setPrepared({ fileId, first, last, urls: [...urls.current] })
       }
     } catch (reason) {
-      urls.current.forEach((url) => URL.revokeObjectURL(url))
-      urls.current = []
-      if (active.current) setError(describeError(reason))
+      if (active.current) {
+        clearPrepared()
+        setError(describeError(reason))
+      }
     } finally {
       task.current = null
       canvas.width = 0
@@ -91,10 +102,12 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
     }
   }
 
+  const ready = prepared?.fileId === fileId && prepared.first === Number(start) && prepared.last === Number(end)
+
   async function systemPrint() {
     setError('')
     const range = pageRange()
-    if (!range) return
+    if (!range || (!nativePdf && !ready)) return
     setBusy(true)
     if (!nativePdf) document.body.classList.add('printing-source-pdf')
     try { await invoke('show_source_print_dialog', { fileId, ...range }) }
@@ -110,21 +123,21 @@ export function PaperPrintDialog({ pdf, fileId, close }: { pdf: PDFDocumentProxy
         <h3 id="pdf-print-title">打印原始 PDF</h3>
         <div className="actions">
           <label>起始页 <input aria-label="起始页" type="number" min={1} max={pdf.numPages} value={start} disabled={busy}
-            onChange={(event) => { setStart(event.target.value); setPages([]) }} /></label>
+            onChange={(event) => { setStart(event.target.value); setError(''); clearPrepared() }} /></label>
           <label>结束页 <input aria-label="结束页" type="number" min={1} max={pdf.numPages} value={end} disabled={busy}
-            onChange={(event) => { setEnd(event.target.value); setPages([]) }} /></label>
+            onChange={(event) => { setEnd(event.target.value); setError(''); clearPrepared() }} /></label>
         </div>
-        {status && <p role="status">{status}</p>}
+        {(status || ready) && <p role="status">{status || '已准备第 ' + start + ' 至 ' + end + ' 页。'}</p>}
         {error && <p role="alert">{error}</p>}
         <div className="actions">
           {!nativePdf && <button type="submit" disabled={busy}>准备打印页面</button>}
-          <button type="button" onClick={() => void systemPrint()} disabled={busy || (!nativePdf && !pages.length)}>打开系统打印</button>
+          <button type="button" onClick={() => void systemPrint()} disabled={busy || (!nativePdf && !ready)}>打开系统打印</button>
           <button type="button" onClick={close}>关闭打印</button>
         </div>
       </form>
     </dialog>
-    {pages.length > 0 && <div className="source-print-pages" data-file-id={fileId} data-first={Number(start)} data-last={Number(end)} aria-hidden="true">
-      {pages.map((url) => <div key={url}><img src={url} alt="" /></div>)}
+    {ready && <div className="source-print-pages" data-file-id={prepared.fileId} data-first={prepared.first} data-last={prepared.last} aria-hidden="true">
+      {prepared.urls.map((url) => <div key={url}><img src={url} alt="" /></div>)}
     </div>}
   </>
 }

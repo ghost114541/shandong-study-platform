@@ -12,6 +12,7 @@ export interface KnowledgeTarget { subjectId: string; pointId: string }
 
 interface Props {
   active: boolean
+  onAddExact?: (id: number) => void
   openQuestion: (question: QuestionSummary) => void
   openPaper: (fileId: string) => void
   openKnowledge: (target: KnowledgeTarget) => void
@@ -195,8 +196,8 @@ function CollectionDialog({ edit, close, done }: { edit: CollectionEdit; close: 
   </FavoriteModal>
 }
 
-function FavoriteCard({ item, openPaper, openQuestion, openKnowledge, openSearch, onAdd, manage, mark, busy }: Pick<Props,
-  'openPaper' | 'openQuestion' | 'openKnowledge' | 'openSearch' | 'onAdd'> & {
+function FavoriteCard({ item, openPaper, openQuestion, openKnowledge, openSearch, onAdd, onAddExact, manage, mark, busy }: Pick<Props,
+  'openPaper' | 'openQuestion' | 'openKnowledge' | 'openSearch' | 'onAdd' | 'onAddExact'> & {
   item: FavoriteItem; manage: () => void; mark: () => void; busy: boolean
 }) {
   const [version, setVersion] = useState('')
@@ -222,8 +223,9 @@ function FavoriteCard({ item, openPaper, openQuestion, openKnowledge, openSearch
       {item.kind === 'question' && subjectId && <>
         <button type="button" disabled={busy || revision === null || !!item.unavailable}
           onClick={() => openQuestion({ id: item.id, subject_id: subjectId, current_revision_id: revision })}>打开题目</button>
-        <button type="button" disabled={busy || revision === null || !!item.unavailable}
-          onClick={() => { if (revision !== null) onAdd(revision) }}>加入组卷</button>
+        {onAddExact && revision !== null && <button disabled={busy || !!item.unavailable} onClick={() => onAddExact(revision)}>加入精确组卷</button>}
+        {item.content_version !== 3 && <button type="button" disabled={busy || revision === null || !!item.unavailable}
+          onClick={() => { if (revision !== null) onAdd(revision) }}>加入组卷</button>}
       </>}
       {item.kind === 'paper' && <>
         {file && <label>原卷 PDF 版本 <select value={file.id} onChange={(event) => setVersion(event.target.value)}>

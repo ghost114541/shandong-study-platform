@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { SQLiteWorkspace } from './sqlite-workspace'
+import { ExactComposition } from './exact-composition'
 import { ExactWorkspace } from './exact-workspace'
 import { LegacyWorkspace } from './legacy'
 import { KnowledgeWorkspace } from './knowledge-workspace'
@@ -16,7 +17,7 @@ import { DataManagement } from './data-management'
 import { protection } from './data-protection-api'
 import type { DraftRecord } from './data-protection-api'
 import type { DraftProtection } from './use-autosave'
-import { describeError } from './sqlite-api'
+import { describeError, sqlite } from './sqlite-api'
 import type { KnowledgeTarget } from './favorites-workspace'
 import { favoritesSaving, refreshFavorites } from './use-favorites'
 import type { SearchSeed } from './knowledge-api'
@@ -28,15 +29,21 @@ import './style.css'
 const PaperLibrary = lazy(() => import('./paper-library').then(({ PaperLibrary }) => ({ default: PaperLibrary })))
 
 type Workspace = { name: 'editor'; question?: QuestionSummary; source?: ReaderTarget; draft?: ScreenshotDraft; recovered?: DraftRecord }
-  | { name: 'exact'; recovered?: DraftRecord }
+  | { name: 'exact'; recovered?: DraftRecord; question?: QuestionSummary; source?: ReaderTarget }
   | { name: 'search'; seed?: SearchSeed } | { name: 'papers'; target?: ReaderTarget }
   | { name: 'knowledge'; target?: KnowledgeTarget }
   | { name: 'data'; panel?: 'drafts' }
-  | { name: 'legacy' | 'composition' | 'favorites' | 'resources' }
+  | { name: 'legacy' | 'composition' | 'exact-composition' | 'favorites' | 'resources' }
 
 function App() {
+  const questionNavigation = useRef(0)
   const [workspace, setWorkspace] = useState<Workspace>({ name: 'editor' })
   const composition = useComposition()
+  const [exactQueue, setExactQueue] = useState<number[]>([])
+  const consumeExactQueue = useCallback(() => setExactQueue([]), [])
+  const addExact = useCallback((revision: number) => {
+    setExactQueue((queued) => queued.includes(revision) ? queued : [...queued, revision])
+  }, [])
   const [visitedFavorites, setVisitedFavorites] = useState(false)
   const [resourceEpoch, setResourceEpoch] = useState(0)
   const [searchSession, setSearchSession] = useState<{ id: number; seed?: SearchSeed } | null>(null)
@@ -158,7 +165,26 @@ function App() {
     }
   }
 
+  async function openQuestion(question: QuestionSummary, source?: ReaderTarget) {
+    const request = ++questionNavigation.current
+    let exact = false
+    if (exactAvailable) {
+      try { await sqlite.current(question.id) }
+      catch (error) {
+        if (request !== questionNavigation.current) return
+        if ((error as { kind?: string }).kind !== 'unsupported_content') {
+          setWindowError(describeError(error))
+          return
+        }
+        exact = true
+      }
+    }
+    if (request !== questionNavigation.current) return
+    navigate(exact ? { name: 'exact', question, source } : { name: 'editor', question, source })
+  }
+
   function navigate(next: Workspace) {
+    questionNavigation.current++
     if (!storagePending && next.name !== workspace.name) confirmLeave(() => {
       reportGuard(false, false)
       if (next.name === 'search') {
@@ -185,6 +211,8 @@ function App() {
         onClick={() => navigate({ name: 'favorites' })}>我的收藏</button>
       <button aria-pressed={workspace.name === 'composition'} disabled={guard.busy || composition.busy || storagePending}
         onClick={() => navigate({ name: 'composition' })}>自定义组卷</button>
+      {exactAvailable && <button aria-pressed={workspace.name === 'exact-composition'} disabled={guard.busy || composition.busy || storagePending}
+        onClick={() => navigate({ name: 'exact-composition' })}>精确组卷{exactQueue.length > 0 && ' · ' + exactQueue.length}</button>}
       <button aria-pressed={workspace.name === 'resources'} disabled={guard.busy || composition.busy || storagePending}
         onClick={() => navigate({ name: 'resources' })}>资源管理</button>
       <button aria-pressed={workspace.name === 'data'} disabled={guard.busy || composition.busy || storagePending}
@@ -203,13 +231,16 @@ function App() {
       initialQuestion={workspace.question} initialDraft={workspace.draft} recovered={workspace.recovered}
       returnReader={workspace.source ?? workspace.draft?.target} onTrashed={libraryChanged}
       openReader={(target) => navigate({ name: 'papers', target })} />}
-    {workspace.name === 'exact' && <ExactWorkspace recovered={workspace.recovered} reportGuard={reportGuard} />}
+    {workspace.name === 'exact' && <ExactWorkspace key={workspace.recovered?.id ?? workspace.question?.id ?? "new"}
+      recovered={workspace.recovered} initialQuestion={workspace.question} returnReader={workspace.source}
+      openReader={(target) => navigate({ name: 'papers', target })} reportGuard={reportGuard} />}
     {workspace.name === 'papers' && <Suspense fallback={<p role="status">正在加载试卷库…</p>}>
       <PaperLibrary initialTarget={workspace.target} reportGuard={reportGuard} confirmLeave={confirmLeave}
-        openQuestion={(question, source) => navigate({ name: 'editor', question, source })}
+        openQuestion={(question, source) => void openQuestion(question, source)}
         openDraft={(draft) => navigate({ name: 'editor', draft })} onTrashed={libraryChanged} />
     </Suspense>}
     {workspace.name === 'knowledge' && <KnowledgeWorkspace target={workspace.target} onTrashed={libraryChanged} openSearch={(seed) => navigate({ name: 'search', seed })} />}
+    {workspace.name === 'exact-composition' && <ExactComposition queued={exactQueue} consume={consumeExactQueue} reportGuard={reportGuard} />}
     {workspace.name === 'composition' && <CompositionWorkspace state={composition} confirmReplace={confirmReplace} />}
     {workspace.name === 'data' && <DataManagement panel={workspace.panel} reportGuard={reportGuard}
       prepare={async () => { if (composition.dirty) await composition.autosave.flush() }}
@@ -217,9 +248,9 @@ function App() {
     {workspace.name === 'resources' && <ResourcePacksWorkspace reportGuard={reportGuard}
       onInstalled={() => { setResourceEpoch((epoch) => epoch + 1); refreshFavorites() }} />}
     {visitedFavorites && <div hidden={workspace.name !== 'favorites'}>
-      <FavoritesWorkspace active={workspace.name === 'favorites'} onAdd={(id) => void composition.add(id)}
+      <FavoritesWorkspace active={workspace.name === 'favorites'} onAdd={(id) => void composition.add(id)} onAddExact={exactAvailable ? addExact : undefined}
         adding={composition.busy} basketError={composition.error} basketStatus={composition.status}
-        openQuestion={(question) => navigate({ name: 'editor', question })}
+        openQuestion={(question) => void openQuestion(question)}
         openPaper={(fileId) => navigate({ name: 'papers', target: { fileId } })}
         openKnowledge={(target) => navigate({ name: 'knowledge', target })}
         openSearch={(seed) => navigate({ name: 'search', seed })} />
@@ -227,9 +258,9 @@ function App() {
     {searchSession && <div hidden={workspace.name !== 'search'} className="search-container">
       <SearchWorkspace key={searchSession.id} seed={searchSession.seed} active={workspace.name === 'search'}
         resourceEpoch={resourceEpoch}
-        onAdd={(id) => void composition.add(id)} adding={composition.busy}
+        onAdd={(id) => void composition.add(id)} onAddExact={exactAvailable ? addExact : undefined} adding={composition.busy}
         basketError={composition.error} basketStatus={composition.status}
-        openQuestion={(question) => navigate({ name: 'editor', question })} />
+        openQuestion={(question) => void openQuestion(question)} />
     </div>}
     <dialog ref={dialog} aria-labelledby="leave-title" onCancel={() => void dismiss('stay')}>
       <h3 id="leave-title">存在未保存的修改</h3>

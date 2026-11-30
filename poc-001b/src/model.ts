@@ -166,13 +166,12 @@ const exactDraftContent = z.strictObject({
     prompt: document, answer: optionalDocument, analysis: optionalDocument,
   })),
   parts_cover_total: z.boolean(),
-  unmapped_scores: z.array(z.strictObject({ label: nonblank, original_score: originalScore })).default([]),
+  unmapped_scores: z.array(z.strictObject({ label: unicode, original_score: originalScore })).default([]),
   attachments: z.array(attachment).default([]),
 }).superRefine((value, ctx) => {
   validateRevisionBody(value, ctx)
   const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
-  if ((value.parts_cover_total && (!value.parts.length || value.unmapped_scores.length))
-      || value.unmapped_scores.some((item) => knownUnits(item.original_score) === undefined)) {
+  if (value.parts_cover_total && (!value.parts.length || value.unmapped_scores.length)) {
     issue('原卷分值状态、证据或小问计分范围无效。')
   }
   if (!value.parts_cover_total) return
@@ -184,7 +183,14 @@ const exactDraftContent = z.strictObject({
   }
 })
 
-const exactRevisionContent = exactDraftContent.safeExtend({ question_type: nonblank })
+const exactRevisionContent = exactDraftContent.safeExtend({
+  question_type: nonblank,
+  unmapped_scores: z.array(z.strictObject({ label: nonblank, original_score: originalScore })).default([]),
+}).superRefine((value, ctx) => {
+  if (value.unmapped_scores.some((item) => knownUnits(item.original_score) === undefined)) {
+    ctx.addIssue({ code: 'custom', message: '未映射计分明细需要已核实的分值。' })
+  }
+})
 export type ExactRevisionContent = z.infer<typeof exactRevisionContent>
 
 function coveredPartUnits(parts: ExactRevisionContent['parts']) {

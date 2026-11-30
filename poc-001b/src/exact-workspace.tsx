@@ -1,20 +1,26 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { QuestionEditor } from './editor'
 import { parseExactDraftContent, parseExactRevisionContent, parseRevisionContent } from './model'
 import type { ExactRevisionContent, RichDocument } from './model'
-import { formatScoreUnits, parseScoreUnits, projectLegacyScore } from './score-units'
+import { displayScore, formatScoreUnits, parseScoreUnits, projectLegacyScore } from './score-units'
 import type { OriginalScore } from './score-units'
-import { describeError } from './sqlite-api'
+import { describeError, reviewStatusLabel, sqlite } from './sqlite-api'
+import type { QuestionSummary, RevisionReview, RevisionSummary } from './sqlite-api'
+import { QuestionKnowledge } from './question-knowledge'
+import { PaperLocations } from './paper-locations'
+import type { ReaderTarget, RegionLink } from './paper-reader-api'
+import { Content } from './paper'
+import { AttachmentDeclarations } from './attachment-image'
 import { protection } from './data-protection-api'
 import type { DraftRecord } from './data-protection-api'
 import type { ReportGuard } from './leave-guard'
 import { useAutosave } from './use-autosave'
 
 type Evidence = Extract<OriginalScore, { state: 'known' }>['evidence']
-type EditableRevision = { id: number; question_id: string; content: ExactRevisionContent }
+type EditableRevision = { id: number; question_id: string; subject_id?: string; content: ExactRevisionContent }
 type Field = 'stem' | 'answer' | 'analysis'
-type DraftPayload = { content: ExactRevisionContent; new_subject?: string }
+type DraftPayload = { content: ExactRevisionContent; new_subject?: string; source?: RegionLink }
 const blankDocument: RichDocument = { type: 'doc', content: [{ type: 'paragraph' }] }
 const unknown: OriginalScore = { state: 'unknown' }
 const blankQuestion = (): ExactRevisionContent => ({
@@ -79,17 +85,47 @@ function ScoreField({ label, score, onChange, onInvalid }: {
   </fieldset>
 }
 
-export function ExactWorkspace({ recovered, reportGuard }: { recovered?: DraftRecord; reportGuard: ReportGuard }) {
-  const [questionId, setQuestionId] = useState(recovered?.object_id ?? crypto.randomUUID())
-  const [lookup, setLookup] = useState('')
+export function ExactWorkspace({ recovered, initialQuestion, returnReader, openReader, reportGuard }: {
+  recovered?: DraftRecord
+  initialQuestion?: QuestionSummary
+  returnReader?: ReaderTarget
+  openReader: (target: ReaderTarget) => void
+  reportGuard: ReportGuard
+}) {
+  const [questionId, setQuestionId] = useState(recovered?.object_id ?? initialQuestion?.id ?? crypto.randomUUID())
+  const [lookup, setLookup] = useState(initialQuestion?.id ?? '')
   const [subject, setSubject] = useState('math')
+  const [currentSubject, setCurrentSubject] = useState(initialQuestion?.subject_id)
+  const [newSource, setNewSource] = useState<RegionLink>()
+  const [detailKeys, setDetailKeys] = useState<string[]>([])
   const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([])
   const [base, setBase] = useState<number | null>(recovered?.base_revision ?? null)
   const [content, setContent] = useState(blankQuestion)
   const [identity, setIdentity] = useState(() => recovered ? { id: recovered.id, sequence: recovered.sequence } : newToken())
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(Boolean(recovered))
+  const operation = useRef(Boolean(recovered))
+  const importingNow = useRef(false)
   const [importing, setImporting] = useState(false)
+
+  function setImportActive(active: boolean) {
+    importingNow.current = active
+    setImporting(active)
+  }
+
+  function beginOperation() {
+    if (operation.current || importingNow.current) return false
+    operation.current = true
+    setBusy(true)
+    setError('')
+    setNotice('')
+    return true
+  }
+
+  function endOperation() {
+    operation.current = false
+    setBusy(false)
+  }
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [epoch, setEpoch] = useState(0)
@@ -101,32 +137,48 @@ export function ExactWorkspace({ recovered, reportGuard }: { recovered?: DraftRe
     try {
       return {
         object_type: 'question' as const, object_id: questionId, base_revision: base,
-        payload: { content: parseExactDraftContent(content), ...(base === null ? { new_subject: subject } : {}) },
+        payload: { content: parseExactDraftContent(content), ...(base === null ? { new_subject: subject, source: newSource } : {}) },
         attachments: content.attachments.map((item) => item.id),
       }
     } catch { return null }
-  }, [dirty, invalid, content, questionId, base, subject])
+  }, [dirty, invalid, content, questionId, base, subject, newSource])
   const autosave = useAutosave(identity, draft)
   useLayoutEffect(() => reportGuard(dirty, busy || importing, draft ? autosave : undefined))
   useEffect(() => {
     void invoke<typeof subjects>('list_subjects').then(setSubjects).catch((cause) => setError(describeError(cause)))
     if (recovered) {
       void protection.load<DraftPayload>(recovered.id).then((value) => {
-        setContent(parseExactDraftContent(value.content))
+        replaceContent(parseExactDraftContent(value.content))
         if (value.new_subject) setSubject(value.new_subject)
+        setNewSource(value.source)
         setDirty(true)
         setEpoch((value) => value + 1)
-      }).catch((cause) => setError(describeError(cause))).finally(() => setBusy(false))
-    }
-  }, [recovered])
+      }).catch((cause) => setError(describeError(cause))).finally(endOperation)
+    } else if (initialQuestion) void load(initialQuestion.id)
+  }, [recovered, initialQuestion])
+
+  function replaceContent(next: ExactRevisionContent) {
+    setContent(next)
+    setDetailKeys(next.unmapped_scores.map(() => crypto.randomUUID()))
+  }
+
+  function clearInvalid(key: string) {
+    setInvalid((previous) => {
+      const next = new Set(previous)
+      next.delete(key)
+      return next
+    })
+  }
 
   function change(update: (value: ExactRevisionContent) => ExactRevisionContent) {
+    if (operation.current) return
     setContent(update)
     setDirty(true)
     setNotice('')
   }
   function mark(key: string) {
     return (bad: boolean) => {
+      if (operation.current) return
       setDirty(true)
       setInvalid((previous) => {
         if (previous.has(key) === bad) return previous
@@ -137,11 +189,9 @@ export function ExactWorkspace({ recovered, reportGuard }: { recovered?: DraftRe
       })
     }
   }
-  async function load() {
-    setBusy(true)
-    setError('')
+  async function load(id: string) {
+    if (dirty || !beginOperation()) return
     try {
-      const id = lookup.trim()
       let result: EditableRevision
       try {
         const current = await invoke<EditableRevision | null>('current_exact_revision', { questionId: id })
@@ -151,16 +201,14 @@ export function ExactWorkspace({ recovered, reportGuard }: { recovered?: DraftRe
         if ((cause as {kind?: string}).kind !== 'unsupported_content') throw cause
         const legacy = await invoke<{ revision: { id: number; content: unknown } } | null>('current_revision', { questionId: id })
         if (!legacy) throw new Error('找不到试题')
-        const previous = parseRevisionContent(legacy.revision.content)
-        const { score, parts, ...body } = previous
-        result = { id: legacy.revision.id, question_id: id, content: {
-          ...body, schema_version: 3, original_score: projectLegacyScore(score), parts_cover_total: parts.length > 0,
-          unmapped_scores: [], parts: parts.map(({ score, ...part }) => ({ ...part, original_score: projectLegacyScore(score) })),
-        } }
+        result = { id: legacy.revision.id, question_id: id,
+          content: projectLegacy(parseRevisionContent(legacy.revision.content)) }
       }
       setQuestionId(result.question_id)
       setBase(result.id)
-      setContent(result.content)
+      setNewSource(undefined)
+      setCurrentSubject(result.subject_id ?? (initialQuestion?.id === id ? initialQuestion.subject_id : undefined))
+      replaceContent(result.content)
       setIdentity(newToken())
       setDirty(false)
       setInvalid(new Set())
@@ -169,26 +217,28 @@ export function ExactWorkspace({ recovered, reportGuard }: { recovered?: DraftRe
       setField('stem')
       setNotice('已读取修订 ' + result.id)
     } catch (cause) { setError(describeError(cause)) }
-    finally { setBusy(false) }
+    finally { endOperation() }
   }
   async function save() {
-    setBusy(true)
-    setError('')
+    if (!dirty || !draft || !beginOperation()) return
     try {
       if (invalid.size) throw new Error('请修正分值输入')
       const validated = parseExactRevisionContent(content)
       await autosave.flush()
       const saved = await invoke<EditableRevision>('save_exact_question', {
         questionId, newSubject: base === null ? subject : null, expectedCurrent: base,
-        contentJson: JSON.stringify(validated), draftToken: autosave.token(),
+        source: base === null ? newSource : undefined, contentJson: JSON.stringify(validated), draftToken: autosave.token(),
       })
       setBase(saved.id)
-      setContent(parseExactRevisionContent(saved.content))
+      setNewSource(undefined)
+      setCurrentSubject(saved.subject_id)
+      replaceContent(parseExactRevisionContent(saved.content))
+      setEpoch((value) => value + 1)
       setIdentity(newToken())
       setDirty(false)
       setNotice('已保存精确修订 ' + saved.id)
     } catch (cause) { setError(describeError(cause)) }
-    finally { setBusy(false) }
+    finally { endOperation() }
   }
   const selected = content.parts.find((part) => part.id === slot)
   const document = selected ? (field === 'stem' ? selected.prompt : selected[field]) : content[field]
@@ -196,9 +246,10 @@ export function ExactWorkspace({ recovered, reportGuard }: { recovered?: DraftRe
   return <main className="panel">
     <h1>精确分值编辑</h1>
     <p>试题 {questionId}{base !== null && ' · 当前修订 ' + base}</p>
+    <fieldset disabled={disabled} inert={disabled} aria-label="精确试题编辑区">
     <div className="actions">
       <label>试题 ID <input aria-label="试题 ID" value={lookup} onChange={(event) => setLookup(event.target.value)} /></label>
-      <button disabled={disabled || dirty || !lookup.trim()} onClick={() => void load()}>读取精确编辑</button>
+      <button disabled={disabled || dirty || !lookup.trim()} onClick={() => void load(lookup.trim())}>读取精确编辑</button>
     </div>
     {base === null && <label>学科 <select value={subject} onChange={(event) => { setSubject(event.target.value); setDirty(true) }}>
       {subjects.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
@@ -212,36 +263,196 @@ export function ExactWorkspace({ recovered, reportGuard }: { recovered?: DraftRe
         onInvalid={mark(part.id)} onChange={(score) => change((current) => ({
           ...current, parts: current.parts.map((entry) => entry.id === part.id ? { ...entry, original_score: score } : entry),
         }))} />)}
-      {content.unmapped_scores.map((detail, index) => <ScoreField key={index} label={detail.label} score={detail.original_score}
-        onInvalid={mark('detail:' + index)} onChange={(score) => change((current) => ({
-          ...current, unmapped_scores: current.unmapped_scores.map((entry, i) => i === index ? { ...entry, original_score: score } : entry),
-        }))} />)}
+      {content.unmapped_scores.map((detail, index) => {
+        const key = detailKeys[index]
+        const updateDetail = (update: Partial<typeof detail>) => change((current) => ({
+          ...current, unmapped_scores: current.unmapped_scores.map((entry, i) => i === index ? { ...entry, ...update } : entry),
+        }))
+        return <div key={key}>
+          <label>明细名称 <input value={detail.label} onChange={(event) => updateDetail({ label: event.target.value })} /></label>
+          <ScoreField label={'未映射明细 ' + (index + 1)} score={detail.original_score} onInvalid={mark(key)}
+            onChange={(original_score) => updateDetail({ original_score })} />
+          <button onClick={() => {
+            change((current) => ({ ...current, unmapped_scores: current.unmapped_scores.filter((_, i) => i !== index) }))
+            setDetailKeys((previous) => previous.filter((_, i) => i !== index))
+            clearInvalid(key)
+          }}>删除未映射明细 {index + 1}</button>
+        </div>
+      })}
+      <button onClick={() => {
+        setDetailKeys((previous) => [...previous, crypto.randomUUID()])
+        change((current) => ({
+          ...current, parts_cover_total: false, unmapped_scores: [...current.unmapped_scores, { label: '', original_score: unknown }],
+        }))
+      }}>新增未映射明细</button>
     </div>
     <div className="actions">
       <button disabled={disabled} onClick={() => change((current) => ({ ...current, parts: [...current.parts, {
         id: crypto.randomUUID(), original_score: unknown, prompt: blankDocument, answer: null, analysis: null,
       }] }))}>新增小问</button>
-      {content.parts.length > 0 && <label><input type="checkbox" checked={content.parts_cover_total}
+      {content.parts.length > 0 && <label><input type="checkbox" checked={content.parts_cover_total} disabled={content.unmapped_scores.length > 0}
         onChange={(event) => change((current) => ({ ...current, parts_cover_total: event.target.checked }))} />小问完整覆盖整题</label>}
       <label>编辑范围 <select value={slot} onChange={(event) => setSlot(event.target.value)}>
         <option value="">整题</option>{content.parts.map((part, index) => <option key={part.id} value={part.id}>小问 {index + 1}</option>)}
       </select></label>
+      {selected && <button onClick={() => {
+        change((current) => {
+          const parts = current.parts.filter((part) => part.id !== selected.id)
+          return { ...current, parts, parts_cover_total: parts.length > 0 && current.parts_cover_total }
+        })
+        clearInvalid(selected.id)
+        setSlot('')
+      }}>删除当前小问</button>}
       <label>富文本字段 <select value={field} onChange={(event) => setField(event.target.value as Field)}>
         <option value="stem">题面</option><option value="answer">答案</option><option value="analysis">解析</option>
       </select></label>
     </div>
-    <QuestionEditor key={epoch + slot + field} content={document ?? blankDocument} tables externalImages
-      onError={setError} onImportingChange={setImporting} onChange={(data, attachment) => change((current) => ({
+    <QuestionEditor key={epoch + slot + field} content={document ?? blankDocument} tables externalImages readOnly={busy}
+      onError={setError} onImportingChange={setImportActive} onChange={(data, attachment) => change((current) => ({
         ...current,
         ...(slot ? { parts: current.parts.map((part) => part.id === slot
           ? { ...part, [field === 'stem' ? 'prompt' : field]: data } : part) } : { [field]: data }),
         attachments: attachment && !current.attachments.some((item) => item.id === attachment.id)
           ? [...current.attachments, attachment] : current.attachments,
       }))} />
+    {base !== null && <section key={questionId}>
+      {returnReader && <button onClick={() => openReader(returnReader)}>返回原卷定位</button>}
+      <PaperLocations questionId={questionId} open={(location) => openReader({
+        fileId: location.file_id, page: location.page_index + 1, location,
+        returnQuestion: { id: questionId, subject_id: currentSubject ?? '', current_revision_id: base },
+      })} />
+      {currentSubject && <QuestionKnowledge questionId={questionId} subjectId={currentSubject} editable />}
+      <ExactHistory questionId={questionId} current={base} reportGuard={setImportActive} />
+    </section>}
+    </fieldset>
+    {busy && <p role="status">正在处理精确试题…</p>}
     {dirty && !draft && <p role="alert">当前输入未通过校验。自动保存保留最近一次有效草稿。</p>}
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {autosave.status && <p role="status">{autosave.status}</p>}
     <button disabled={disabled || !dirty || !draft} onClick={() => void save()}>保存精确修订</button>
   </main>
+}
+
+function ExactHistory({ questionId, current, reportGuard }: { questionId: string; current: number; reportGuard: (busy: boolean) => void }) {
+  const [history, setHistory] = useState<RevisionSummary[]>([])
+  const [selected, setSelected] = useState<number | null>(null)
+  const [review, setReview] = useState<RevisionReview | null>(null)
+  const [record, setRecord] = useState<{ id: number; content: ExactRevisionContent } | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    void sqlite.revisions(questionId).then((value) => { if (active) setHistory(value) })
+      .catch((cause) => { if (active) setError(describeError(cause)) })
+    return () => { active = false }
+  }, [questionId, current])
+  useEffect(() => {
+    if (selected === null) return
+    let active = true
+    const read = async () => {
+      try {
+        const revision = await invoke<EditableRevision>('read_exact_revision', { revisionId: selected })
+        return parseExactRevisionContent(revision.content)
+      } catch (cause) {
+        if ((cause as {kind?: string}).kind !== 'unsupported_content') throw cause
+        const legacy = await sqlite.revision(selected)
+        if (!legacy) throw new Error('修订不存在')
+        return projectLegacy(legacy.revision.content)
+      }
+    }
+    void Promise.all([read(), sqlite.review(selected)]).then(([content, review]) => {
+      if (active) {
+        setRecord({ id: selected, content })
+        setReview(review)
+      }
+    }).catch((cause) => { if (active) setError(describeError(cause)) })
+    return () => { active = false }
+  }, [selected])
+
+  const original = history.slice().reverse().find(({ scope }) => scope === 'public')
+  const view = (id: number) => { setError(''); setSelected(id) }
+  const visible = record?.id === selected ? record?.content : null
+  return <section aria-label="试题修订阅读">
+    <h2>试题修订</h2>
+    <div className="actions">
+      <button onClick={() => view(current)}>阅读当前修订</button>
+      {original && <button onClick={() => view(original.id)}>阅读公共原版</button>}
+      <label>历史修订 <select value={selected ?? ''} onChange={(event) => {
+        if (event.target.value) view(Number(event.target.value))
+        else setSelected(null)
+      }}>
+        <option value="">选择修订</option>
+        {history.map(({ id, scope }) => <option key={id} value={id}>#{id} · {scope === 'public' ? '公共修订' : '个人修订'}</option>)}
+      </select></label>
+    </div>
+    {error && <p role="alert">{error}</p>}
+    {selected !== null && !visible && !error && <p role="status">正在读取修订…</p>}
+    {visible && <AttachmentDeclarations.Provider value={visible.attachments}>
+      <article aria-label={'修订 ' + selected}>
+        <h3>修订 #{selected} · {displayScore(visible.original_score)}</h3>
+        {review && <p>答案审核记录 · {reviewStatusLabel(review)}</p>}
+        <Content data={visible.stem} />
+        {visible.answer && <section><h4>答案</h4><Content data={visible.answer} /></section>}
+        {visible.analysis && <section><h4>解析</h4><Content data={visible.analysis} /></section>}
+        {visible.parts.map((part, index) => <section key={part.id}>
+          <h4>小问 {index + 1} · {displayScore(part.original_score)}</h4><Content data={part.prompt} />
+          {part.answer && <Content data={part.answer} />}
+          {part.analysis && <Content data={part.analysis} />}
+        </section>)}
+        {visible.unmapped_scores.map((detail, index) => <p key={index}>{detail.label} · {displayScore(detail.original_score)}</p>)}
+      </article>
+    </AttachmentDeclarations.Provider>}
+    {record && record.id === selected && review && <ReviewForm key={record.id} revisionId={record.id}
+      reportGuard={reportGuard} review={review} onChange={setReview} />}
+  </section>
+}
+
+function projectLegacy({ score, parts, ...body }: ReturnType<typeof parseRevisionContent>): ExactRevisionContent {
+  return {
+    ...body, schema_version: 3, original_score: projectLegacyScore(score), parts_cover_total: parts.length > 0,
+    unmapped_scores: [], parts: parts.map(({ score, ...part }) => ({ ...part, original_score: projectLegacyScore(score) })),
+  }
+}
+
+function ReviewForm({ revisionId, review, reportGuard, onChange }: {
+  revisionId: number
+  review: RevisionReview
+  reportGuard: (busy: boolean) => void
+  onChange: (review: RevisionReview) => void
+}) {
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  return <details>
+    <summary>登记人工审核 · 修订 #{revisionId}</summary>
+    <form onSubmit={async (event) => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const input = Object.fromEntries(new FormData(form))
+      setError('')
+      setNotice('')
+      reportGuard(true)
+      try {
+        const updated = await invoke<RevisionReview>('record_revision_review', {
+          revisionId, input: { ...input, review_of: review.latest_review_id, expires_on: input.expires_on || null },
+        })
+        onChange(updated)
+        form.reset()
+        setNotice('人工审核记录已保存。')
+      } catch (cause) {
+        setError(describeError(cause))
+      } finally { reportGuard(false) }
+    }}>
+      <label>审核人 <input name="reviewer" required /></label>
+      <label>核对日期 <input name="checked_on" type="date" required /></label>
+      <label>通过有效期至 <input name="expires_on" type="date" /></label>
+      <label>核对依据 <textarea name="evidence" required /></label>
+      <label>结论 <select name="verdict" required defaultValue="">
+        <option value="" disabled>选择审核结论</option>
+        <option value="passed">通过</option><option value="disputed">争议</option><option value="failed">不通过</option>
+      </select></label>
+      <button type="submit">保存此修订的人工审核</button>
+    </form>
+    {notice && <p role="status">{notice}</p>}
+    {error && <p role="alert">{error}</p>}
+  </details>
 }

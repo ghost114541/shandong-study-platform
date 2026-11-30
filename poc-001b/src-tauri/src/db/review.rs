@@ -2,7 +2,7 @@ use super::{Database, DbError, ErrorKind, Result};
 use rusqlite::{params, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Verdict {
     Passed,
@@ -79,18 +79,24 @@ impl Database {
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let json: String = tx.query_row(
-            "SELECT content_json FROM question_revision WHERE id = ?1",
+        let (version, json): (u32, String) = tx.query_row(
+            "SELECT content_version, content_json FROM question_revision WHERE id = ?1",
             [revision],
-            |row| row.get(0),
+            |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
-        if review.verdict == Verdict::Passed
-            && !super::RevisionContent::from_json(&json)?.has_answers()
-        {
-            return Err(DbError::new(
-                ErrorKind::InvalidContent,
-                "通过审核要求整题或全部小问具有答案。",
-            ));
+        if review.verdict == Verdict::Passed {
+            let has_answers = if version == super::EXACT_CONTENT_VERSION {
+                super::score_sources::read_exact_revision(&tx, &self.attachment_store, revision)?
+                    .content.has_answers()
+            } else {
+                super::RevisionContent::from_json(&json)?.has_answers()
+            };
+            if !has_answers {
+                return Err(DbError::new(
+                    ErrorKind::InvalidContent,
+                    "通过审核要求整题或全部小问具有答案。",
+                ));
+            }
         }
         tx.execute(
             "INSERT INTO verification_record

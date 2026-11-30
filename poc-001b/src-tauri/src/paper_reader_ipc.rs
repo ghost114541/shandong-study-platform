@@ -244,7 +244,13 @@ pub async fn show_source_print_dialog(
     #[cfg(windows)]
     {
         let selected = file_id.clone();
-        database(window.app_handle().clone(), move |db| db.paper_pdf(&selected).map(|_| ())).await?;
+        database(window.app_handle().clone(), move |db| {
+            let (file, _) = db.paper_pdf(&selected)?;
+            if last > file.page_count {
+                return Err(error("打印范围超出登记原卷的页数。"));
+            }
+            Ok(())
+        }).await?;
         let expected = serde_json::json!([file_id, first, last, last - first + 1]);
         let script = format!(r#"(() => {{
             const [id, first, last, count] = {expected};

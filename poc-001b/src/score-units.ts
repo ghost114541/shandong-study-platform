@@ -71,3 +71,14 @@ export function totalPaperUnits(items: readonly number[]): number {
   if (total > maxPaperUnits) throw new Error('组卷总分超过 100000 分。')
   return total
 }
+
+export function displayScore(score: OriginalScore): string {
+  switch (score.state) {
+    case 'known': return formatScoreUnits(score.score_units) + ' 分'
+    case 'known_zero': return '0 分（原卷已核实）'
+    case 'historical_positive': return score.stored_points + ' 分（历史待核）'
+    case 'historical_zero': return '历史零值待核'
+    case 'historical_placeholder': return '历史占位'
+    case 'unknown': return '原卷分值未知'
+  }
+}

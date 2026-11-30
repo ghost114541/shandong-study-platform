@@ -41,6 +41,7 @@ export interface TextCondition { text: string; missing: boolean }
 export type SearchSeed = Pick<SearchFilters, 'subjectId' | 'knowledgeId' | 'descendants'>
 export type SearchHit = QuestionSummary & {
   current_revision_id: number
+  content_version: number
   snippet: string
   question_type: string | null
   difficulty: number | null

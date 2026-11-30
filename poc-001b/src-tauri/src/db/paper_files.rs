@@ -58,7 +58,7 @@ pub struct PdfRegion {
     pub rect: [f64; 4],
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RegionLink {
     pub file_id: String,
@@ -66,7 +66,7 @@ pub struct RegionLink {
     pub regions: Vec<PdfRegion>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct Location {
     pub paper_id: String,
     pub title: String,
@@ -233,6 +233,48 @@ fn pdf_active_object(value: &lopdf::Object) -> bool {
             b"RichMedia" | b"EmbeddedFile" | b"FileAttachment" | b"GoToR" | b"SubmitForm"),
         _ => false,
     }
+}
+
+pub(super) fn pdf_locations(
+    db: &Connection,
+    file: Option<&str>,
+    question: Option<&str>,
+) -> Result<Vec<Location>> {
+    let (filter, id) = match (file, question) {
+        (Some(id), None) => {
+            registered(db, id)?;
+            ("r.file_id = ?1", id)
+        }
+        (None, Some(id)) => (
+            "r.question_id IN (SELECT original_id FROM question_members WHERE logical_id =
+                (SELECT logical_id FROM question_identity WHERE original_id = ?1))",
+            id,
+        ),
+        _ => return Err(invalid("请选择一个试题或单个 PDF 版本。")),
+    };
+    let mut query = db.prepare(&format!(
+        "SELECT r.paper_id, p.title, r.file_id, r.source_key, r.question_id, r.ordinal,
+                r.page_index, r.x0, r.y0, r.x1, r.y1
+         FROM paper_region r JOIN effective_paper p ON p.id = r.paper_id
+         WHERE {filter} ORDER BY r.file_id, r.source_key, r.ordinal"
+    ))?;
+    let locations = query
+        .query_map([id], |row| {
+            Ok(Location {
+                paper_id: row.get(0)?,
+                title: row.get(1)?,
+                file_id: row.get(2)?,
+                source_key: row.get(3)?,
+                question_id: row.get(4)?,
+                ordinal: row.get(5)?,
+                region: PdfRegion {
+                    page_index: row.get(6)?,
+                    rect: [row.get(7)?, row.get(8)?, row.get(9)?, row.get(10)?],
+                },
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(locations)
 }
 
 impl Database {
@@ -453,41 +495,7 @@ impl Database {
         file: Option<&str>,
         question: Option<&str>,
     ) -> Result<Vec<Location>> {
-        let (filter, id) = match (file, question) {
-            (Some(id), None) => {
-                registered(&self.connection, id)?;
-                ("r.file_id = ?1", id)
-            }
-            (None, Some(id)) => (
-                "r.question_id IN (SELECT original_id FROM question_members WHERE logical_id =
-                    (SELECT logical_id FROM question_identity WHERE original_id = ?1))",
-                id,
-            ),
-            _ => return Err(invalid("请选择一个试题或单个 PDF 版本。")),
-        };
-        let mut query = self.connection.prepare(&format!(
-            "SELECT r.paper_id, p.title, r.file_id, r.source_key, r.question_id, r.ordinal,
-                    r.page_index, r.x0, r.y0, r.x1, r.y1
-             FROM paper_region r JOIN effective_paper p ON p.id = r.paper_id
-             WHERE {filter} ORDER BY r.file_id, r.source_key, r.ordinal"
-        ))?;
-        let locations = query
-            .query_map([id], |row| {
-                Ok(Location {
-                    paper_id: row.get(0)?,
-                    title: row.get(1)?,
-                    file_id: row.get(2)?,
-                    source_key: row.get(3)?,
-                    question_id: row.get(4)?,
-                    ordinal: row.get(5)?,
-                    region: PdfRegion {
-                        page_index: row.get(6)?,
-                        rect: [row.get(7)?, row.get(8)?, row.get(9)?, row.get(10)?],
-                    },
-                })
-            })?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
-        Ok(locations)
+        pdf_locations(&self.connection, file, question)
     }
 
     pub fn region_question(
@@ -503,13 +511,17 @@ impl Database {
              WHERE r.file_id = ?1 AND r.source_key = ?2 AND r.ordinal = ?3",
             params![file, key, ordinal], |row| Ok((row.get(0)?, row.get(1)?)),
         ).optional()?.ok_or_else(|| invalid("选中的原卷区域已不存在。"))?;
-        let revision = self
-            .current_revision(&id)?
-            .ok_or_else(|| invalid("关联的试题修订不存在或无法读取。"))?;
+        let revision = match self.current_revision(&id) {
+            Ok(legacy) => legacy.map(|value| value.id),
+            Err(error) if error.kind == ErrorKind::UnsupportedContent && self.schema_version()? == 10 => {
+                self.current_exact_revision(&id)?.map(|value| value.id)
+            }
+            Err(error) => return Err(error),
+        }.ok_or_else(|| invalid("关联的试题修订不存在或无法读取。"))?;
         Ok(super::QuestionSummary {
             id,
             subject_id,
-            current_revision_id: Some(revision.id),
+            current_revision_id: Some(revision),
         })
     }
 }

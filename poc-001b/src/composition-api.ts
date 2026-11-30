@@ -50,16 +50,19 @@ export interface Draft {
   items: PaperItem[]
 }
 
+export type ExactPaperMode = 'original' | 'custom' | 'practice'
+
 export type PaperMode = 'paper' | 'answers'
 
 export interface PrintEntry {
   revision_id: number
   subject: string
   group: string
-  score: number
+  score: number | null
   main: RichDocument | null
   analysis: RichDocument | null
-  parts: Array<{ score: number; main: RichDocument | null; analysis: RichDocument | null }>
+  parts: Array<{ score: number | null; main: RichDocument | null; analysis: RichDocument | null }>
+  unmapped?: [string, number][]
   attachments: Attachment[]
 }
 
@@ -71,6 +74,8 @@ export interface PrintSnapshot {
   mode: PaperMode
   identity: string
   custom_scoring: boolean
+  exact_mode?: ExactPaperMode
+  total_units?: number
   entries: PrintEntry[]
 }
 
@@ -81,6 +86,9 @@ export interface PrintPair {
 }
 
 export type PrintScoring = { mode: 'practice' } | {
+  mode: 'exact_pair'
+  confirmation: { paper_id: string; identity: string; mode: 'original' | 'custom'; total_units: number }
+} | {
   mode: 'custom_pair'
   confirmation: {
     paper_id: string

@@ -56,6 +56,7 @@ pub struct SearchHit {
     pub id: String,
     pub subject_id: String,
     pub current_revision_id: i64,
+    pub content_version: u32,
     pub snippet: String,
     pub question_type: Option<String>,
     pub difficulty: Option<u8>,
@@ -81,6 +82,7 @@ impl Database {
                 question_type: row.get(4)?,
                 difficulty: row.get(5)?,
                 source_label: row.get(6)?,
+                content_version: row.get(7)?,
             })
         })?;
         let mut hits = rows.collect::<rusqlite::Result<Vec<_>>>()?;
@@ -276,7 +278,7 @@ pub(super) fn search_plan(query: &SearchQuery) -> Result<(String, Vec<Value>)> {
         "page_rows AS MATERIALIZED (
         SELECT q.id AS result_id, q.subject_id, r.id AS revision_id,
                substr(search.text, max(1, {keyword_position} - 24), 140) AS snippet,
-               search.question_type, a.difficulty, {} AS sort_year
+               search.question_type, a.difficulty, r.content_version, {} AS sort_year
         FROM visible_question q JOIN current_question_revision r ON r.question_id = q.id
         JOIN revision_search_text search ON search.revision_id = r.id
         LEFT JOIN question_annotation a ON a.question_id = q.id
@@ -294,7 +296,7 @@ pub(super) fn search_plan(query: &SearchQuery) -> Result<(String, Vec<Value>)> {
             FROM {SOURCE_TABLES}
             WHERE m.logical_id = page_rows.result_id AND {origin_predicate}
             ORDER BY pm.year IS NULL, pm.year DESC, o.paper_id, o.source_key LIMIT 1
-        ) FROM page_rows ORDER BY {order}",
+        ), content_version FROM page_rows ORDER BY {order}",
             ctes.join(", ")
         ),
         binds.0,

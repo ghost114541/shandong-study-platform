@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { DatabaseSync } from 'node:sqlite'
+import { verifyExactComposition } from './windows-exact-composition.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
@@ -26,7 +29,7 @@ function fixturePdf(path) {
   writeFileSync(path, pdf, 'ascii')
 }
 
-export async function verifyExactRevision({ click, invoke, call, evaluate, until, start, stop, pid, outputDir, legacyContent, legacyRevision }) {
+export async function verifyExactRevision({ click, invoke, call, evaluate, until, start, stop, pid, requestClose, outputDir, libraryDir, legacyContent, legacyRevision }) {
   const questionId = 'score-upgrade-test'
   const pdfPath = join(resolve(outputDir), 'synthetic-original.pdf')
   fixturePdf(pdfPath)
@@ -41,6 +44,79 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
   const location = { file_id: file.id, source_key: '1', regions: [{ page_index: 0, rect: [0.1, 0.1, 0.5, 0.5] }] }
   await call('link_paper_regions', { questionId, link: location, correct: false })
   console.log('Windows v3: synthetic source imported and linked')
+  const evidence = { paper_id: file.paper_id, paper_file_id: file.id, page: 1,
+    checked_on: '2024-02-29', basis: 'Synthetic rubric', method: 'Fixture inspection' }
+  const exactDraft = {
+    schema_version: 3, question_type: legacyContent.question_type, stem: legacyContent.stem,
+    original_score: { state: 'known', score_units: 750, evidence },
+    parts_cover_total: false, parts: [], attachments: legacyContent.attachments,
+  }
+  async function rejectLegacyConsumption(id, base, source) {
+    const draftToken = { id: randomUUID(), sequence: 2 }
+    const payload = { content: exactDraft, ...(source ? { new_subject: 'math', source } : {}) }
+    const draft = { token: draftToken, object_id: id, object_type: 'question', base_revision: base,
+      payload, attachments: exactDraft.attachments.map(({ id }) => id) }
+    const legacy = { questionId: id, contentJson: JSON.stringify(legacyContent), draftToken }
+    const command = base ? 'save_user_revision' : 'create_question'
+    const args = { ...legacy, ...(base ? { expectedCurrent: base } : { subjectId: 'math', source }) }
+    assert.equal(await call('put_draft', { draft }), true)
+    assert.equal((await invoke(command, args)).error?.kind, 'conflict')
+    assert.deepEqual(await call('load_draft', { id: draftToken.id }), payload)
+    const probe = new DatabaseSync(join(libraryDir, 'study.sqlite3'), { readOnly: true })
+    try {
+      const current = probe.prepare('SELECT id FROM current_question_revision WHERE question_id=?').get(id)
+      assert.equal(current?.id ?? null, base)
+      const links = probe.prepare('SELECT attachment_id FROM draft_attachment WHERE draft_id=? ORDER BY attachment_id')
+        .all(draftToken.id).map((row) => row.attachment_id)
+      assert.deepEqual(links, [...draft.attachments].sort())
+    } finally { probe.close() }
+    const exact = { questionId: id, expectedCurrent: base, newSubject: payload.new_subject,
+      source, contentJson: JSON.stringify(exactDraft), draftToken }
+    const stale = { ...draftToken, sequence: 1 }
+    assert.equal((await invoke('discard_draft', { token: stale, kind: 'question', target: id })).error?.kind, 'conflict')
+    assert.equal((await invoke('save_exact_question', { ...exact, draftToken: stale })).error?.kind, 'conflict')
+    assert.equal((await invoke('save_exact_question', { ...exact, draftToken: { ...draftToken, sequence: 3 } })).error?.kind, 'conflict')
+    assert.equal((await invoke('save_exact_question', { ...exact, contentJson: JSON.stringify({ ...exactDraft, question_type: 'altered' }) })).error?.kind, 'conflict')
+    if (source) {
+      assert.equal((await invoke('save_exact_question', { ...exact, newSubject: 'physics' })).error?.kind, 'conflict')
+      assert.equal((await invoke('save_exact_question', { ...exact, source: { ...source, source_key: '99' } })).error?.kind, 'conflict')
+      const submitted = await call('save_exact_question', exact)
+      assert.equal(submitted.content.original_score.score_units, 750)
+      assert.ok((await invoke('save_exact_question', exact)).error)
+      assert.equal(await call('put_draft', { draft: { ...draft, token: { ...draftToken, sequence: 3 } } }), false)
+    } else {
+      await call('discard_draft', { token: draftToken, kind: 'question', target: id })
+      assert.equal((await invoke('discard_draft', { token: draftToken, kind: 'question', target: id })).error?.kind, 'conflict')
+    }
+    assert.ok(!(await call('list_drafts')).some(({ id }) => id === draftToken.id))
+  }
+  await rejectLegacyConsumption(questionId, legacyRevision.id)
+  await rejectLegacyConsumption('exact-new-draft', null, { ...location, source_key: '3' })
+  const forged = { ...exactDraft, original_score: { state: 'historical_positive', stored_points: 999 } }
+  assert.equal((await invoke('save_exact_question', {
+    questionId, expectedCurrent: legacyRevision.id, contentJson: JSON.stringify(forged),
+  })).error?.kind, 'invalid_content')
+  assert.equal((await invoke('save_exact_question', {
+    questionId: 'invented-history', newSubject: 'math',
+    contentJson: JSON.stringify({ ...forged, original_score: { state: 'historical_zero' } }),
+  })).error?.kind, 'invalid_content')
+  assert.equal((await invoke('put_draft', { draft: {
+    token: { id: randomUUID(), sequence: 1 }, object_type: 'question', object_id: questionId,
+    base_revision: legacyRevision.id, attachments: exactDraft.attachments.map(({ id }) => id), payload: { content: forged },
+  } })).error?.kind, 'invalid_content')
+  console.log('PASS Windows v3 draft IPC: legacy append/create rejected, revisions/drafts/attachments preserved, exact payload/subject/source bound, stale/replay rejected, explicit discard accepted')
+  async function assertFrozen() {
+    await until(() => evaluate("document.querySelector('[aria-label=精确试题编辑区]')?.inert"), 'editor frozen')
+    assert.equal(await evaluate(`(() => {
+      const area = document.querySelector('[aria-label=精确试题编辑区]')
+      const editor = area.querySelector('[aria-label=题目内容]')
+      const type = area.querySelector('[aria-label=精确题型]')
+      type.focus()
+      const fieldsDisabled = [...area.querySelectorAll('input,select,button,textarea')].every(node => node.matches(':disabled'))
+      return fieldsDisabled && editor.contentEditable === 'false' && document.activeElement !== type
+        && [...document.querySelectorAll('nav.workspace-switch button')].every(node => node.disabled)
+    })()`), true)
+  }
   const fill = (label, value, select = false) => until(() => evaluate(`(() => {
     const field = document.querySelector('[aria-label=' + JSON.stringify(${JSON.stringify(label)}) + ']')
     if (!field) return false
@@ -54,6 +130,7 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
     await click('精确分值编辑')
     await fill('试题 ID', questionId)
     await click('读取精确编辑')
+    await assertFrozen()
     await until(() => evaluate("document.body.innerText.includes('已读取修订')"), 'load current exact editor')
   }
   const content = async () => (await call('current_exact_revision', { questionId })).content
@@ -69,8 +146,10 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
     核对依据: 'Original synthetic rubric', 核对日期: '2024-02-29', 核对方式: 'Fixture inspection',
   })) await fill('整题' + label, value)
   await click('保存精确修订')
+  await assertFrozen()
   const original = await verifyValue(750)
   await until(() => evaluate("document.body.innerText.includes('已保存精确修订')"), 'saved UI status')
+  assert.equal(await evaluate("[...document.querySelectorAll('button')].find(button => button.textContent === '保存精确修订').disabled"), true)
   assert.equal(original.source_snapshot[0].sha256, file.sha256)
   assert.equal(original.content.attachments.length, legacyContent.attachments.length)
   await stop()
@@ -82,7 +161,16 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
   assert.deepEqual((await call('read_exact_revision', { revisionId: original.id })).source_snapshot, original.source_snapshot)
   await open()
   await fill('整题分值', '12.5')
+  await fill('整题PDF 版本 ID', 'missing-fixture-file')
   await click('保存精确修订')
+  await assertFrozen()
+  await until(() => evaluate("!document.querySelector('[aria-label=精确试题编辑区]').inert && !!document.querySelector('main [role=alert]')"), 'failed save enabled')
+  assert.equal(await evaluate("document.querySelector('[aria-label=整题分值]').value"), '12.5')
+  assert.equal(await evaluate(`document.querySelector('[aria-label="整题PDF 版本 ID"]').value`), 'missing-fixture-file')
+  assert.equal((await content()).original_score.score_units, 750)
+  await fill('整题PDF 版本 ID', file.id)
+  await click('保存精确修订')
+  await assertFrozen()
   const newer = await verifyValue(1250)
   assert.equal(newer.base_revision_id, original.id)
   assert.notDeepEqual(newer.source_snapshot, original.source_snapshot)
@@ -99,35 +187,63 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
   const drafts = await call('list_drafts')
   const saved = await Promise.all(drafts.filter((draft) => draft.object_id === questionId).map((draft) => call('load_draft', { id: draft.id })))
   assert.ok(saved.some((draft) => draft.content?.original_score?.score_units === 25))
-  await stop(true)
-  await start()
-  await click('数据管理')
-  await until(() => evaluate(`(() => {
-    const button = [...document.querySelectorAll('button')].find(button => button.textContent.startsWith('草稿恢复'))
-    if (!button) return false
-    button.click()
-    return true
-  })()`), 'draft list')
-  const currentDrafts = await call('list_drafts')
-  for (const draft of currentDrafts.filter((entry) => entry.object_id === questionId)) {
-    const payload = await call('load_draft', { id: draft.id })
-    if (payload.content?.original_score?.score_units !== 25) continue
+  await fill('整题分值', '0.251')
+  await until(() => evaluate("document.body.innerText.includes('当前输入未通过校验')"), 'invalid fractional precision blocked')
+  assert.equal(await evaluate("document.querySelector('[aria-label=整题分值]').value"), '0.251')
+  assert.equal(await evaluate("[...document.querySelectorAll('button')].find(button => button.textContent === '保存精确修订').disabled"), true)
+  assert.equal((await content()).original_score.score_units, 1250)
+  assert.equal((await call('load_draft', { id: drafts.find(({ object_id }) => object_id === questionId).id })).content.original_score.score_units, 25)
+  await fill('整题分值', '0.25')
+  async function restoreDraft() {
+    await start()
+    await click('数据管理')
     await until(() => evaluate(`(() => {
-      const row = [...document.querySelectorAll('[data-draft-id]')].find(row => row.dataset.draftId === ${JSON.stringify(draft.id)})
-      const button = row && [...row.querySelectorAll('button')].find(button => button.textContent.trim() === '恢复草稿')
+      const button = [...document.querySelectorAll('button')].find(button => button.textContent.startsWith('草稿恢复'))
       if (!button) return false
       button.click()
       return true
-    })()`), 'restore precise draft')
-    break
+    })()`), 'draft list')
+    const currentDrafts = await call('list_drafts')
+    for (const draft of currentDrafts.filter((entry) => entry.object_id === questionId)) {
+      const payload = await call('load_draft', { id: draft.id })
+      if (payload.content?.original_score?.score_units !== 25) continue
+      await until(() => evaluate(`(() => {
+        const row = [...document.querySelectorAll('[data-draft-id]')].find(row => row.dataset.draftId === ${JSON.stringify(draft.id)})
+        const button = row && [...row.querySelectorAll('button')].find(button => button.textContent.trim() === '恢复草稿')
+        if (!button) return false
+        button.click()
+        return true
+      })()`), 'restore precise draft')
+      break
+    }
+    await until(() => evaluate("document.querySelector('[aria-label=整题分值]')?.value === '0.25'"), 'recovered draft 0.25')
   }
-  await until(() => evaluate("document.querySelector('[aria-label=整题分值]')?.value === '0.25'"), 'recovered draft 0.25')
+  requestClose()
+  await click('保留草稿并离开')
+  await stop(false, () => {})
+  await restoreDraft()
+  assert.equal((await content()).original_score.score_units, 1250)
+  await until(() => evaluate("document.body.innerText.includes('草稿已安全保存')"), 'restored draft durable')
+  await stop(true)
+  await restoreDraft()
+  console.log('PASS Windows v3 editor: delayed IPC freezes loading/saving and navigation, failed save keeps edits, successful save clears dirty, normally closed and forcibly closed exact drafts recover')
   await click('保存精确修订')
   const submitted = await verifyValue(25)
+  const review = { reviewer: 'Synthetic Windows test operator', checked_on: '2024-02-29',
+    evidence: 'Synthetic test case with explicit answer content', verdict: 'passed' }
+  assert.equal((await invoke('record_revision_review', { revisionId: submitted.id, input: review })).error?.kind, 'invalid_content')
+  const complete = await call('save_exact_question', { questionId, expectedCurrent: submitted.id,
+    contentJson: JSON.stringify({ ...submitted.content, answer: {
+      type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'SYNTHETIC REVIEWED ANSWER' }] }],
+    } }) })
+  assert.equal((await call('record_revision_review', { revisionId: complete.id, input: review })).review_status, 'passed')
+  const next = await call('save_exact_question', { questionId, expectedCurrent: complete.id, contentJson: JSON.stringify(complete.content) })
+  assert.equal((await call('revision_review', { revisionId: next.id })).review_status, 'unreviewed')
+  assert.equal((await call('revision_review', { revisionId: complete.id })).review_status, 'passed')
   assert.equal((await append(newer.content)).error?.kind, 'conflict')
   assert.equal((await invoke('save_exact_question', {
-    questionId, expectedCurrent: submitted.id,
-    contentJson: JSON.stringify({ ...submitted.content, source_snapshot: original.source_snapshot }),
+    questionId, expectedCurrent: next.id,
+    contentJson: JSON.stringify({ ...next.content, source_snapshot: original.source_snapshot }),
   })).error?.kind, 'invalid_content')
   const v2 = JSON.parse(readFileSync(new URL('./dev013-table.json', import.meta.url), 'utf8'))
   const table = await call('create_question', { questionId: 'legacy-v2', subjectId: 'math', contentJson: JSON.stringify(v2) })
@@ -144,5 +260,51 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
       parts: [{ id: 'a', prompt: exactTable.stem, original_score: { state: 'unknown' } }], parts_cover_total: true }),
   })
   assert.equal((await call('read_exact_revision', { revisionId: zero.id })).content.original_score.state, 'known_zero')
+  await verifyExactComposition({ call, invoke, file, location, evidence, zero,
+    legacyRevision, legacyTable: table, outputDir, libraryDir })
+  const pointId = 'score-v4-knowledge'
+  await call('create_knowledge', { id: pointId, subjectId: 'math', title: 'Synthetic score knowledge', sortOrder: 0 })
+  const folders = await call('favorite_collections')
+  await call('change_favorites', { command: { action: 'add', collection: folders[0].id,
+    targets: [{ kind: 'question', id: questionId }] } })
+  await click('试题检索')
+  await fill('题干关键词', 'Original synthetic migration fixture')
+  await click('搜索试题')
+  await until(() => evaluate(`(() => {
+    const button = document.querySelector('[data-search-question-id="score-upgrade-test"]')
+    if (!button || button.disabled) return false
+    button.click()
+    return true
+  })()`), 'exact search result')
+  await click('打开完整试题')
+  await until(() => evaluate("document.querySelector('main > h1')?.textContent === '精确分值编辑' && document.body.innerText.includes('已读取修订')"), 'exact navigation from search')
+  await click('阅读当前修订')
+  await until(() => evaluate("document.body.innerText.includes('SYNTHETIC REVIEWED ANSWER')"), 'read exact content and answer')
+  await until(() => evaluate("!![...document.querySelectorAll('[aria-label=关联知识点] option')].find(option => option.value === 'score-v4-knowledge')"), 'knowledge choices ready')
+  await fill('关联知识点', pointId, true)
+  await click('添加关联')
+  await until(() => evaluate("document.body.innerText.includes('已关联知识点')"), 'link knowledge from exact revision')
+  assert.equal((await call('question_knowledge_links', { questionId }))[0].knowledge_id, pointId)
+  await click('我的收藏')
+  await click('打开题目')
+  await until(() => evaluate("document.querySelector('main > h1')?.textContent === '精确分值编辑' && document.body.innerText.includes('已读取修订')"), 'exact navigation from favorites')
+  await until(() => evaluate(`(() => {
+    const button = [...document.querySelectorAll('.paper-sources button')].find(node => node.textContent.startsWith('查看原卷'))
+    if (!button || button.disabled) return false
+    button.click()
+    return true
+  })()`), 'navigate to linked original')
+  await click('打印原卷')
+  await until(() => evaluate("[...document.querySelectorAll('dialog[open] button')].some(node => node.textContent === '打开系统打印' && node.disabled)"), 'source print requires preparation')
+  assert.ok((await invoke('show_source_print_dialog', { fileId: file.id, first: 1, last: 1 })).error)
+  await click('准备打印页面')
+  await until(() => evaluate("document.body.innerText.includes('已准备第 1 至 1 页')"), 'source print prepared')
+  await fill('结束页', '0')
+  await until(() => evaluate("!document.querySelector('.source-print-pages') && [...document.querySelectorAll('dialog[open] button')].some(node => node.textContent === '打开系统打印' && node.disabled)"), 'changing the range invalidates preparation')
+  await click('关闭打印')
+  assert.equal((await call('open_region_question', { fileId: file.id, sourceKey: '1', ordinal: 0 })).current_revision_id, next.id)
+  await click('返回试题')
+  await until(() => evaluate("document.querySelector('main > h1')?.textContent === '精确分值编辑' && document.body.innerText.includes('已读取修订')"), 'return from original to exact question')
+  console.log('PASS Windows v3 compatibility: exact search/favorites/source navigation, knowledge association, history read, source readiness invalidation, review completeness and revision isolation')
   console.log('PASS Windows v3: 7.5 and 12.5 UI save, immutable source survives region correction, forced-exit draft restores and submits 0.25, v1/v2 and v3 tables, unknown and true zero, invalid IPC rejected')
 }

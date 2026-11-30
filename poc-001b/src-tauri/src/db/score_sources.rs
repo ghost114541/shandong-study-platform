@@ -16,6 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct ExactRevision {
     pub id: i64,
     pub question_id: String,
+    pub subject_id: String,
     pub base_revision_id: Option<i64>,
     pub scope: Scope,
     pub content: ExactRevisionContent,
@@ -81,6 +82,43 @@ fn evidence_items(content: &ExactRevisionContent) -> Result<BTreeMap<(&str, u32)
     Ok(items)
 }
 
+pub(super) fn validate_historical_scores(
+    db: &Connection,
+    question: &str,
+    base: Option<i64>,
+    content: &ExactRevisionContent,
+) -> Result<()> {
+    let is_historical = |score: &OriginalScore| matches!(score,
+        OriginalScore::HistoricalPositive { .. } | OriginalScore::HistoricalZero);
+    if !is_historical(&content.original_score)
+        && !content.parts.iter().any(|part| is_historical(&part.original_score))
+    {
+        return Ok(());
+    }
+
+    let json: Option<String> = db.query_row(
+        "WITH RECURSIVE ancestry(id, base, version, body) AS (
+           SELECT id, base_revision_id, content_version, content_json FROM question_revision
+             WHERE id=?1 AND question_id=?2
+           UNION ALL
+           SELECT q.id, q.base_revision_id, q.content_version, q.content_json
+             FROM question_revision q JOIN ancestry a ON q.id=a.base
+             WHERE q.question_id=?2 AND q.id<a.id AND a.version=3
+         ) SELECT body FROM ancestry WHERE version IN (1,2) LIMIT 1",
+        params![base, question], |row| row.get(0),
+    ).optional()?;
+    let problem = || invalid("历史待核分值必须与同一试题历史修订的对应原始值一致。");
+    let original = super::RevisionContent::from_json(&json.ok_or_else(problem)?)?;
+    let matches = |score: &OriginalScore, points: Option<u32>| !is_historical(score)
+        || points.is_some_and(|points| *score == OriginalScore::from_legacy(points));
+    if !matches(&content.original_score, Some(original.score)) || content.parts.iter().any(|part| {
+        !matches(&part.original_score, original.parts.iter().find(|old| old.id == part.id).map(|old| old.score))
+    }) {
+        return Err(problem());
+    }
+    Ok(())
+}
+
 fn bind_sources(
     db: &Connection,
     store: &AttachmentStore,
@@ -136,7 +174,7 @@ fn bind_sources(
 }
 
 impl Database {
-    fn require_exact_schema(&self) -> Result<()> {
+    pub(super) fn require_exact_schema(&self) -> Result<()> {
         if self.schema_version()? != 10 {
             return Err(DbError::new(
                 ErrorKind::IncompatibleDatabase,
@@ -177,6 +215,8 @@ impl Database {
             }
             checked_user_base(&tx, question, expected_current)?;
         }
+        let subject_id = tx.query_row("SELECT subject_id FROM question WHERE id=?1", [question], |row| row.get(0))?;
+        validate_historical_scores(&tx, question, expected_current, content)?;
         let source_snapshot = bind_sources(&tx, &self.attachment_store, question, content)?;
         for attachment in &content.attachments {
             self.attachment_store.verify_declaration(&tx, attachment)?;
@@ -216,25 +256,15 @@ impl Database {
             )?;
         }
         if let Some(token) = draft {
-            let saved = tx.query_row(
-                "SELECT payload_json FROM edit_draft
-                 WHERE id=?1 AND sequence=?2 AND object_type='question' AND object_id=?3
-                   AND state='active' AND base_revision IS ?4",
-                params![token.id, token.sequence, question, expected_current],
-                |row| row.get::<_, String>(0),
-            ).optional()?;
-            let saved_content = saved.as_deref().and_then(|json| serde_json::from_str::<Value>(json).ok())
-                .and_then(|mut payload| payload.as_object_mut()?.remove("content"))
-                .and_then(|value| serde_json::from_value::<ExactRevisionContent>(value).ok());
-            if saved_content.as_ref() != Some(content) {
-                return Err(DbError::new(ErrorKind::Conflict, "精确草稿已改变，请重新打开并保存。"));
-            }
-            super::drafts::close_draft(&tx, token, "question", question)?;
+            super::drafts::close_exact_question_draft(
+                &tx, token, question, expected_current, new_subject, source, content,
+            )?;
         }
         tx.commit()?;
         Ok(ExactRevision {
             id,
             question_id: question.into(),
+            subject_id,
             base_revision_id: expected_current,
             scope: Scope::User,
             content: content.clone(),
@@ -264,68 +294,80 @@ impl Database {
     pub fn read_exact_revision(&self, revision_id: i64) -> Result<ExactRevision> {
         self.require_exact_schema()?;
         let tx = self.connection.unchecked_transaction()?;
-        let (question_id, base_revision_id, scope, version, json): (String, Option<i64>, String, u32, String) = tx.query_row(
-            "SELECT question_id,base_revision_id,scope,content_version,content_json FROM question_revision WHERE id=?1",
-            [revision_id], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?,row.get(4)?)),
-        ).optional()?.ok_or_else(|| DbError::new(ErrorKind::Missing, "试题修订不存在。"))?;
-        if version != EXACT_CONTENT_VERSION {
-            return Err(DbError::new(
-                ErrorKind::UnsupportedContent,
-                "该修订未登记精确分值内容。",
-            ));
-        }
-        let mut payload: Value = serde_json::from_str(&json).map_err(|_| corrupt())?;
-        let bound = payload
-            .as_object_mut()
-            .and_then(|object| object.remove("source_snapshot"))
-            .ok_or_else(corrupt)?;
-        let source_snapshot: Vec<BoundSource> =
-            serde_json::from_value(bound).map_err(|_| corrupt())?;
-        let content = ExactRevisionContent::from_json(&payload.to_string())?;
-        let expected = evidence_items(&content)?;
-        let mut observed = BTreeSet::new();
-        let mut files = BTreeMap::new();
-        for bound in &source_snapshot {
-            let key = (bound.paper_file_id.as_str(), bound.page);
-            let evidence = expected.get(&key).ok_or_else(corrupt)?;
-            if !observed.insert(key)
-                || evidence.paper_id != bound.paper_id
-                || bound.occurrences.is_empty()
-            {
-                return Err(corrupt());
-            }
-            let file = match files.entry(key.0) {
-                std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
-                std::collections::btree_map::Entry::Vacant(entry) => {
-                    entry.insert(read_registered_pdf(&tx, &self.attachment_store, key.0)?.0)
-                }
-            };
-            if file.role != "original"
-                || file.paper_id != bound.paper_id
-                || file.sha256 != bound.sha256
-                || !(1..=file.page_count).contains(&bound.page)
-                || bound.occurrences.iter().any(|entry| {
-                    let [x0, y0, x1, y1] = entry.region.rect;
-                    entry.source_key.trim().is_empty()
-                        || entry.ordinal >= 64
-                        || entry.region.page_index != bound.page - 1
-                        || !(0.0 <= x0 && x0 < x1 && x1 <= 1.0 && 0.0 <= y0 && y0 < y1 && y1 <= 1.0)
-                })
-            {
-                return Err(corrupt());
-            }
-        }
-        if observed.len() != expected.len() {
+        let revision = read_exact_revision(&tx, &self.attachment_store, revision_id)?;
+        tx.commit()?;
+        Ok(revision)
+    }
+}
+
+pub(super) fn read_exact_revision(
+    db: &Connection,
+    store: &AttachmentStore,
+    revision_id: i64,
+) -> Result<ExactRevision> {
+    let (question_id, subject_id, base_revision_id, scope, version, json): (String, String, Option<i64>, String, u32, String) = db.query_row(
+        "SELECT question_id,subject_id,base_revision_id,scope,content_version,content_json
+         FROM question_revision JOIN question ON question.id=question_revision.question_id WHERE question_revision.id=?1",
+        [revision_id], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?,row.get(4)?,row.get(5)?)),
+    ).optional()?.ok_or_else(|| DbError::new(ErrorKind::Missing, "试题修订不存在。"))?;
+    if version != EXACT_CONTENT_VERSION {
+        return Err(DbError::new(
+            ErrorKind::UnsupportedContent,
+            "该修订未登记精确分值内容。",
+        ));
+    }
+    let mut payload: Value = serde_json::from_str(&json).map_err(|_| corrupt())?;
+    let bound = payload
+        .as_object_mut()
+        .and_then(|object| object.remove("source_snapshot"))
+        .ok_or_else(corrupt)?;
+    let source_snapshot: Vec<BoundSource> =
+        serde_json::from_value(bound).map_err(|_| corrupt())?;
+    let content = ExactRevisionContent::from_json(&payload.to_string())?;
+    validate_historical_scores(db, &question_id, base_revision_id, &content)?;
+    let expected = evidence_items(&content)?;
+    let mut observed = BTreeSet::new();
+    let mut files = BTreeMap::new();
+    for bound in &source_snapshot {
+        let key = (bound.paper_file_id.as_str(), bound.page);
+        let evidence = expected.get(&key).ok_or_else(corrupt)?;
+        if !observed.insert(key)
+            || evidence.paper_id != bound.paper_id
+            || bound.occurrences.is_empty()
+        {
             return Err(corrupt());
         }
-        tx.commit()?;
-        Ok(ExactRevision {
-            id: revision_id,
-            question_id,
-            base_revision_id,
-            scope: super::questions::decode_scope(&scope)?,
-            content,
-            source_snapshot,
-        })
+        let file = match files.entry(key.0) {
+            std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                entry.insert(read_registered_pdf(db, store, key.0)?.0)
+            }
+        };
+        if file.role != "original"
+            || file.paper_id != bound.paper_id
+            || file.sha256 != bound.sha256
+            || !(1..=file.page_count).contains(&bound.page)
+            || bound.occurrences.iter().any(|entry| {
+                let [x0, y0, x1, y1] = entry.region.rect;
+                entry.source_key.trim().is_empty()
+                    || entry.ordinal >= 64
+                    || entry.region.page_index != bound.page - 1
+                    || !(0.0 <= x0 && x0 < x1 && x1 <= 1.0 && 0.0 <= y0 && y0 < y1 && y1 <= 1.0)
+            })
+        {
+            return Err(corrupt());
+        }
     }
+    if observed.len() != expected.len() {
+        return Err(corrupt());
+    }
+    Ok(ExactRevision {
+        id: revision_id,
+        question_id,
+        subject_id,
+        base_revision_id,
+        scope: super::questions::decode_scope(&scope)?,
+        content,
+        source_snapshot,
+    })
 }
