@@ -1,6 +1,6 @@
 # CONTENT-004-SCORE-01B 精确分值
 
-**PARTIAL**。已重测小问分值的双端模型修复，新增不可变修订的后端 PDF 来源绑定及 Schema 9 备份恢复到合成 Schema 10 候选的测试。应用仍使用 Schema 9。正式业务接入、安全切换、15 道真实题勘误及跨版本实测待完成。
+**PARTIAL**。数据管理已接入显式隔离升级并支持重新启动后识别 Schema 10。普通 Schema 9 启动和预检仍保留原版本。正式 v3 修订写入、精确草稿、不可变来源快照、15 道真实题勘误与跨版本实测待完成。
 
 [本轮部分交接](CONTENT-004_SCORE_01B_REPORT.md) · [50 项验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)
 

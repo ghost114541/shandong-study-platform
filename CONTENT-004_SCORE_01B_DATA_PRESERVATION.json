@@ -1,6 +1,18 @@
 {
   "status": "PARTIAL",
-  "scope": "synthetic migration candidate and read-only archive SHA-256 verification",
+  "scope": "synthetic controlled upgrade; historical archive SHA-256 evidence retained",
+  "controlled_upgrade_checkpoint": {
+    "private_library_accessed": false,
+    "synthetic_schema9_archive_verified": true,
+    "synthetic_interrupted_candidates_left_legacy_readable": true,
+    "synthetic_schema10_backup_roundtrip_database_layer": true,
+    "native_synthetic_schema_transition": [9, 10, 9],
+    "matched_business_tables_excluding_migration_log": 42,
+    "matched_registered_resources": 1,
+    "migration_log_rows_added": 1,
+    "native_legacy_revision_and_draft_and_fixed_reference_verified": true,
+    "real_question_corrections": 0
+  },
   "archived_hashes_matched": {
     "CONTENT-004-SCORE-01A.knowbackup": "17ed46cca8035122c5d8d0cf4aa66d87ca4a35a877564fd333db4e9ed1d35a13",
     "CONTENT-004-D-FINAL.knowbackup": "460af6bb09c3539f9e30e0f895047fb5d0a744024e9f315ebbb95aa954ce463c",

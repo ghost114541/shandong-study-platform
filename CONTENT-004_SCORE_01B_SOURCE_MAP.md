@@ -1,5 +1,43 @@
 # SCORE-01B 源码及测试版本
 
+## 受控升级检查点
+
+本机测试和构建源码 `5931fe00f4055553db194d76ccbde4c9ed4ccc9d`，续做基线 `3d2376d977fe5cc07cd1141249d6bd51c9185071`。测试之后只更新了公开交接文档。两个 Windows 应用均以 Release 模式和内嵌前端协议构建。启动验证使用独立应用标识。
+
+| 执行文件 | SHA-256 | 本轮状态 |
+| --- | --- | --- |
+| Rust 库测试 EXE | `74a295a4bfc3379d567a0790b8229af238d273c9945b4b954adc97eb0a6b5a5a` | 已执行 |
+| Rust 应用测试 EXE | `a9c933f35dfd5466d4c8ec65df4668da42ef43f2ed34eb3ad7074a53dbed6b9f` | 已执行 |
+| 隔离标识 Windows EXE | `e01547feb37f3b19cfef288b95b6d0ed59e31d27dc4a22a8eb3330a5d4b1038d` | 已执行 |
+| 默认标识 Windows Release 模式 EXE | `c5590434a6745ce1564b700b219b4e8bfc7a804736d5779e28bdf4e8b9c2e4f3` | 已编译，未启动 |
+
+| 文件 | Git blob | Windows 工作区 SHA-256 | 本轮状态 |
+| --- | --- | --- | --- |
+| `poc-001b/scripts/content002_trace_audit.py` | `ac51d50e08f64ee2572a47145622cc93a4598f3f` | `8d5a404335796f873866d22309b028be8a95ab76bbe7c91d167f1df1e10af8de` | 已执行或由本轮脚本载入 |
+| `poc-001b/scripts/content003_trace.py` | `918de66608bb6b607165165b50aaac46a8fb13bb` | `4efc5cefb2c68c14f251bfc715ed84700ff308fcd261cac4c3afdba644089025` | 已执行或由本轮脚本载入 |
+| `poc-001b/scripts/content004_stable_snapshot.py` | `4184c0446b5da548afb7381bf7bb880a42f9f608` | `6d93ad670936801712905dadbca80bf32fc0a89e8635ddba1265b3b145b92b57` | 已执行或由本轮脚本载入 |
+| `poc-001b/src-tauri/migrations/0010_exact_scores.sql` | `d40b12ca9d9ba70b7f9708234b4a019df3d53942` | `c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722` | 构建、测试源码或夹具 |
+| `poc-001b/src-tauri/src/db/backup.rs` | `acf740d70afb75cfecb600a518111442cce835ce` | `458063d892ea0e45a2e86b0054f58f02628e037b4695355c9d18c5535ef288cd` | 构建、测试源码或夹具 |
+| `poc-001b/src-tauri/src/db/migrations.rs` | `9e447591fa5e567cd0e161aff204b03397bd5685` | `0835ce8b5ec3777ff275c8f100d0d4cc29328f766b88da536ad54adf28012753` | 构建、测试源码或夹具 |
+| `poc-001b/src-tauri/src/db/protection_tests.rs` | `7952a4eedadda73639fb0060d4d0662dcb5328b0` | `5bb48120cd8051d0345e88b1982861cda98719f3a6bcba568aa912083655eb15` | 构建、测试源码或夹具 |
+| `poc-001b/src-tauri/src/library_root.rs` | `aaf4b903bd3b94ff5fac984d29644ebdbebfacf0` | `aefcc493acf41894a5ba73230d191c3ebac1f5e5043acd2c27d23ff5a95cd836` | 构建、测试源码或夹具 |
+| `poc-001b/src-tauri/src/main.rs` | `9c4fcae2761f66bf562fd1889e242e8b9ea4a8ba` | `a0cc72b01854e44716b9105e63533faabb43608c6a03565dee1e0f5770f2dee9` | 构建、测试源码或夹具 |
+| `poc-001b/src-tauri/src/protection_ipc.rs` | `d2128166dd3977ab5952542fa562d8c0d04f330b` | `d61c8e8b04817c8b8fadfe97ec11a3a2db6920fadb64b4356ece5fc6da7ec33a` | 构建、测试源码或夹具 |
+| `poc-001b/src/data-management.tsx` | `7e9e2cf8f0098a93bbaef2d5b69f516fca7d1fb8` | `d129095cb9d256bd7cd26e77611cb0ff82e8160983b4b217b9ec27e9191a14f8` | 构建、测试源码或夹具 |
+| `poc-001b/src/data-protection-api.ts` | `353960dbe9a46f604ddde527be04f093732885c2` | `133ef068f968274c96b38bf6b9be9b8a3719c05e63ea129d1aea4c06fe1150bd` | 构建、测试源码或夹具 |
+| `poc-001b/tests/dev013-table.test.ts` | `7699e524949bbf81d2320a3865454b7ee61f3363` | `d40daff56c4e9cb4f533a7ce12b780f0d83331898e51a87fb2a580dfee83d4f7` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/exact-score-part-cases.json` | `1a7534a16646c8ac1b2f2a6a718ee0bfd65f002d` | `a86636bc7cfe7b6e07bf5653d6342f39c824a5ba835ac6ccfbf7d38a523f1285` | 构建、测试源码或夹具 |
+| `poc-001b/tests/exact-score.test.ts` | `5c659ec4f58d83f30913b20edac379c26e75031a` | `a437101fd747e12813b9074f7315fdd7c55d5af3ce5aba05ed91bb5639f708b0` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/latest-read.test.ts` | `2349e625d20bb6ef18e09ddb00f342bcffe79266` | `1e414f61bbedce6c4a2caf370cb848c6083857fa21ffb83b7030f323cb899299` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/macos-app-check.py` | `d5002b0243432777f7ae98030ff61da3ee36e940` | `b0db17217b94fac270acf006aabb72f382cd0af7566cdf78281a67ef4f7c34a3` | 未执行 |
+| `poc-001b/tests/model.test.ts` | `886e97bfbb170f2ab61c0cafbccfa178a323bf40` | `f2503ef04635f077c0b9bae2ca2a6dc2036dfd0ac50bb1a0d25d3009ae5500e8` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/pdf-geometry.test.ts` | `5f00da431216570fe5531c84e155c63ef1a667da` | `07a68676078e21547e235b2ba744ba07043ab6cd38c30bf6128bf42248e957d8` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/revision-contract.test.ts` | `b54d59e6d319b05ce0daa5eb074f98246f5f53b7` | `f953651ecbd9457161a2abb666d52e81347dc68ce8c4ab7a06036adbba8b282f` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/score-input.test.ts` | `1608e5285771d7e1e6af7a14a57f09a7f0cd95ca` | `9125ea827f97f2de7d759d7b5eca5527fbf0e7e5620ced8c9985a00b391cc8be` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/windows-exact-schema-preservation.py` | `9e9b73b2aeda24bf19ca994bd76660b852692a7d` | `a10913a22a788ce7398d9bb277f39999f23dda0037df8cfd369eebc624e23e1f` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/windows-exact-schema-upgrade.mjs` | `dccfca199c54143eeeddc25908afff9fa088a491` | `c57cafb204ecba7483ad1d283034a5644f30b082ccaf9ca70fbb92abc981ac6b` | 已执行或由本轮脚本载入 |
+| `poc-001b/tests/windows-knowledge.mjs` | `2648a485174098a02dd158ba6150005ef5191fc7` | `4ead19bf876bf3442eea5a76f1d226035441e233959dba9b6a94f4a3cf664bbc` | 未执行 |
+
 ## 独立复审后续做
 
 源代码提交 `38766ac8e3f9fb00c8083064332ab0b14ec49cc8`。续做基线 `8ba6d626c91f63467088793be0951ed46e921bc3`。文档提交未修改业务源码或测试。

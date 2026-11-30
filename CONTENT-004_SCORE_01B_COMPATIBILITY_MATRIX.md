@@ -1,5 +1,7 @@
 # CONTENT-004-SCORE-01B 验收矩阵
 
+专项风险 **SCORE-B-P1-03 OPEN**。源区域更正后旧修订独立核验、旧固定组卷保全、证据资源缺失和篡改拒绝，以及资源包证据往返尚未验收。
+
 状态 **PARTIAL**。模型项的通过范围限于下表所述合成验证。
 
 | 编号 | 项目 | 状态 | 证据或差额 |
@@ -18,13 +20,13 @@
 | SCORE-B-T12 | 部分未知小问 | PARTIAL | 原检查点 PASS 撤回。SCORE-B-P1-01 已通过新双端回归，涵盖未知的两种顺序、已知零、工程上限及非累加明细。正式编辑、存取和输出待实测。 |
 | SCORE-B-T13 | 计分权威来源 | PARTIAL | 模型和只读历史投影已定义。实际精确固定快照与输出一致性待实现。 |
 | SCORE-B-T14 | 内容 v3 | PARTIAL | 两端独立 v3 验证通过，保留表格。正式存取、IPC 和交换待接入。 |
-| SCORE-B-T15 | Schema 10 | PARTIAL | Schema 9 备份恢复至独立合成候选后迁移至 10 并核对草稿、固定引用与资源。应用启动仍登记 Schema 9。 |
-| SCORE-B-T16 | 迁移失败 | PARTIAL | 合成事务 DDL 后回滚，合成候选资源篡改在迁移前被拒绝。复制、磁盘与生产切换故障待测。 |
-| SCORE-B-T17 | 并发及指针切换 | NOT TESTED | 旧路径基线回归通过，Schema 10 隔离切换待接入和注入。 |
+| SCORE-B-T15 | Schema 10 | PARTIAL | 显式隔离升级及启用已在 Windows 合成库实测。普通 Schema 9 启动维持原版本。真实库仍待验。 |
+| SCORE-B-T16 | 迁移失败 | PARTIAL | 解包及迁移前后中断、坏资源拒绝、DDL 回滚和错误状态保留旧库实测。物理磁盘耗尽与真实库待测。 |
+| SCORE-B-T17 | 并发及指针切换 | PARTIAL | 同配置锁、既有指针终止、Windows 候选切换与回退通过。新路径完整进程终止矩阵待测。 |
 | SCORE-B-T18 | 不可变旧修订 | NOT TESTED | 合成 JSON 字节保全验证通过。真实 765 条待验。 |
 | SCORE-B-T19 | 旧固定组卷 | NOT TESTED | 真实 38 条引用和历史快照待验。 |
 | SCORE-B-T20 | 精确草稿 | PARTIAL | 独立载荷校验具备。自动保存、版本化数据库记录及恢复待接入。 |
-| SCORE-B-T21 | 旧草稿 | NOT TESTED | 基线自动化通过，真实未提交草稿迁移及恢复待验。 |
+| SCORE-B-T21 | 旧草稿 | PARTIAL | Windows 合成旧未提交草稿迁移后由实际 IPC 读取。真实草稿待验。 |
 | SCORE-B-T22 | 自定义赋分 | PARTIAL | Rust 类型定义独立来源。产品快照与实际组卷待接入。 |
 | SCORE-B-T23 | 未知计分输出 | NOT TESTED | 模型区分未知。精确正式输出未接入。 |
 | SCORE-B-T24 | 确认绑定 | NOT TESTED | 旧整数确认回归通过。精确身份与双卷模式待实现。 |
@@ -38,19 +40,19 @@
 | SCORE-B-T32 | 旧版拒绝新资源包 | NOT TESTED | 待使用两款真实旧 EXE 和 v2 合成包。 |
 | SCORE-B-T33 | 旧版拒绝 Schema 10 | PARTIAL | 候选测试中旧迁移注册表拒绝。两款真实 EXE 尚待执行。 |
 | SCORE-B-T34 | 旧版拒绝新备份 | NOT TESTED | 待生成 Schema 10 v1 容器并实测旧客户端预检。 |
-| SCORE-B-T35 | 新版恢复旧备份 | PARTIAL | 现有 Schema 9 原生备份容器经 Rust 备份与恢复 API 在合成目录验证，独立候选升级至 10。应用入口与重启切换待测。 |
-| SCORE-B-T36 | 新版恢复新备份 | NOT TESTED | Schema 10 应用备份与重启切换未执行。 |
-| SCORE-B-T37 | 回退及再升级 | NOT TESTED | 迁移后完整新增数据往返待验证。 |
+| SCORE-B-T35 | 新版恢复旧备份 | PARTIAL | Windows 显式升级入口实际创建并恢复 Schema 9 备份并重启切换。真实旧备份待测。 |
+| SCORE-B-T36 | 新版恢复新备份 | PARTIAL | 数据库层合成 Schema 10 备份 v1 往返通过。精确数据和桌面备份重启待测。 |
+| SCORE-B-T37 | 回退及再升级 | PARTIAL | Windows 合成库由 10 回退至 9，保留独立 Schema 10 目录。重新启用和新增精确数据往返待验。 |
 | SCORE-B-T38 | 15 道已知问题题 | NOT TESTED | 0/15 生成 v3 勘误。 |
 | SCORE-B-T39 | 历史错误 18 分组卷 | NOT TESTED | 历史快照和成品在旧证据中留存，本轮待复验原卷状态、练习输出与新版组卷。 |
 | SCORE-B-T40 | 750 道逻辑题 | NOT TESTED | 750 是历史基线，新版隔离恢复后待验。 |
 | SCORE-B-T41 | 原 1,378 个资源 | NOT TESTED | 归档哈希匹配，待逐资源迁移校验。 |
 | SCORE-B-T42 | 新旧质量核对 | NOT TESTED | 暂无新真实修订及覆盖率重算。 |
 | SCORE-B-T43 | Schema 10 全库审计 | PARTIAL | 合成候选只读审核启用，真实及 v3 全库未执行。 |
-| SCORE-B-T44 | Windows 实际验收 | NOT TESTED | 本轮自动化和本机编译证据与 Windows 应用业务验收分开登记。 |
+| SCORE-B-T44 | Windows 实际验收 | PARTIAL | Windows 应用实际完成 9 → 10 → 9，重读旧修订、草稿和固定组卷。正式 v3 与真实数据业务验收待测。 |
 | SCORE-B-T45 | 稳定备份 | NOT TESTED | 新版实际采样、生成、恢复与重新输出待执行。 |
-| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮重新执行本机 Rust、TypeScript、Node 和 Python，另有双端 11 个小问场景。桌面业务回归仍待完成。 |
+| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮 Rust、TypeScript、Windows 原生及只读保全脚本通过。精确编辑、来源快照和输出正式业务回归待测。 |
 | SCORE-B-T47 | macOS 兼容 | BLOCKED | 当前仅 Windows，本轮 Apple Silicon 构建及实机业务验收待验证。 |
-| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 续做提交已登记本机实际 Rust 测试 EXE 与 Release 模式构建哈希。业务验收二进制待验证。 |
+| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 已登记原生隔离 EXE、默认标识构建、Rust 测试 EXE 和实际执行脚本 SHA-256。完整正式业务验收二进制待验证。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 公开差异限通用源码、合成测试及汇总。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 本轮只操作专项分支，未执行合并或发布。 |
