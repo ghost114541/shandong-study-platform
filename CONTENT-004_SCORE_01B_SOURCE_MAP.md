@@ -1,5 +1,83 @@
 # SCORE-01B 源码及测试版本
 
+## 精确固定组卷及正式输出检查点
+
+本轮业务测试源码 `25c94fe96db1645be744d3b9b3a7c87ff75c2c17`，继续实施起点 `4ea4ededa57faacb566416332c50c3934ff2e293`。12 点终止矩阵由 `5c176c6e9a576e15d723b74b198792f1d2d700ba` 构建，代码差异为后续修正的精确编辑页码传参。两个应用 EXE 均为 Windows x64 Release 模式，内嵌前端并使用各自独立应用标识。实际脚本、夹具及应用源码的 Git 原始字节与 Windows 工作区 SHA-256 如下。未修改 Schema 10 迁移脚本。
+
+| 实际执行文件 | SHA-256 |
+| --- | --- |
+| 隔离业务 Windows EXE | `8aee7b00ba2b7f9fb5946152fbabdc51908aac7c053f460e7a71f6f4095c2ae8` |
+| 隔离终止矩阵 Windows EXE | `6f8630a6693d4980a9f2e23ee5684f84547d8d83365c28d8b9b15a64d0b9e17d` |
+| Rust 库测试 EXE | `36dc29e99649134e98645eefb65aa89759488a67e982751b25c124e52c1071b4` |
+| Rust 应用测试 EXE | `119bc33eb5f1d1e35c6e8200188ab0b68933d25d6eb2024b64e665ca2d597a3c` |
+
+| 文件 | Git blob | Git 原始字节 SHA-256 | Windows 实际 SHA-256 |
+| --- | --- | --- | --- |
+| `poc-001b/src-tauri/Cargo.toml` | `185aaee1e1f90aebbe3150ce258e78f58c224e15` | `5ffa8a0b89968c0517e8e271467e56bcd57ab3958b8c78e5b67a2647295c0477` | `5ffa8a0b89968c0517e8e271467e56bcd57ab3958b8c78e5b67a2647295c0477` |
+| `poc-001b/src-tauri/migrations/0010_exact_scores.sql` | `d40b12ca9d9ba70b7f9708234b4a019df3d53942` | `c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722` | `c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722` |
+| `poc-001b/src-tauri/src/composition_export.rs` | `9bf950cc99c9e9df306f270d27fa5549cf783e2f` | `266c2e2febdaf238dd21ebd522519a8694ec91268c7958782f8f73c2dd553b35` | `266c2e2febdaf238dd21ebd522519a8694ec91268c7958782f8f73c2dd553b35` |
+| `poc-001b/src-tauri/src/composition_ipc.rs` | `ac5135834c634a555d88c816df5ff692701195a9` | `162ef52b97ccf5f7b47d1a1a4c77b66049d970cb34b2723202de6a89c12e87ff` | `162ef52b97ccf5f7b47d1a1a4c77b66049d970cb34b2723202de6a89c12e87ff` |
+| `poc-001b/src-tauri/src/db/content.rs` | `c46189f9bf1208643c280aba93ede34f270c3424` | `7ee434e8911f50a78b782c2c0f7d2ced3d06d1c2584c86b138839bbb0d4404ef` | `7ee434e8911f50a78b782c2c0f7d2ced3d06d1c2584c86b138839bbb0d4404ef` |
+| `poc-001b/src-tauri/src/db/drafts.rs` | `76d849321c6906acc423d04970100e0b378da40b` | `bc99a8b71810ea08754dab93a7be38058bf5bc117cf97a2c018acdcec3cd03d5` | `bc99a8b71810ea08754dab93a7be38058bf5bc117cf97a2c018acdcec3cd03d5` |
+| `poc-001b/src-tauri/src/db/exact_composition.rs` | `14dcb6853703c20e59d441b6766f28a757754465` | `287f5410edaeb1b36dcd9aff4b9af90b13875099873f37f4ec2c37b58a673b0a` | `287f5410edaeb1b36dcd9aff4b9af90b13875099873f37f4ec2c37b58a673b0a` |
+| `poc-001b/src-tauri/src/db/favorites.rs` | `17a331f2fc7a29be6b697e70f413c82ba06059a2` | `7393ab457276b28443bc9f7865d4580b6c899b1bcb7fb45546af90ee09114477` | `7393ab457276b28443bc9f7865d4580b6c899b1bcb7fb45546af90ee09114477` |
+| `poc-001b/src-tauri/src/db/mod.rs` | `3e04d1a33b2c92e6607cb4e9ddd5a34898726d06` | `070da8daf039c74101582335d8956f2bf2d39ee9e8e0a62e75f3885d7ba24c44` | `d0e60c4ccb5bc1382994da1f784941a1de9c10c8db9184c35ecb7de244628b72` |
+| `poc-001b/src-tauri/src/db/paper_composition.rs` | `37c26b5395aed2efb0d6e087537accc3ba213123` | `5f9fb85b515d6c4baa0b36019297d0c2bc71116a6f01f6876c6fc1fd2aaab1fe` | `b61070b4bc7d55acf481cb86e8b9a14519a43fd2e9e8055b32668df7a121a39a` |
+| `poc-001b/src-tauri/src/db/paper_files.rs` | `5115803d40192c6a473c26c1d9a9be47a2a8573f` | `329c3ab6fcb628853380dfbba328d29f320c58b693a18efc4a765268693e6b82` | `329c3ab6fcb628853380dfbba328d29f320c58b693a18efc4a765268693e6b82` |
+| `poc-001b/src-tauri/src/db/paper_print.rs` | `b6579e6559e03ed488bad6e5cbde4d93b13a105d` | `0d245afcf130b124df33483639bb0e99de043349041330dae9821004b57d7d4f` | `0d245afcf130b124df33483639bb0e99de043349041330dae9821004b57d7d4f` |
+| `poc-001b/src-tauri/src/db/questions.rs` | `a90f1315e2c4af5dba043e2ec289453fa14d622e` | `5c99a2135d86999527ea4cd9162d4c321bfc9f9b85f6959e0148b50fa493a55b` | `5c99a2135d86999527ea4cd9162d4c321bfc9f9b85f6959e0148b50fa493a55b` |
+| `poc-001b/src-tauri/src/db/review.rs` | `0f6bdbb2da6899456f01ab83f55410b8deea83b1` | `5a9755817559607d7e0aa3f3cd3c3bc96e6e23a89832c72b2e11e7da62466866` | `5a9755817559607d7e0aa3f3cd3c3bc96e6e23a89832c72b2e11e7da62466866` |
+| `poc-001b/src-tauri/src/db/score_sources.rs` | `6decab719d68bf58fcb540b7a880bbfca1fa602a` | `5e7af1ad393c24f89b66673501f490fe3ab69ba95344730b3a68960a9a6f80cb` | `5e7af1ad393c24f89b66673501f490fe3ab69ba95344730b3a68960a9a6f80cb` |
+| `poc-001b/src-tauri/src/db/search.rs` | `0043470f477b0a4bf2031e6e424afb6a3f0ae599` | `8faa2e69169146e2b9d3b5db2dbf722dd9902c6454a1955199335743014e0475` | `8faa2e69169146e2b9d3b5db2dbf722dd9902c6454a1955199335743014e0475` |
+| `poc-001b/src-tauri/src/editor_ipc.rs` | `18555926fe88822e5413f6bf1cb27ddcd4274321` | `648448573c606ea866a3522bb6ad20a582afc3b7685c9633a1aaf7898eb8e945` | `78fdd6b085f56c1429b363da076f7b31a4dd45167a3cec02bbec8d1f03b45eb9` |
+| `poc-001b/src-tauri/src/main.rs` | `7ebe0358b26eb990dcf36e673556e22781169546` | `389cb75b8dcefa051ba74440df05d9017f2819117c730a6364a76d02d55140fb` | `9647d21c7b4d35ff6c2fc38c5ee6c3bdc0c3fd62c808a03bfa6a6d3b3d8bec19` |
+| `poc-001b/src-tauri/src/paper_reader_ipc.rs` | `d75bf5826a7c202a032fe1ca1adab43fe85a8074` | `eb103fd5894b028238e47273b38a46de4fc884f54d1a583219ad7f94399bb043` | `5ff6c37bcc3bcbcb5f542668aaa1658972073af0b369b896d58d9e0ff1a4222c` |
+| `poc-001b/src-tauri/src/protection_ipc.rs` | `9877b92d5243e0812c16252388841c8efe042205` | `d5e2e31e497563f3d7eb178113dbc6e2defab07967a1c8ea6e7d34da81d25a4a` | `d5e2e31e497563f3d7eb178113dbc6e2defab07967a1c8ea6e7d34da81d25a4a` |
+| `poc-001b/src/composition-api.ts` | `0d4ec789e5170115ca0ae6023b6b9b3ac0c14f9c` | `d9649462d34a6595e93ef4515aa9c63b7b92c56fe11ec166253755dd40253ba1` | `0e8c5f237c12002233deb92a69f91fef489ac4048983ab81ca247f57114a3389` |
+| `poc-001b/src/composition-paper.tsx` | `bd37142510c178ac67967f1b1c3743fccf7c71b1` | `52a17961eb70b4b7222dccfd60c096048837241bff110b0b85d479f086a4b9d7` | `23a0c1ea506835b5c2004235f4de39b2983c7c90544303b8ab0e90490831950e` |
+| `poc-001b/src/composition-workspace.tsx` | `336ce28162aeee8fb968fc930cd92ec98b9e2bae` | `2c54ed973788b6ec1c1625fb02ba9f94bd7b2bbccd77928f9e4e3ddbad68b4a5` | `6c944d955b51b969b3e76fcf3f2eb374855ef2b9e29fc962e61db2ef6d06d263` |
+| `poc-001b/src/editor.tsx` | `c22783dd3a725166547c05422237a4cfbb60821b` | `ae758b3657ff5a21e8f2ac764f0a7bb202b1d371fb98e98b4f5f5b7ccc5f441d` | `ae758b3657ff5a21e8f2ac764f0a7bb202b1d371fb98e98b4f5f5b7ccc5f441d` |
+| `poc-001b/src/exact-composition.tsx` | `24b57afa6f712e0c45306a97caf724fb14592477` | `15c2e12d52a9e9506cde1587bf1e581c1d950310ac39cfa7fde2588f7bcef378` | `c3331141966e75cfc46cabdeb2d1a1bf01ba986914580c9c5ad1f13c2a7f18ad` |
+| `poc-001b/src/exact-workspace.tsx` | `6f92182cebe548ce60dc277e37edf9c04e3aa3e9` | `ffac0547825737b0e86a73b08dd96153854f06d28c72a30be3cbb92d112878d7` | `ffac0547825737b0e86a73b08dd96153854f06d28c72a30be3cbb92d112878d7` |
+| `poc-001b/src/favorites-api.ts` | `92ece77826e9444e1b6aa2c45c00cb8a7a54b396` | `7aaa12359ddf4c1ec994351c0d2dafeeb1076aef6ee39327ba328ddbc14142f8` | `7aaa12359ddf4c1ec994351c0d2dafeeb1076aef6ee39327ba328ddbc14142f8` |
+| `poc-001b/src/favorites-workspace.tsx` | `5b97f571765e8222ffd1b447368cbebde681ec5e` | `c06b62285a98db78ba5bcb2cb994d9d8ac0f571c439633edfa9e6b0e0512f94f` | `c06b62285a98db78ba5bcb2cb994d9d8ac0f571c439633edfa9e6b0e0512f94f` |
+| `poc-001b/src/knowledge-api.ts` | `10829c8926310b250caea107098f158a8554b1e0` | `041ad7a54d1e7489aa92b3e5e556e35c00c99456fe1ca9322cb548c859d1c753` | `041ad7a54d1e7489aa92b3e5e556e35c00c99456fe1ca9322cb548c859d1c753` |
+| `poc-001b/src/main.tsx` | `d46010e99b68e89d962a2df980436aecb86ea189` | `418709e78eb61662b6bbf6a7e3c75fe894a602549d31f92cf3c7900b9724d7b0` | `3d41bb4e5f1c0e9a553ac42fd8248839b2d9e2c9cba6af40e0f40e3a89f976ea` |
+| `poc-001b/src/model.ts` | `9b778bf09ac9a9ba8d310d0552e471a7b9012f56` | `70e867e714c9f3023f161f447c9f75974b9cbb126bb11faf9c14bc179e189040` | `4ab97caa47c6ce626bd28e0d203f5b70a9462d15dbe676f082677d343405e044` |
+| `poc-001b/src/paper-print-dialog.tsx` | `acc818bc8ff48ee3f27b2a13da261793448b1b62` | `f790ce2ffe54f7fc7eae2de3b205a6b1295328d062e9acb6d50e4aad8e74efa0` | `074db818d50c6012bc86bbbb6d88ff4d20ff1705a420a6e491a138ceb19b6e5b` |
+| `poc-001b/src/paper.tsx` | `8eb26298b03107d662851083674842ad152b88b2` | `8c661f8e9269df0580a2469f6b78b477c7266163dff02529ef76852431928b6d` | `d6a2287c84430343c76f5a911c91551b47a350ed38bc5cee310721672fde8fa2` |
+| `poc-001b/src/score-units.ts` | `d58762b2973c0b9f67ab116cc1201f8fd34fe472` | `ea8a8eee20f4bd7158a3f2410704fcae9b2c5b0e15f9efc566a010ecfe503953` | `ea8a8eee20f4bd7158a3f2410704fcae9b2c5b0e15f9efc566a010ecfe503953` |
+| `poc-001b/src/search-preview.tsx` | `899856a1f09fff08a1a3fa1c5503d3d54e6e0e07` | `25699c83eebbb811bef9956e460a4ec7c4abf8f1dfb2a51368f47153c43fc0fc` | `44246419320150510e3bbac64f22e9b841a44d4e4474ec7eabeb15b74e77ed1e` |
+| `poc-001b/src/search-workspace.tsx` | `11225a79f138ded0a8cbc999c2669405061b2fb1` | `325c59d48e66bae886c1dbed0d39467b1593335e279160ceb7f29dcd60059c3f` | `325c59d48e66bae886c1dbed0d39467b1593335e279160ceb7f29dcd60059c3f` |
+| `poc-001b/src/sqlite-api.ts` | `0c5a41db5a17a1d516ad2b575e917bd361114ae0` | `53852c87ffee56c7e1846d2df93e0c1dd7e39a01f95e275857a5111f152ccd82` | `53852c87ffee56c7e1846d2df93e0c1dd7e39a01f95e275857a5111f152ccd82` |
+| `poc-001b/src/sqlite-workspace.tsx` | `347641a906a43c3210da09afd662713a19e9183c` | `79c1ede1ba3c1cbd6c335e96e27317ecacdeaa61aace843b172cdb27bcf962cb` | `0783c5752b2537926b52e7024c636c989c00b99220f25d4a9370886fe496d3ca` |
+| `poc-001b/tests/dev013-table.json` | `1fb6bb8e597e558b1d249bc9a7bf55a5c801ef51` | `a60c7f7e7a37abcd7955497b2a77f0fff30610f6db1c154bdbad27e3c9042b5c` | `a48a283544391414235989921398660d689fe886516919b705c38cac891adc98` |
+| `poc-001b/tests/windows-exact-composition.mjs` | `b50d532502c9c681dcbfea37df79f756327e9a84` | `4a26f62320a36dfd0eb5754d4323bba51fd9c0eb7d16b061f8bc845487447fb7` | `4a26f62320a36dfd0eb5754d4323bba51fd9c0eb7d16b061f8bc845487447fb7` |
+| `poc-001b/tests/windows-exact-revision.mjs` | `c09c050f8c60fdbf0cec1c06ac37b9c55854ad48` | `59ebd60330a43db9a2a55abecffd9ff7f737fe80605f914fe321f957a2867f6e` | `59ebd60330a43db9a2a55abecffd9ff7f737fe80605f914fe321f957a2867f6e` |
+| `poc-001b/tests/windows-exact-schema-upgrade.mjs` | `3e8421b9d8f154a0876edf6d23d3e4e2f936d80a` | `ed6c9e7cfe10b1386aa48147ab562ca35e1c8f64bb22ab94c4ac6048ef94b281` | `ed6c9e7cfe10b1386aa48147ab562ca35e1c8f64bb22ab94c4ac6048ef94b281` |
+| `poc-001b/tests/windows-pdf-dialog.ps1` | `ef4eb59d6c2dc5b53e615a5352cdd147e66a3103` | `e700b3946ef33785179ad0b8ecb0bd1d69ab6e0f81906967285db4aebfd8b0bc` | `e700b3946ef33785179ad0b8ecb0bd1d69ab6e0f81906967285db4aebfd8b0bc` |
+
+恢复后再导出复用上表隔离业务 EXE。重印脚本所在提交为 `442736d6f8691ade072cfe83d6b109e375e0385e`，`poc-001b/tests/windows-exact-schema-upgrade.mjs` 的 blob 为 `6609bb8486f13c689e8f165475f62aa6b358a627`，Git 原始 SHA-256 为 `0029180bc2684988ff2bf208ea5ab7f102a38349f5d80b00999103bf305a94f8`，Windows 实际为 `0029180bc2684988ff2bf208ea5ab7f102a38349f5d80b00999103bf305a94f8`。
+
+| 旧客户端或合成输入 | SHA-256 |
+| --- | --- |
+| SCORE-01A `d37202aff786fd6fb4d5d8229697894a92956dd9` 隔离复建 EXE | `f68491dfba0aa54bc3f71146856d7ce34a43ad91b75c07104dc1539f266d8eab` |
+| DEV-012 留存隔离 EXE `org.shandong-study.dev012-74d09002` | `3089971a8c28ea38386b3218761c5be4b4b9eba3a33c4760d7af59b8d6b136f2` |
+| 合成 Schema 10 备份 | `372b0218c5ec12fd0ea194650ce54b3b573ca4af4349d0d3900018162cba1e13` |
+| 备份中合成 Schema 10 SQLite | `d87130ff9f1ce722d359a42e76bc47bb7098484790cec0eb2a5e7f6f2f3993b2` |
+| 合成协议 2 负例 `case-protocol.studyzip` | `cf4af919511333fe7bd46cb78ab8f1c87a857c39cab985c66cc02663c0b45dd5` |
+
+## SCORE-B-P2-02 旧工作区哈希复算
+
+从 `7c7f95ac97ad270f8549dc036e321c6934bbc280` 以二进制读取 Git blob。修改源码前，以 `Path.read_bytes()` 读取当前 Windows 工作区，两份文件均复现原登记 SHA-256。Git 字节全用 LF，Windows 只有最后一个换行采用 CRLF。
+
+| 文件 | Git 字节 | Windows 字节 | CRLF 行号（从 1 起） | 额外 CR 字节偏移（从 0 起） |
+| --- | ---: | ---: | ---: | ---: |
+| `poc-001b/src/exact-workspace.tsx` | 13,262 | 13,263 | 247 | 13,261 |
+| `poc-001b/tests/windows-exact-revision.mjs` | 8,897 | 8,898 | 148 | 8,896 |
+
+复算可对 Windows 字节执行 `data.replace(bytes((13, 10)), bytes((10,)))`，并与 `git cat-file blob 7c7f95a:<path>` 的二进制输出比较。两项逐字节相等，SHA-256 分别为 `1155df76fbf3211ae3a89e660474dbde4f5032ea2409d09f757714db08a8731a` 与 `428be1ddb0af81adf8e38bb1275b262d231733f0568d400e768cee5519063c39`。P2-02 原差异已解释，待独立复核。P2-01 维持已关闭。
+
 ## Schema 10 正式 v3 业务检查点
 
 本轮实际源码 `7c7f95ac97ad270f8549dc036e321c6934bbc280`，续做基线 `b23a0dceb7f9ebebd52e76f6bcec8feb6f4f65c6`。所有下列文件归一化换行后与 Git 原始内容逐字节一致。测试后仅更新交接文档。历史 macOS 和旧版知识库桌面脚本未在本轮执行。

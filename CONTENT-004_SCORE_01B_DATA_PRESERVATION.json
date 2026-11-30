@@ -21,7 +21,11 @@
     "synthetic_schema9_archive_verified": true,
     "synthetic_interrupted_candidates_left_legacy_readable": true,
     "synthetic_schema10_backup_roundtrip_database_layer": true,
-    "native_synthetic_schema_transition": [9, 10, 9],
+    "native_synthetic_schema_transition": [
+      9,
+      10,
+      9
+    ],
     "matched_business_tables_excluding_migration_log": 42,
     "matched_registered_resources": 1,
     "migration_log_rows_added": 1,
@@ -46,5 +50,28 @@
   "real_database_migrated": false,
   "official_pointer_switched": false,
   "schema10_real_preservation_check": "NOT TESTED",
-  "final_application_backup_generated": false
+  "final_application_backup_generated": false,
+  "precise_composition_checkpoint": {
+    "private_active_library_accessed": false,
+    "schema10_migration_sql_changed": false,
+    "real_corrections_created": 0,
+    "historical_baseline_recomputed": false,
+    "windows_real_upgrade_termination_points": 12,
+    "synthetic_exact_paper_snapshot_version": 2,
+    "synthetic_total_units": 2275,
+    "raw_source_tamper_and_missing_rejected": true,
+    "paired_export_rollback_verified": true,
+    "synthetic_transition": [
+      9,
+      10,
+      9,
+      10
+    ],
+    "synthetic_v3_revisions_verified": 14,
+    "synthetic_exact_papers_verified": 7,
+    "synthetic_active_drafts_verified": 2,
+    "synthetic_backup_sha256": "372b0218c5ec12fd0ea194650ce54b3b573ca4af4349d0d3900018162cba1e13",
+    "synthetic_backup_native_restore_reexport_verified": true,
+    "legacy_clients_rejected_schema10_archive_and_data": 2
+  }
 }
