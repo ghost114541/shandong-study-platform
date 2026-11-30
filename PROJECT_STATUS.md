@@ -1,6 +1,6 @@
 # CONTENT-004-SCORE-01B 精确分值
 
-**PARTIAL**。已验证定点分值、独立内容 v3 校验和 Schema 10 合成迁移候选。应用仍运行 Schema 9。精确计分业务接入、隔离迁移、15 道真实题勘误及跨版本实测待完成。
+**PARTIAL**。已重测小问分值的双端模型修复，新增不可变修订的后端 PDF 来源绑定及 Schema 9 备份恢复到合成 Schema 10 候选的测试。应用仍使用 Schema 9。正式业务接入、安全切换、15 道真实题勘误及跨版本实测待完成。
 
 [本轮部分交接](CONTENT-004_SCORE_01B_REPORT.md) · [50 项验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)
 

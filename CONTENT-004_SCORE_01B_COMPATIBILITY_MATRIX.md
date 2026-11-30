@@ -14,12 +14,12 @@
 | SCORE-B-T08 | 真实零分 | PARTIAL | 两端模型实测识别真实零。实际 v3 写入、显示与打印待测。 |
 | SCORE-B-T09 | 历史整数状态 | PARTIAL | 合成历史兼容视图通过。真实库及应用读取待验。 |
 | SCORE-B-T10 | 小数小问 | PARTIAL | 模型验证精确小问值。编辑器持久化与显示待接入。 |
-| SCORE-B-T11 | 整题与小问 | PASS | 完整已知小问总和校验和派生已测试。 |
-| SCORE-B-T12 | 部分未知小问 | PASS | 已知整题保留，未知小问保留待核状态。 |
+| SCORE-B-T11 | 整题与小问 | PASS | 独立复审后的双端共享用例重测通过。10 分与 5＋5 分一致，10 分与 5＋4.5 分拒绝，完整已知小问派生 4.5 分。 |
+| SCORE-B-T12 | 部分未知小问 | PARTIAL | 原检查点 PASS 撤回。SCORE-B-P1-01 已通过新双端回归，涵盖未知的两种顺序、已知零、工程上限及非累加明细。正式编辑、存取和输出待实测。 |
 | SCORE-B-T13 | 计分权威来源 | PARTIAL | 模型和只读历史投影已定义。实际精确固定快照与输出一致性待实现。 |
 | SCORE-B-T14 | 内容 v3 | PARTIAL | 两端独立 v3 验证通过，保留表格。正式存取、IPC 和交换待接入。 |
-| SCORE-B-T15 | Schema 10 | PARTIAL | 合成候选迁移事务、重复运行及迁移历史通过。应用启动仍登记 Schema 9。 |
-| SCORE-B-T16 | 迁移失败 | PARTIAL | 合成事务 DDL 后注入失败并验证回滚。复制、磁盘及资源故障待测。 |
+| SCORE-B-T15 | Schema 10 | PARTIAL | Schema 9 备份恢复至独立合成候选后迁移至 10 并核对草稿、固定引用与资源。应用启动仍登记 Schema 9。 |
+| SCORE-B-T16 | 迁移失败 | PARTIAL | 合成事务 DDL 后回滚，合成候选资源篡改在迁移前被拒绝。复制、磁盘与生产切换故障待测。 |
 | SCORE-B-T17 | 并发及指针切换 | NOT TESTED | 旧路径基线回归通过，Schema 10 隔离切换待接入和注入。 |
 | SCORE-B-T18 | 不可变旧修订 | NOT TESTED | 合成 JSON 字节保全验证通过。真实 765 条待验。 |
 | SCORE-B-T19 | 旧固定组卷 | NOT TESTED | 真实 38 条引用和历史快照待验。 |
@@ -38,7 +38,7 @@
 | SCORE-B-T32 | 旧版拒绝新资源包 | NOT TESTED | 待使用两款真实旧 EXE 和 v2 合成包。 |
 | SCORE-B-T33 | 旧版拒绝 Schema 10 | PARTIAL | 候选测试中旧迁移注册表拒绝。两款真实 EXE 尚待执行。 |
 | SCORE-B-T34 | 旧版拒绝新备份 | NOT TESTED | 待生成 Schema 10 v1 容器并实测旧客户端预检。 |
-| SCORE-B-T35 | 新版恢复旧备份 | NOT TESTED | 现有 Schema 9 恢复测试通过，恢复后受控升级至 10 待测。 |
+| SCORE-B-T35 | 新版恢复旧备份 | PARTIAL | 现有 Schema 9 原生备份容器经 Rust 备份与恢复 API 在合成目录验证，独立候选升级至 10。应用入口与重启切换待测。 |
 | SCORE-B-T36 | 新版恢复新备份 | NOT TESTED | Schema 10 应用备份与重启切换未执行。 |
 | SCORE-B-T37 | 回退及再升级 | NOT TESTED | 迁移后完整新增数据往返待验证。 |
 | SCORE-B-T38 | 15 道已知问题题 | NOT TESTED | 0/15 生成 v3 勘误。 |
@@ -49,8 +49,8 @@
 | SCORE-B-T43 | Schema 10 全库审计 | PARTIAL | 合成候选只读审核启用，真实及 v3 全库未执行。 |
 | SCORE-B-T44 | Windows 实际验收 | NOT TESTED | 本轮自动化和本机编译证据与 Windows 应用业务验收分开登记。 |
 | SCORE-B-T45 | 稳定备份 | NOT TESTED | 新版实际采样、生成、恢复与重新输出待执行。 |
-| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本机 Rust、TypeScript、Node 和 Python 已执行。桌面业务回归仍待完成。 |
+| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮重新执行本机 Rust、TypeScript、Node 和 Python，另有双端 11 个小问场景。桌面业务回归仍待完成。 |
 | SCORE-B-T47 | macOS 兼容 | BLOCKED | 当前仅 Windows，本轮 Apple Silicon 构建及实机业务验收待验证。 |
-| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 已登记源码、测试 blob 和本机 Release 模式构建哈希，业务验收二进制待验证。 |
+| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 续做提交已登记本机实际 Rust 测试 EXE 与 Release 模式构建哈希。业务验收二进制待验证。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 公开差异限通用源码、合成测试及汇总。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 本轮只操作专项分支，未执行合并或发布。 |
