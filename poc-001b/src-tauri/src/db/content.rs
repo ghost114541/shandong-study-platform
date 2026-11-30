@@ -1,10 +1,14 @@
-use super::{DbError, ErrorKind, Result};
+use super::{
+    exact_score::{EffectiveScore, ItemUnits, OriginalScore},
+    DbError, ErrorKind, Result,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
 
 pub const CONTENT_VERSION: u32 = 1;
 pub const TABLE_CONTENT_VERSION: u32 = 2;
+pub const EXACT_CONTENT_VERSION: u32 = 3;
 const MAX_TABLE_BYTES: usize = 512 * 1024;
 
 pub(super) fn supported_version(version: u32) -> bool {
@@ -36,6 +40,40 @@ pub struct PartContent {
     pub prompt: Value,
     pub answer: Option<Value>,
     pub analysis: Option<Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExactRevisionContent {
+    pub schema_version: u32,
+    pub question_type: String,
+    pub original_score: OriginalScore,
+    pub stem: Value,
+    pub answer: Option<Value>,
+    pub analysis: Option<Value>,
+    pub parts: Vec<ExactPartContent>,
+    pub parts_cover_total: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unmapped_scores: Vec<UnmappedScore>,
+    #[serde(default)]
+    pub attachments: Vec<Attachment>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExactPartContent {
+    pub id: String,
+    pub original_score: OriginalScore,
+    pub prompt: Value,
+    pub answer: Option<Value>,
+    pub analysis: Option<Value>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnmappedScore {
+    pub label: String,
+    pub original_score: OriginalScore,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -131,51 +169,28 @@ impl RevisionContent {
             return Err(invalid("富文本版本 2 仅用于含表格的修订。"));
         }
 
-        let mut attachment_ids = HashSet::new();
-        for item in &self.attachments {
-            if item.id.is_empty()
-                || !item
-                    .id
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-                || !attachment_ids.insert(item.id.as_str())
-                || !RASTER_TYPES.contains(&item.media_type.as_str())
-                || item.byte_size == 0
-                || item.byte_size > MAX_SAFE_INTEGER
-                || item.sha256.len() != 64
-                || !item.sha256.bytes().all(|b| b.is_ascii_hexdigit())
-            {
-                return Err(invalid("附件标识、类型、大小或 SHA-256 无效，或标识重复。"));
-            }
-        }
-
-        let mut part_ids = HashSet::new();
-        for part in &self.parts {
-            if part.id.trim().is_empty() || !part_ids.insert(part.id.as_str()) {
-                return Err(invalid("小问 ID 为空或重复。"));
-            }
-            validate_documents(
-                [
-                    Some(&part.prompt),
-                    part.answer.as_ref(),
-                    part.analysis.as_ref(),
-                ],
-                &attachment_ids,
-                self.schema_version,
-            )?;
-        }
         if !self.parts.is_empty()
             && self.parts.iter().map(|p| u64::from(p.score)).sum::<u64>() != u64::from(self.score)
         {
             return Err(invalid("小问分值之和与整题分值不一致。"));
         }
-        validate_documents(
+        validate_body(
+            &self.attachments,
             [
                 Some(&self.stem),
                 self.answer.as_ref(),
                 self.analysis.as_ref(),
             ],
-            &attachment_ids,
+            self.parts.iter().map(|part| {
+                (
+                    part.id.as_str(),
+                    [
+                        Some(&part.prompt),
+                        part.answer.as_ref(),
+                        part.analysis.as_ref(),
+                    ],
+                )
+            }),
             self.schema_version,
         )
     }
@@ -188,6 +203,136 @@ impl RevisionContent {
             .iter()
             .all(|part| part.answer.as_ref().is_some_and(has_content))
     }
+}
+
+impl ExactRevisionContent {
+    pub fn from_json(json: &str) -> Result<Self> {
+        if json.len() > MAX_BYTES {
+            return Err(invalid("题目修订超过 32 MiB。"));
+        }
+        let result: Self =
+            serde_json::from_str(json).map_err(|error| invalid(error.to_string()))?;
+        result.validate(false)?;
+        Ok(result)
+    }
+
+    pub fn validate(&self, draft: bool) -> Result<()> {
+        if self.schema_version != EXACT_CONTENT_VERSION {
+            return Err(DbError::new(
+                ErrorKind::UnsupportedContent,
+                "需要精确分值内容版本 3。",
+            ));
+        }
+        if !draft && self.question_type.trim().is_empty() {
+            return Err(invalid("题型不能为空。"));
+        }
+        if (self.parts_cover_total && (self.parts.is_empty() || !self.unmapped_scores.is_empty()))
+            || !self.original_score.validate()
+            || self
+                .parts
+                .iter()
+                .any(|part| !part.original_score.validate())
+            || self.unmapped_scores.iter().any(|item| {
+                item.label.trim().is_empty()
+                    || item.original_score.known_units().is_none()
+                    || !item.original_score.validate()
+            })
+        {
+            return Err(invalid("原卷分值状态、证据或小问计分范围无效。"));
+        }
+        if let Some(parts_total) = self.complete_parts_total()? {
+            if self
+                .original_score
+                .known_units()
+                .is_some_and(|total| total != parts_total)
+            {
+                return Err(invalid("小问分值之和与整题分值不一致。"));
+            }
+        }
+        validate_body(
+            &self.attachments,
+            [
+                Some(&self.stem),
+                self.answer.as_ref(),
+                self.analysis.as_ref(),
+            ],
+            self.parts.iter().map(|part| {
+                (
+                    part.id.as_str(),
+                    [
+                        Some(&part.prompt),
+                        part.answer.as_ref(),
+                        part.analysis.as_ref(),
+                    ],
+                )
+            }),
+            EXACT_CONTENT_VERSION,
+        )
+    }
+
+    fn complete_parts_total(&self) -> Result<Option<ItemUnits>> {
+        if !self.parts_cover_total || self.parts.is_empty() {
+            return Ok(None);
+        }
+        let mut total = Some(0i64);
+        for part in &self.parts {
+            let Some(units) = part.original_score.known_units() else {
+                return Ok(None);
+            };
+            total = total.and_then(|sum| sum.checked_add(i64::from(units)));
+        }
+        total
+            .and_then(|sum| ItemUnits::try_from(sum).ok())
+            .map(Some)
+            .ok_or_else(|| invalid("小问总分超过整题分值上限。"))
+    }
+
+    pub fn effective_original_total(&self) -> Result<Option<EffectiveScore>> {
+        self.validate(false)?;
+        if let Some(score_units) = self.original_score.known_units() {
+            return Ok(Some(EffectiveScore::Original { score_units }));
+        }
+        if matches!(self.original_score, OriginalScore::Unknown) {
+            return Ok(self
+                .complete_parts_total()?
+                .map(|score_units| EffectiveScore::DerivedFromParts { score_units }));
+        }
+        Ok(None)
+    }
+}
+
+fn validate_body<'a>(
+    attachments: &'a [Attachment],
+    documents: [Option<&'a Value>; 3],
+    parts: impl Iterator<Item = (&'a str, [Option<&'a Value>; 3])>,
+    version: u32,
+) -> Result<()> {
+    let mut attachment_ids = HashSet::new();
+    for item in attachments {
+        if item.id.is_empty()
+            || !item
+                .id
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+            || !attachment_ids.insert(item.id.as_str())
+            || !RASTER_TYPES.contains(&item.media_type.as_str())
+            || item.byte_size == 0
+            || item.byte_size > MAX_SAFE_INTEGER
+            || item.sha256.len() != 64
+            || !item.sha256.bytes().all(|b| b.is_ascii_hexdigit())
+        {
+            return Err(invalid("附件标识、类型、大小或 SHA-256 无效，或标识重复。"));
+        }
+    }
+
+    let mut part_ids = HashSet::new();
+    for (part_id, part_documents) in parts {
+        if part_id.trim().is_empty() || !part_ids.insert(part_id) {
+            return Err(invalid("小问 ID 为空或重复。"));
+        }
+        validate_documents(part_documents, &attachment_ids, version)?;
+    }
+    validate_documents(documents, &attachment_ids, version)
 }
 
 fn json_integer(value: &Value) -> Option<u64> {
@@ -229,7 +374,9 @@ fn validate_documents(
         for block in blocks {
             match kind(block) {
                 Some("paragraph") => validate_paragraph(block, false)?,
-                Some("table") if version == TABLE_CONTENT_VERSION => {
+                Some("table")
+                    if matches!(version, TABLE_CONTENT_VERSION | EXACT_CONTENT_VERSION) =>
+                {
                     validate_table(block)?;
                     tables.push(block);
                 }

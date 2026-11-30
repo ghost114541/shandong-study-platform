@@ -1,4 +1,4 @@
-"""Fingerprint Schema 9 business records and registered resource bytes read-only."""
+"""Fingerprint Schema 9 and legacy-only Schema 10 migration fixtures read-only."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -12,14 +12,55 @@ from content002_trace_audit import controlled_file, digest, readonly_uri
 from content003_trace import write_trace
 
 
-def stable_state(root):
+def check_schema10_candidate(db):
+    """Recognize the tested migration candidate and validate its legacy projection."""
+    migrations = Path(__file__).resolve().parents[1] / 'src-tauri' / 'migrations'
+    files = sorted(migrations.glob('00[01][0-9]_*.sql'))[:10]
+    history = db.execute('SELECT version,name,checksum FROM schema_migration ORDER BY version').fetchall()
+    expected = [(int(file.name[:4]), file.stem[5:], sha256(file.read_text(encoding='utf-8').encode()).hexdigest())
+                for file in files]
+    if db.execute('PRAGMA application_id').fetchone()[0] != 0x53484431 or len(expected) != 10 or history != expected:
+        raise ValueError('Unexpected Schema 10 migration history')
+    with closing(sqlite3.connect(':memory:')) as reference:
+        reference.executescript(files[-1].read_text(encoding='utf-8'))
+        view_sql = """SELECT replace(sql, char(13) || char(10), char(10))
+                      FROM sqlite_schema WHERE type='view' AND name='historical_score_v10'"""
+        if db.execute(view_sql).fetchone() != reference.execute(view_sql).fetchone():
+            raise ValueError('Unexpected Schema 10 candidate view')
+
+    expected_scores = []
+    for revision_id, question_id, version, payload in db.execute(
+        'SELECT id, question_id, content_version, content_json FROM question_revision'
+    ):
+        content = json.loads(payload)
+        if version not in {1, 2} or content.get('schema_version') != version:
+            raise ValueError('Schema 10 candidate only supports legacy revision auditing')
+        parts = [(None, content['score']), *((part['id'], part['score']) for part in content['parts'])]
+        for part_id, value in parts:
+            if type(value) not in {int, float} or not (0 <= value <= 0xffffffff) or int(value) != value:
+                raise ValueError('Invalid legacy score in Schema 10 candidate')
+            points = int(value)
+            expected_scores.append((revision_id, question_id, part_id, points, points * 100,
+                                    'historical_positive' if points else 'historical_zero'))
+    projected = db.execute(
+        'SELECT revision_id,question_id,part_id,stored_points,historical_units,state FROM historical_score_v10'
+    ).fetchall()
+    if sorted(projected, key=repr) != sorted(expected_scores, key=repr):
+        raise ValueError('Schema 10 candidate legacy projection differs from revision JSON')
+    return len(projected)
+
+
+def stable_state(root, *, schema10_candidate=False):
     root = root.resolve(strict=True)
     with closing(sqlite3.connect(readonly_uri(root / 'study.sqlite3'), uri=True)) as db:
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
         schema = db.execute('PRAGMA user_version').fetchone()[0]
-        if schema != 9:
-            raise ValueError('Expected Schema 9')
+        projection_rows = None
+        if schema == 10 and schema10_candidate:
+            projection_rows = check_schema10_candidate(db)
+        elif schema != 9 or schema10_candidate:
+            raise ValueError('Expected Schema 9 or an explicitly selected Schema 10 migration candidate')
         tables = db.execute("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")
         business = {}
         for (table,) in tables:
@@ -47,14 +88,18 @@ def stable_state(root):
         if legacy.exists() or legacy.is_symlink():
             path = controlled_file(root, legacy.name)
             resources[legacy.name] = {'bytes':path.stat().st_size, 'sha256':digest(path)}
-    return {'schema':schema, 'business':business, 'resources':resources}
+    state = {'schema':schema, 'business':business, 'resources':resources}
+    if projection_rows is not None:
+        state['historical_score_projection_rows'] = projection_rows
+    return state
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('library', type=Path)
     parser.add_argument('snapshot', type=Path)
+    parser.add_argument('--schema10-candidate', action='store_true')
     options = parser.parse_args()
-    state = stable_state(options.library)
+    state = stable_state(options.library, schema10_candidate=options.schema10_candidate)
     write_trace(options.snapshot, {'captured_at_utc':datetime.now(timezone.utc).isoformat(), 'state':state})
     print(json.dumps({'business_tables':len(state['business']), 'resources':len(state['resources'])}))

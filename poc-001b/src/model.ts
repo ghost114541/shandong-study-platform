@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { knownUnits, maxItemUnits, originalScore } from './score-units.ts'
 
 export const bundledGraph = 'poc001:parabola'
 const id = z.string().min(1)
@@ -98,6 +99,7 @@ function pictures(documents: RichDocument[]): string[] {
 
 export const CONTENT_VERSION = 1
 export const TABLE_CONTENT_VERSION = 2
+export const EXACT_CONTENT_VERSION = 3
 const nonblank = unicode.refine((value) => /\P{White_Space}/u.test(value))
 const points = score.max(0xffffffff)
 const optionalDocument = document.nullish().transform((value) => value ?? null)
@@ -121,24 +123,78 @@ const questionDraftContent = z.strictObject({
   })),
   attachments: z.array(attachment).default([]),
 }).superRefine((value, ctx) => {
+  validateRevisionBody(value, ctx)
+  if (value.parts.length && value.parts.reduce((sum, part) => sum + part.score, 0) !== value.score) {
+    ctx.addIssue({ code: 'custom', message: '小问分值与整题分值不一致' })
+  }
+})
+
+function validateRevisionBody(value: {
+  schema_version: number
+  stem: RichDocument
+  answer: RichDocument | null
+  analysis: RichDocument | null
+  parts: { id: string; prompt: RichDocument; answer: RichDocument | null; analysis: RichDocument | null }[]
+  attachments: Attachment[]
+}, ctx: z.RefinementCtx) {
   const attachments = new Set(value.attachments.map((item) => item.id))
   const partIds = new Set(value.parts.map((part) => part.id))
   const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
   if (attachments.size !== value.attachments.length) issue('附件 ID 重复')
   if (partIds.size !== value.parts.length) issue('小问 ID 重复')
-  if (value.parts.length && value.parts.reduce((sum, part) => sum + part.score, 0) !== value.score) {
-    issue('小问分值与整题分值不一致')
-  }
   const docs = [value.stem, value.answer, value.analysis,
     ...value.parts.flatMap((part) => [part.prompt, part.answer, part.analysis])]
-  if ((value.schema_version === TABLE_CONTENT_VERSION) !== docs.some(documentHasTable)) {
+  if (value.schema_version !== EXACT_CONTENT_VERSION
+      && (value.schema_version === TABLE_CONTENT_VERSION) !== docs.some(documentHasTable)) {
     issue('富文本版本 2 仅用于含表格的修订。')
   }
   for (const src of pictures(docs.filter((doc) => doc !== null))) {
     if (src.startsWith('attachment:') && !attachments.has(src.slice('attachment:'.length))) issue('图片引用未登记的附件')
     if (src.startsWith('data:') && src.slice(src.indexOf(',') + 1).length % 4 !== 0) issue('图片 Base64 长度无效')
   }
+}
+
+const exactDraftContent = z.strictObject({
+  schema_version: z.literal(EXACT_CONTENT_VERSION),
+  question_type: unicode,
+  original_score: originalScore,
+  stem: document,
+  answer: optionalDocument,
+  analysis: optionalDocument,
+  parts: z.array(z.strictObject({
+    id: nonblank, original_score: originalScore,
+    prompt: document, answer: optionalDocument, analysis: optionalDocument,
+  })),
+  parts_cover_total: z.boolean(),
+  unmapped_scores: z.array(z.strictObject({ label: nonblank, original_score: originalScore })).default([]),
+  attachments: z.array(attachment).default([]),
+}).superRefine((value, ctx) => {
+  validateRevisionBody(value, ctx)
+  const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
+  if ((value.parts_cover_total && (!value.parts.length || value.unmapped_scores.length))
+      || value.unmapped_scores.some((item) => knownUnits(item.original_score) === undefined)) {
+    issue('原卷分值状态、证据或小问计分范围无效。')
+  }
+  const partUnits = value.parts.map((part) => knownUnits(part.original_score))
+  if (value.parts_cover_total && partUnits.every((units) => units !== undefined)) {
+    const partTotal = partUnits.reduce((sum, units) => sum + units, 0)
+    const whole = knownUnits(value.original_score)
+    if (partTotal > maxItemUnits || (whole !== undefined && whole !== partTotal)) {
+      issue('小问分值之和与整题分值不一致或超过上限。')
+    }
+  }
 })
+
+const exactRevisionContent = exactDraftContent.safeExtend({ question_type: nonblank })
+export type ExactRevisionContent = z.infer<typeof exactRevisionContent>
+
+export function parseExactRevisionContent(input: unknown): ExactRevisionContent {
+  return exactRevisionContent.parse(input)
+}
+
+export function parseExactDraftContent(input: unknown): ExactRevisionContent {
+  return exactDraftContent.parse(input)
+}
 
 const revisionContent = questionDraftContent.safeExtend({ question_type: nonblank })
 export type RevisionContent = z.infer<typeof revisionContent>

@@ -58,6 +58,15 @@ pub(super) const MIGRATIONS: &[Migration] = &[
     },
 ];
 
+// Keep the candidate outside the startup registry until the app can stage
+// and verify the upgrade without migrating the active Schema 9 library.
+#[cfg(test)]
+const EXACT_SCORE_MIGRATION: Migration = Migration {
+    version: 10,
+    name: "exact_scores",
+    sql: include_str!("../../migrations/0010_exact_scores.sql"),
+};
+
 pub(super) fn verify_snapshot_schema(connection: &Connection, expected: i32) -> Result<()> {
     let version: i32 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     let app: i32 = connection.query_row("PRAGMA application_id", [], |row| row.get(0))?;
@@ -201,6 +210,50 @@ pub(super) fn migrate(connection: &mut Connection, migrations: &[Migration]) -> 
 mod tests {
     use super::*;
     use crate::db::Database;
+
+    #[test]
+    fn score_b_schema_ten_preserves_legacy_bytes_and_rolls_back_on_failure() {
+        let mut db = Connection::open_in_memory().unwrap();
+        db.pragma_update(None, "foreign_keys", true).unwrap();
+        migrate(&mut db, MIGRATIONS).unwrap();
+        db.execute_batch(
+            "INSERT INTO subject(id,name) VALUES ('synthetic','Synthetic');
+             INSERT INTO question(id,subject_id) VALUES ('q','synthetic');
+             INSERT INTO question_part(question_id,id) VALUES ('q','a');",
+        ).unwrap();
+        let original = r#"{ "schema_version": 1, "question_type":"synthetic", "stem":{"type":"doc","content":[{"type":"paragraph"}]}, "score":4294967295, "parts":[] }"#;
+        db.execute(
+            "INSERT INTO question_revision(question_id, scope, content_version, content_json)
+             VALUES ('q', 'user', 1, ?1)", [original],
+        ).unwrap();
+        let zero = original.replace("4294967295", "0");
+        db.execute(
+            "INSERT INTO question_revision(question_id, scope, content_version, content_json)
+             VALUES ('q', 'user', 1, ?1)", [zero],
+        ).unwrap();
+        let mut migrations = MIGRATIONS.iter().map(|entry| Migration { ..*entry }).collect::<Vec<_>>();
+        migrations.push(Migration {
+            sql: "CREATE VIEW historical_score_v10 AS SELECT 1; INSERT INTO missing_table VALUES (1);",
+            ..EXACT_SCORE_MIGRATION
+        });
+        assert_eq!(migrate(&mut db, &migrations).unwrap_err().kind, ErrorKind::Migration);
+        verify_snapshot_schema(&db, 9).unwrap();
+        migrations.pop();
+        migrations.push(EXACT_SCORE_MIGRATION);
+        migrate(&mut db, &migrations).unwrap();
+        migrate(&mut db, &migrations).unwrap();
+        assert_eq!(migrate(&mut db, MIGRATIONS).unwrap_err().kind, ErrorKind::IncompatibleDatabase);
+        let stored: String = db.query_row(
+            "SELECT content_json FROM question_revision WHERE id=1", [], |row| row.get(0),
+        ).unwrap();
+        assert_eq!(stored.as_bytes(), original.as_bytes());
+        let mut statement = db.prepare(
+            "SELECT historical_units,state FROM historical_score_v10 ORDER BY revision_id",
+        ).unwrap();
+        let rows: Vec<(i64, String)> = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap().collect::<rusqlite::Result<_>>().unwrap();
+        assert_eq!(rows, [(429_496_729_500, "historical_positive".into()), (0, "historical_zero".into())]);
+    }
 
     #[test]
     fn dev004_t02_schema_two_preserves_records_and_pinned_revision() {
