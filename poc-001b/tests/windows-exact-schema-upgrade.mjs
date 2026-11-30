@@ -11,7 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 const execute = promisify(execFile)
 
 const [exeArg, identifier, outputDir, fault = 'none'] = process.argv.slice(2)
-assert.ok(['none', 'source-write', 'candidate-draft', 'upgrade-kill-matrix', 'old-gates'].includes(fault))
+assert.ok(['none', 'source-write', 'candidate-draft', 'upgrade-kill-matrix', 'old-gates', 'restored-output'].includes(fault))
 assert.equal(process.platform, 'win32')
 assert.match(identifier, fault === 'old-gates'
   ? /^org\.shandong-study\.(?:score-b-old-[a-f0-9]{8}|dev012-74d09002)$/
@@ -21,7 +21,11 @@ assert.ok(readFileSync(executable).includes(Buffer.from(identifier)), 'Executabl
 const appData = process.env.KNOWPAPER_TEST_ROAMING || process.env.APPDATA
 assert.ok(appData, 'Missing roaming profile location')
 const profile = join(appData, identifier)
-assert.ok(!existsSync(profile) && !existsSync(profile + '.knowpaper-libraries'), 'Fixture profile must be new')
+if (fault === 'restored-output') {
+  assert.ok(existsSync(join(resolve(outputDir), 'synthetic-schema10.knowbackup')), 'Requires the synthetic restore fixture')
+} else {
+  assert.ok(!existsSync(profile) && !existsSync(profile + '.knowpaper-libraries'), 'Fixture profile must be new')
+}
 const canonical = (path) => normalize(path.replace(/^\\\\\?\\/, '')).toLowerCase()
 const server = createServer()
 await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok))
@@ -107,6 +111,36 @@ async function chooseFile(command, title, filename, reject = false) {
     request,
   ])
   return result
+}
+
+async function exportRestoredPaper() {
+  await start()
+  assert.equal(await call('database_status'), 10)
+  const status = await call('protection_status')
+  const managed = canonical(profile + '.knowpaper-libraries')
+  assert.ok(canonical(status.directory).startsWith(managed + '\\'))
+  assert.ok(canonical(status.previous).startsWith(managed + '\\'))
+  assert.notEqual(canonical(status.directory), canonical(status.previous))
+  const { papers } = await exactObjects(status.directory)
+  const fixed = papers.find((paper) => paper.total_units === 2275 && paper.header.previous_id === null)
+  assert.ok(fixed)
+  const pair = await call('preview_composition', { id: fixed.header.id })
+  const paths = await call('export_composition', { id: fixed.header.id, identity: pair.identity, confirmed: false,
+    scoring: { mode: 'exact_pair', confirmation: {
+      paper_id: fixed.header.id, identity: pair.identity, mode: 'original', total_units: 2275,
+    } },
+  })
+  for (const [kind, path] of [['paper', paths.paper], ['answers', paths.answers]]) {
+    const target = join(resolve(outputDir), 'exact-pdf', 'restored-22.75-' + kind + '.pdf')
+    copyFileSync(path, target)
+    const { stdout } = await execute('pdftotext.exe', ['-layout', '-enc', 'UTF-8', target, '-'], { windowsHide: true })
+    const text = stdout.replace(/\s/gu, '')
+    assert.ok(text.includes('总分22.75分') && text.includes(kind === 'paper' ? 'STEMFIXTURE11' : 'ANSWERFIXTURE11'))
+    assert.ok(!text.includes(kind === 'paper' ? 'ANSWERFIXTURE11' : 'STEMFIXTURE11'))
+    await execute('pdftoppm.exe', ['-r', '110', '-png', target, target.slice(0, -4)], { windowsHide: true })
+    console.log('Windows restored exact PDF SHA-256 ' + kind + ' ' + createHash('sha256').update(readFileSync(target)).digest('hex'))
+  }
+  console.log('PASS Windows exact backup: restored fixed revision exports both 22.75-point PDFs')
 }
 
 async function oldClientGates() {
@@ -218,6 +252,12 @@ async function click(label) {
     button.click()
     return true
   })()`), label)
+}
+
+if (fault === 'restored-output') {
+  try { await exportRestoredPaper() }
+  finally { await stop(true) }
+  process.exit(0)
 }
 
 if (fault === 'old-gates') {
