@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
@@ -283,8 +283,8 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
   renameSync(originalPath, originalPath + '.missing')
   try { assert.equal((await invoke('load_draft', { id: record.id })).error?.kind, 'file_access') }
   finally { renameSync(originalPath + '.missing', originalPath) }
-  const legacy = { title: 'Legacy save attempt', settings: { ...settings, groups: ['fixture'] }, items: [
-    { revision_id: legacyRevision.id, points: { group: 'fixture', score: legacyRevision.content?.score ?? 3, part_scores: [] } },
+  const legacy = { title: 'Legacy draft compatibility', settings: { ...settings, groups: ['fixture'] }, items: [
+    { revision_id: legacyRevision.id, points: { group: 'fixture', score: 4, part_scores: [] } },
   ] }
   const legacyBefore = await call('list_compositions')
   assert.match((await invoke('save_composition', { draft: legacy, draftToken: token })).error?.message ?? '', /精确组卷/u)
@@ -340,5 +340,13 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
   assert.equal((await call('load_draft', { id: backupRecord.id })).draft.previous_id, formallySaved.id)
   await click('数据管理')
   await click('保留草稿并离开')
+  const legacyToken = { id: randomUUID(), sequence: 1 }
+  assert.equal(await call('put_draft', { draft: { token: legacyToken, object_id: legacyToken.id,
+    object_type: 'composition', base_revision: null, payload: legacy, attachments: [],
+  } }), true)
+  assert.deepEqual(await call('load_draft', { id: legacyToken.id }), legacy)
+  assert.deepEqual((await call('hydrate_composition_draft', { draft: legacy })).map(({ question }) => question.revision.id), [legacyRevision.id])
+  await call('save_composition', { draft: legacy, draftToken: legacyToken })
+  assert.ok(!(await call('list_drafts')).some(({ id }) => id === legacyToken.id))
   console.log('PASS Windows exact composition workspace: auto-save, invalid input, stale/changed token, legacy guard, leave/recover, normal close, kill/recover, transactional submit, reopen, confirm/export, discard, backup candidate')
 }
