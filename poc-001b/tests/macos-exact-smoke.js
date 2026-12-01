@@ -24,7 +24,7 @@
     check(quarter.source_snapshot.length === 1 && quarter.content.original_score.score_units === 25, 'Expected bound 0.25-point fixture')
     const file = quarter.source_snapshot[0]
     const legacy = await invoke('create_question', { questionId: historicalQuestion, subjectId: 'math',
-      contentJson: JSON.stringify({ schema_version: 1, question_type: 'fixture', score: 0, stem: doc('MAC-HISTORICAL-STEM') }),
+      contentJson: JSON.stringify({ schema_version: 1, question_type: 'fixture', score: 0, stem: doc('MAC-HISTORICAL-STEM'), parts: [] }),
     })
     const link = { file_id: file.paper_file_id, source_key: 'ci-macos-history', regions: [file.occurrences[0].region] }
     await invoke('link_paper_regions', { questionId: historicalQuestion, link, correct: false })

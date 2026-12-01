@@ -189,7 +189,8 @@ def score_exact(output, executable):
                 "pdf": {}}
     outputs = {**exact["pairs"], "single": exact["single"]}
     for mode, pair in outputs.items():
-        for arm, source in pair.items():
+        for arm in ("paper", "answers"):
+            source = pair[arm]
             name = f"{mode}-{arm}"
             target = output / f"{name}.pdf"
             evidence["pdf"][name] = inspect_pdf(source, target)
