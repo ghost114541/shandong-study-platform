@@ -199,8 +199,12 @@ def score_exact(output, executable):
                 question = arm == "paper"
                 wanted = "ORIGINALPUBLICFIXTURE" if question else "PUBLICANSWER"
                 forbidden = "PUBLICANSWER" if question else "ORIGINALPUBLICFIXTURE"
-                assert all(wanted + str(index) in compact for index in (0, 1, 6, 2)), name
+                indices = (0, 6, 2) if question else (0, 1, 6, 2)
+                assert all(wanted + str(index) in compact for index in indices), name
                 assert forbidden not in compact, name
+                if question:
+                    assert "Publictableandimage" in compact and "Cell" in compact, name
+                    assert len((output / f"{name}-images.txt").read_text().splitlines()) > 2, name
                 if mode == "original":
                     assert all(label in compact for label in ("总分22.75分", "7.5分", "12.5分", "2.5分", "0.25分", "1.25分")), name
                 else:

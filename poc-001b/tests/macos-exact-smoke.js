@@ -71,7 +71,12 @@
       const scoring = mode === 'original' ? { mode: 'exact_pair', confirmation: {
         paper_id: id, identity: preview.identity, mode, total_units: expected,
       } } : { mode: 'practice' }
-      pairs[mode] = await invoke('export_composition', { id, identity: preview.identity, confirmed: false, scoring })
+      const request = { id, identity: preview.identity, confirmed: false, scoring }
+      const warning = await invoke('export_composition', request)
+      check(warning.warnings.some(message => message.includes('16 × 16')), 'Expected warning for the small public fixture image')
+      check(!warning.paper && !warning.answers, 'Warning must precede publishing PDFs')
+      pairs[mode] = await invoke('export_composition', { ...request, confirmed: true })
+      check(pairs[mode].paper && pairs[mode].answers, 'Expected both PDF paths')
     }
     const single = {}
     for (const kind of ['paper', 'answers']) {
