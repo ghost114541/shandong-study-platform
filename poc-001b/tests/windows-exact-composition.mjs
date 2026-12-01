@@ -117,6 +117,18 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
   const zeroSingle = await call('preview_single_question', { revisionId: zero.id, kind: 'paper' })
   assert.equal(zeroSingle.total_units, 0)
   console.log('PASS Windows v3 single question PDF: precise units, separated answer and analysis, stale preview rejected')
+  for (const [version, id] of [[1, legacyRevision.id], [2, legacyTable.id]]) {
+    const kind = 'paper'
+    const snapshot = await call('preview_single_question', { revisionId: id, kind })
+    assert.equal(snapshot.exact_mode, undefined)
+    const sourcePath = await call('export_pdf', { revisionId: id, kind, longSample: false, identity: snapshot.identity })
+    const preserved = join(resultDir, 'single-v' + version + '-paper.pdf')
+    copyFileSync(sourcePath, preserved)
+    const { stdout } = await execute('pdftotext.exe', ['-layout', '-enc', 'UTF-8', preserved, '-'], { windowsHide: true })
+    assert.match(stdout.replace(/\s/gu, ''), /无计分练习/u)
+    await execute('pdftoppm.exe', ['-r', '110', '-png', preserved, preserved.slice(0, -4)], { windowsHide: true })
+    console.log('Windows legacy single PDF SHA-256 v' + version + ' ' + sha256(preserved))
+  }
 
   const revised = await call('save_exact_question', { questionId: seven.question_id, expectedCurrent: seven.id,
     contentJson: JSON.stringify({ ...seven.content, stem: doc('LATER REVISION') }) })

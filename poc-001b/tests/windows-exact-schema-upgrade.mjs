@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFile, execFileSync, spawn } from 'node:child_process'
-import { copyFileSync, existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join, normalize, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { createHash, randomUUID } from 'node:crypto'
+import { setMaxListeners } from 'node:events'
 import { promisify } from 'node:util'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -59,6 +60,7 @@ async function start(phase = '', connect = true) {
     } catch { return null }
   }, 'WebView target')
   socket = new WebSocket(target.webSocketDebuggerUrl)
+  setMaxListeners(0, socket)
   await new Promise((ok, fail) => {
     socket.addEventListener('open', ok, { once: true })
     socket.addEventListener('error', fail, { once: true })
@@ -69,18 +71,28 @@ async function start(phase = '', connect = true) {
 let id = 0
 async function evaluate(expression) {
   const request = ++id
+  const channel = socket
   const reply = await new Promise((ok, fail) => {
-    const timer = setTimeout(() => { socket.removeEventListener('message', receive); fail(Error('CDP reply timed out')) }, 45_000)
+    const timer = setTimeout(() => { cleanup(); fail(Error('CDP reply timed out')) }, 45_000)
+    function cleanup() {
+      channel.removeEventListener('message', receive)
+      channel.removeEventListener('close', closed)
+      clearTimeout(timer)
+    }
+    function closed() {
+      cleanup()
+      fail(Error('CDP connection closed'))
+    }
     function receive(event) {
       const message = JSON.parse(event.data)
       if (message.id !== request) return
-      socket.removeEventListener('message', receive)
-      clearTimeout(timer)
+      cleanup()
       if (message.error || message.result.exceptionDetails) fail(Error(JSON.stringify(message.error ?? message.result.exceptionDetails)))
       else ok(message.result.result.value)
     }
-    socket.addEventListener('message', receive)
-    socket.send(JSON.stringify({ id: request, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
+    channel.addEventListener('message', receive)
+    channel.addEventListener('close', closed, { once: true })
+    channel.send(JSON.stringify({ id: request, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
   })
   return reply
 }
@@ -145,8 +157,10 @@ async function exportRestoredPaper() {
 
 async function oldClientGates() {
   const fixtures = process.argv.slice(6).map((path) => resolve(path))
-  assert.equal(fixtures.length, 3, 'pass synthetic backup, synthetic v3 database, and protocol 2 rejection fixture')
-  const [backup, schema10, protocol2] = fixtures
+  assert.ok([3, 4].includes(fixtures.length), 'pass synthetic backup, synthetic v3 database, protocol 2 archive and optional pending root')
+  const [backup, schema10, protocol2, pending] = fixtures
+  const sha = (filename) => createHash('sha256').update(readFileSync(filename)).digest('hex')
+  const inputs = fixtures.map(sha)
   const database = join(profile, 'study.sqlite3')
   const configuration = join(profile, 'data-protection', 'root.json')
   const seed = new DatabaseSync(schema10, { readOnly: true })
@@ -163,7 +177,14 @@ async function oldClientGates() {
   const journal = existsSync(configuration) ? JSON.parse(readFileSync(configuration, 'utf8')) : {
     version: 1, active: profile, previous: null, candidate: null, phase: 'complete', error: null,
   }
-  writeFileSync(configuration, JSON.stringify({ ...journal, version: 2, candidate_schema: 10 }))
+  const pendingLog = pending ? readFileSync(pending) : Buffer.from(JSON.stringify({ ...journal, version: 2, candidate_schema: 10 }))
+  if (pending) {
+    const snapshot = JSON.parse(pendingLog.toString('utf8'))
+    assert.equal(snapshot.version, 2)
+    assert.equal(snapshot.phase, 'pending')
+    assert.equal(snapshot.candidate_schema, 10)
+  }
+  writeFileSync(configuration, pendingLog)
   const rejectedConfiguration = readFileSync(configuration)
   await start()
   const configFailure = await invoke('database_status')
@@ -180,6 +201,7 @@ async function oldClientGates() {
   assert.ok(dataFailure.error, JSON.stringify(dataFailure))
   await stop()
   assert.equal(createHash('sha256').update(readFileSync(database)).digest('hex'), initialHash)
+  assert.deepEqual(fixtures.map(sha), inputs)
   console.log('PASS Windows old client ' + identifier + ' rejected Schema 10 archive, protocol 2 fixture, root journal v2 and Schema 10 data')
   console.log(JSON.stringify({ archive: backupFailure.error, pack: packFailure.error, journal: configFailure.error, data: dataFailure.error }))
 }
@@ -322,6 +344,10 @@ try {
     await click('升级资源库至 Schema 10')
     await click('确认操作')
     await until(async () => (await invoke('protection_status')).value?.phase === 'pending', 'upgrade queued')
+    if (process.env.KNOWPAPER_TEST_CAPTURE_PENDING === '1') {
+      mkdirSync(resolve(outputDir), { recursive: true })
+      copyFileSync(join(profile, 'data-protection', 'root.json'), join(resolve(outputDir), 'synthetic-pending-root.json'))
+    }
     assert.equal(await call('database_status'), 9)
     assert.equal((await invoke('upgrade_exact_schema')).error?.kind, 'file_access')
     assert.equal((await invoke('read_revision', { revisionId: revision.id })).error?.kind, 'busy')
@@ -381,10 +407,23 @@ try {
         process.exitCode = 0
       } else {
       if (process.env.KNOWPAPER_TEST_EXACT_V3 === '1') {
+        if (process.env.KNOWPAPER_TEST_SCORE_01A === '1') {
+          const { runExportFixtures } = await import('./content004-export-native.mjs')
+          const image = (bytes) => evaluate(`
+            window.__TAURI_INTERNALS__.invoke('import_attachment',
+              Uint8Array.from(atob(${JSON.stringify(bytes.toString('base64'))}), char => char.charCodeAt(0)).buffer,
+              { headers: { 'x-image-media-type': 'image/png' } })
+          `)
+          await runExportFixtures({ call, image, root: after.directory, workspace: resolve(outputDir) })
+        }
         const { verifyExactRevision } = await import('./windows-exact-revision.mjs')
         await verifyExactRevision({ click, invoke, call, evaluate, until, start, stop,
           pid: () => processHandle.pid, requestClose, outputDir, libraryDir: after.directory,
           legacyContent: content, legacyRevision: revision })
+        if (process.env.KNOWPAPER_TEST_SCORE_01A === '1') {
+          const { runScoreFixtures } = await import('./content004-score-native.mjs')
+          await runScoreFixtures({ call, ev: evaluate, root: after.directory })
+        }
         const extraDraft = {
           token: { id: randomUUID(), sequence: 1 }, object_type: 'question', object_id: 'v3-draft-backup',
           attachments: [attachment.id], base_revision: null, payload: { new_subject: 'math', content: {

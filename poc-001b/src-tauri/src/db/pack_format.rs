@@ -452,7 +452,7 @@ impl ValidatedPack {
                         content.parts.iter().map(|part| (&part.prompt, &part.answer, &part.analysis))))
                 }
                 _ => return Err(DbError::new(ErrorKind::UnsupportedContent,
-                    "资源包内试题的内容版本与协议不匹配。")),
+                    "资源包内的试题内容版本必须与清单一致。")),
             };
             for a in attachments {
                 let blob = self.blobs.get(&a.sha256);
