@@ -9,12 +9,18 @@ import { promisify } from 'node:util'
 
 const execute = promisify(execFile)
 
-export function fixturePdf(path) {
+export function fixturePdf(path, markings) {
+  const operations = markings.map(({ text, y, x = 85 }) => {
+    assert.match(text, /^[ -~]+$/)
+    const literal = text.replace(/[\\()]/g, '\\$&')
+    return `BT /F1 14 Tf ${x} ${Math.round(842 * (1 - y))} Td (${literal}) Tj ET`
+  }).join('\n')
   const objects = [
     '<</Type /Catalog /Pages 2 0 R>>',
     '<</Type /Pages /Kids [3 0 R] /Count 1>>',
-    '<</Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources <<>> /Contents 4 0 R>>',
-    '<</Length 0>>\nstream\n\nendstream',
+    '<</Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources <</Font <</F1 5 0 R>>>> /Contents 4 0 R>>',
+    `<</Length ${operations.length}>>\nstream\n${operations}\nendstream`,
+    '<</Type /Font /Subtype /Type1 /BaseFont /Helvetica>>',
   ]
   let pdf = '%PDF-1.4\n'
   const offsets = [0]
@@ -23,16 +29,33 @@ export function fixturePdf(path) {
     pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n'
   }
   const start = pdf.length
-  pdf += 'xref\n0 5\n0000000000 65535 f \n'
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
   pdf += offsets.slice(1).map((offset) => String(offset).padStart(10, '0') + ' 00000 n \n').join('')
-  pdf += 'trailer\n<</Size 5 /Root 1 0 R>>\nstartxref\n' + start + '\n%%EOF\n'
+  pdf += `trailer\n<</Size ${objects.length + 1} /Root 1 0 R>>\nstartxref\n` + start + '\n%%EOF\n'
   writeFileSync(path, pdf, 'ascii')
+}
+
+export function assertRubricRegion(geometry, anchor, region) {
+  const line = [...geometry.matchAll(/<line ([^>]*)>([\s\S]*?)<\/line>/g)]
+    .find((match) => match[2].includes('>' + anchor + '</word>'))
+  assert.ok(line, anchor)
+  const coordinates = [...line[1].matchAll(/(?:xMin|yMin|xMax|yMax)="([\d.]+)"/g)].map((match) => Number(match[1]))
+  const [x0, y0, x1, y1] = region.rect
+  assert.ok(coordinates[0] >= 595 * x0 && coordinates[1] >= 842 * y0
+    && coordinates[2] <= 595 * x1 && coordinates[3] <= 842 * y1, anchor)
 }
 
 export async function verifyExactRevision({ click, invoke, call, evaluate, until, start, stop, pid, requestClose, outputDir, libraryDir, legacyContent, legacyRevision }) {
   const questionId = 'score-upgrade-test'
   const pdfPath = join(resolve(outputDir), 'synthetic-original.pdf')
-  fixturePdf(pdfPath)
+  fixturePdf(pdfPath, [
+    { text: 'SYNTHETIC RUBRIC 7.5 points', y: 0.16 },
+    { text: 'SYNTHETIC RUBRIC 12.5 points', y: 0.21 },
+    { text: 'HISTORICAL 0.25 points', y: 0.31, x: 125 },
+    { text: 'EXPLICIT ZERO 0 points', y: 0.37 },
+  ])
+  const { stdout: rubric } = await execute('pdftotext.exe', ['-layout', '-enc', 'UTF-8', pdfPath, '-'], { windowsHide: true })
+  assert.match(rubric, /HISTORICAL 0\.25 points/)
   const pendingImport = call('import_paper_pdf', { input: {
     title: 'Synthetic scoring source', subject_id: 'math', role: 'original',
   } })
@@ -267,6 +290,8 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
     })
     const legacy = await call('read_revision', { revisionId: old.id })
     const originalRegion = { ...location, source_key: 'score-check-fixture' }
+    const { stdout: geometry } = await execute('pdftotext.exe', ['-bbox-layout', pdfPath, '-'], { windowsHide: true })
+    assertRubricRegion(geometry, 'HISTORICAL', originalRegion.regions[0])
     await call('link_paper_regions', { questionId: legacyQuestionId, link: originalRegion, correct: false })
     const pending = await call('save_exact_question', { questionId: legacyQuestionId, expectedCurrent: old.id,
       contentJson: JSON.stringify({ ...exactDraft, original_score: { state: 'historical_zero' } }),
@@ -311,6 +336,7 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
     assert.deepEqual(await call('read_revision', { revisionId: old.id }), legacy)
     assert.equal((await call('revision_review', { revisionId: confirmed.id })).review_status, 'unreviewed')
     const changedRegion = { ...originalRegion, regions: [{ page_index: 0, rect: [0.2, 0.2, 0.6, 0.6] }] }
+    assertRubricRegion(geometry, 'HISTORICAL', changedRegion.regions[0])
     await call('link_paper_regions', { questionId: legacyQuestionId, link: changedRegion, correct: true })
     assert.equal((await saveChecked(confirmed.id)).error?.kind, 'invalid_content')
     const plain = await call('save_exact_question', { questionId: legacyQuestionId, expectedCurrent: confirmed.id,

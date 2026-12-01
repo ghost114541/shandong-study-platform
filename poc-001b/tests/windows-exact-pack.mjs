@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { fixturePdf } from './windows-exact-revision.mjs'
+import { assertRubricRegion, fixturePdf } from './windows-exact-revision.mjs'
 
 const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 const doc = (text) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
@@ -18,7 +18,18 @@ export async function verifyExactPack({ call, invoke, chooseFile, start, stop, u
   const seed = path('pack-schema10-seed.knowbackup')
   assert.equal((await chooseFile('create_backup', '保存知卷完整备份', seed)).schema_version, 10)
   const pdfPath = path('pack-authored-source.pdf')
-  fixturePdf(pdfPath)
+  const rubric = ['Q1 7.5 points, advisory 0.5', 'Q2 12.5 points', 'Q3 0.25 points', 'Q4 0 points',
+    'Q5 total not stated', 'Q6 a 0.25 points, b not stated', 'Q7 a 1.25 points, b 1.25 points']
+  fixturePdf(pdfPath, rubric.map((text, i) => ({ text, y: 0.14 + i * 0.1 })))
+  const layout = execFileSync('pdftotext.exe', ['-layout', pdfPath, '-'], { encoding: 'utf8', windowsHide: true })
+  const geometry = execFileSync('pdftotext.exe', ['-bbox-layout', pdfPath, '-'], { encoding: 'utf8', windowsHide: true })
+  const region = (i) => ({ page_index: 0, rect: [0.1, 0.1 + i * 0.1, 0.6, 0.18 + i * 0.1] })
+  for (const [i, line] of rubric.entries()) {
+    assert.ok(layout.includes(line), line)
+    assertRubricRegion(geometry, 'Q' + (i + 1), region(i))
+  }
+  execFileSync('pdftoppm.exe', ['-r', '110', '-png', pdfPath, path('pack-authored-source')], { windowsHide: true })
+  console.log('PASS Windows v2 original rubric PDF: all seven rendered score rows match their registered regions')
   const file = await chooseFile('import_paper_pdf', '导入试卷 PDF', pdfPath, false, {
     input: { title: 'Original synthetic public PDF', subject_id: 'math', role: 'original' },
   })
@@ -28,7 +39,6 @@ export async function verifyExactPack({ call, invoke, chooseFile, start, stop, u
     checked_on: '2024-02-29', basis: 'Original synthetic score rubric', method: 'Fixture inspection' }
   const known = (score_units) => ({ state: 'known', score_units, evidence })
   const part = (id, original_score) => ({ id, prompt: doc(id), original_score })
-  const region = (i) => ({ page_index: 0, rect: [0.1, 0.1 + i * 0.1, 0.6, 0.18 + i * 0.1] })
   const questions = [
     { original_score: known(750), unmapped_scores: [{ label: 'Separate detail', original_score: known(50) }] },
     { original_score: known(1250), attachments: [attachment], stem: {
