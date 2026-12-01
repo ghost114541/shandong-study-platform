@@ -15,5 +15,11 @@
   "known_correction_targets": 15,
   "remaining_targets": 15,
   "final_schema10_score_distribution": null,
-  "formal_human_review_baseline": 0
+  "formal_human_review_baseline": 0,
+  "remaining_business_checkpoint": {
+    "historical_placeholder_test_scope": "synthetic only",
+    "v2_protocol_synthetic_original_scores_roundtrip": true,
+    "real_private_reclassification_performed": false,
+    "real_v3_corrections_created": 0
+  }
 }

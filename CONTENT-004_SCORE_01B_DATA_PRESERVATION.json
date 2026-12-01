@@ -73,5 +73,43 @@
     "synthetic_backup_sha256": "372b0218c5ec12fd0ea194650ce54b3b573ca4af4349d0d3900018162cba1e13",
     "synthetic_backup_native_restore_reexport_verified": true,
     "legacy_clients_rejected_schema10_archive_and_data": 2
+  },
+  "remaining_business_checkpoint": {
+    "real_private_library_upgraded": false,
+    "real_corrections_created": 0,
+    "schema10_migration_sql_changed": false,
+    "exact_draft_backed_up_and_restored": true,
+    "exact_draft_transactional_submit_verified": true,
+    "historical_verification_records_persisted_with_revision": true,
+    "synthetic_windows_active_library": {
+      "transition": [
+        9,
+        10,
+        9,
+        10
+      ],
+      "matched_business_tables": 43,
+      "matched_registered_files": 3,
+      "exact_revisions": 18,
+      "fixed_exact_papers": 8,
+      "active_drafts": 3,
+      "backup_sha256": "13b094211e88cfc725ed798f9932f7bd57300101d3040136b21ab7c8aef21e28"
+    },
+    "synthetic_exact_pack": {
+      "protocol": 2,
+      "complete_public_questions": 7,
+      "libraries": 2,
+      "matched_restored_business_tables": 43,
+      "matched_restored_registered_files": 2,
+      "uncommitted_install_process_terminated_and_recovered": true,
+      "private_revision_and_fixed_references_preserved": true,
+      "v2_reexport_matches_updated_package_bytes": true,
+      "backup_sha256": "234fc290dd92b006792d070e9beb53cc1e6f3896b6e0944136d25ace8d991545",
+      "verified_pdf_region_score_lines": 7
+    },
+    "specified_legacy_native_clients": "BLOCKED",
+    "alternative_legacy_clients_passed": 2,
+    "physical_disk_exhaustion": "BLOCKED",
+    "private_library_full_schema10_audit": "NOT TESTED"
   }
 }

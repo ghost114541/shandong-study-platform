@@ -1,5 +1,29 @@
 # SCORE-01B 源码及测试版本
 
+## 2026-12-01 续做构建和执行绑定
+
+| 证据 | 提交或 SHA-256 |
+| --- | --- |
+| Windows 复测生产源码及 Rust 测试源码 | `fcecfb646db59ad533e51a322c7c836f7bd6880f` |
+| Windows 隔离 Release EXE，内嵌前端 | `bdd16f914139c57471c3f00c0ea97e5d599cadb3929673ac8ea91123ed255160` |
+| 最终 Windows 业务、包与替代旧客户端执行时的测试源码 | `b917294089cffe3dfcdeca0ab42d6c9fe3fc4708` |
+| 此前通过的 Windows 业务和 v2 测试脚本 | `e0c4ddd996720e177aded161911e657c4e88c4a5` |
+| 替代旧客户端复测入口的最后改动 | `86926f9f2db8b89915273f3fc3a31ed7f45104e4` |
+| Rust 库测试 EXE | `3b31f907a1cabda3874d783a3933eaa6953b1630baa7fb0969ab836b27c46227` |
+| Rust 应用测试 EXE | `001b1c1a9df1dcffb31a0b42c6554cf2bb62cf5fb9aee8bf6594755d82fca864` |
+| macOS 15 arm64 CI 构建源码 | `fcecfb646db59ad533e51a322c7c836f7bd6880f`，[报告](https://github.com/ghost114541/shandong-study-platform/actions/runs/46630137212) |
+| macOS 受控打印测试钩子复验源码 | `bd60c3ce3e779e69607d0d7ef7e381e2fd9688e3`，[报告](https://github.com/ghost114541/shandong-study-platform/actions/runs/46633089789) |
+
+53 个文件已按 Git blob、Git 原始 SHA-256 和实际工作区 SHA-256 分别登记。33 个文件的工作区字节直接匹配，20 个文件归一化换行后逐字节匹配。6 个文件含混合换行，登记中的 `mixed` 指明较少的换行形式，逐项提供从 1 起算的行号和从 0 起算的字节偏移。最后的评分原卷复测与此前的脚本哈希分开登记。 [源码登记](poc-001b/output/score-01b-remaining/windows-source-binding.json)
+
+| 早期 Windows 构建 | 源码提交 | 实际隔离 EXE SHA-256 | 执行边界 |
+| --- | --- | --- | --- |
+| 精确组卷草稿与单题 PDF | `2d129a6d52b0dff57a0e7c6f77a2e3386aa345e7` | `dbff5297876e7d8a4b83a233f31bfcad6af65e40dcc88d9b8ac7c70edddf2ecb` | Windows 草稿、单题和恢复首轮通过 |
+| 正式资源包 v2 | `e32dc33ad085da66b5b90e76eeedcfe382f6c62a` | `da689acd9af3fed140665f790f1d251e4421c336dbabca3e2ae6e34a3bd6ecf3` | 首轮断言把省略的未映射字段视为数组，后续运行在关闭 CDP 时出现脚本异常。最终重跑使用上表的正式绑定 |
+| 历史核验及全库审计 | `b4ac453ec2d58ea82eea8079a6feb4180c338de4` | `8f08fc8e3d5b0d613b26b02df9666fe7f4a803bc8dc74e3dd9eded667fa930fa` | 组卷与核验证据通过。v1 错误提示回归在后续提交修复并重跑 Rust 全套 |
+
+早期运行的原日志和编译输出保留在本地受控目录。未在早期每次编译前采集全量工作区字节。正式交付采用上表逐次预先绑定的构建和脚本。Windows 单题与双 PDF、备份、已验证 v2 包、实际待升级根日志和替代旧客户端哈希单独登记。 [运行证据](poc-001b/output/score-01b-remaining/windows-results.json)
+
 ## 精确固定组卷及正式输出检查点
 
 本轮业务测试源码 `25c94fe96db1645be744d3b9b3a7c87ff75c2c17`，继续实施起点 `4ea4ededa57faacb566416332c50c3934ff2e293`。12 点终止矩阵由 `5c176c6e9a576e15d723b74b198792f1d2d700ba` 构建，代码差异为后续修正的精确编辑页码传参。两个应用 EXE 均为 Windows x64 Release 模式，内嵌前端并使用各自独立应用标识。实际脚本、夹具及应用源码的 Git 原始字节与 Windows 工作区 SHA-256 如下。未修改 Schema 10 迁移脚本。

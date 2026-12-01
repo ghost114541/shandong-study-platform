@@ -1,0 +1,66 @@
+{
+  "fixtures_sha256": {
+    "complete_schema10_native_backup": "13b094211e88cfc725ed798f9932f7bd57300101d3040136b21ab7c8aef21e28",
+    "complete_schema10_native_backup_sqlite": "6da13b2e703854a24ea4418de61347e4361593a833c0032d4dacead26d1f6530",
+    "pending_upgrade_root": "9e6a20433cd8ac33a7a70591e38877f5b56e14a71b406590531ef04faf5393d9",
+    "public_pack_rubric_pdf": "daabb8fb335c11549aed07f30ab66a382332b280bf43cc55f487a6f45232f626",
+    "historical_check_rubric_pdf": "db8db95c2ed540217ad78aaac03d6277c8ee83b421ef6b0feef4cf8f0333b072",
+    "published_v2_initial_studyzip": "a6e269eefeb0c854388f2730773761d8244316454d22f8ba952f9f27b636c08a",
+    "published_v2_update_studyzip": "9db5e5dbff8df1d033f4740abec4403b512cd214192deeb20abaafea49dd2ace",
+    "reexported_v2_update_studyzip": "9db5e5dbff8df1d033f4740abec4403b512cd214192deeb20abaafea49dd2ace",
+    "installed_v2_schema10_backup": "234fc290dd92b006792d070e9beb53cc1e6f3896b6e0944136d25ace8d991545"
+  },
+  "legacy_gate_exes_sha256": {
+    "01a_authorized_revision_rebuilt": "f68491dfba0aa54bc3f71146856d7ce34a43ad91b75c07104dc1539f266d8eab",
+    "dev012_retained_isolated": "3089971a8c28ea38386b3218761c5be4b4b9eba3a33c4760d7af59b8d6b136f2"
+  },
+  "original_retained_exes_observed_sha256": {
+    "content004": "53192f8561fcf64124c2d7495b0fed3e3e74a62a93b92cb6de79a4e858753e55",
+    "score01a": "c25cb478126e28427744e121f2d1952f7f6687fd320484b19bd1d21d0a35b60b"
+  },
+  "native-rubric.log": [
+    "{\"items\": 1, \"paper\": {\"pages\": 1, \"images\": 1, \"blue_pixels\": 190383}, \"answers\": {\"pages\": 2, \"images\": 1, \"blue_pixels\": 189453}}",
+    "{\"items\": 3, \"paper\": {\"pages\": 2, \"images\": 2, \"blue_pixels\": 380766}, \"answers\": {\"pages\": 2, \"images\": 2, \"blue_pixels\": 378906}}",
+    "{\"items\": 12, \"paper\": {\"pages\": 4, \"images\": 3, \"blue_pixels\": 571149}, \"answers\": {\"pages\": 4, \"images\": 3, \"blue_pixels\": 568359}}",
+    "{\"missing_attachment_rejected\":true,\"answer_render_failure_rejected\":true,\"junction_rejected_before_write\":true,\"original_pairs_preserved\":true,\"staging_remnants\":0}",
+    "PASS Windows v3 draft IPC: legacy append/create rejected, revisions/drafts/attachments preserved, exact payload/subject/source bound, stale/replay rejected, explicit discard accepted",
+    "PASS Windows v3 editor: delayed IPC freezes loading/saving and navigation, failed save keeps edits, successful save clears dirty, normally closed and forcibly closed exact drafts recover",
+    "PASS Windows historical placeholder: zero stays unknown until explicit checks, previous revision and snapshot preserved, draft binding and corrected region require new verification, human review remains separate",
+    "Windows exact PDF SHA-256 original-22.75 paper 9ef049595806a0d87d47934d6bd15a225c66212739da3350be9be4406c6e7d37",
+    "Windows exact PDF SHA-256 original-22.75 answers 44ba9d87fc1a8f533b6683855f3a20f0b5798462e31bbeba5d898a8abe569d1f",
+    "Windows v3 single PDF SHA-256 paper 0adfa52ed55923093edc06f5ae76ff789406f0f4195a9bdab6ecb073b6bb04f6",
+    "Windows v3 single PDF SHA-256 answers ae3732f6533fef9ad7211bc1d37df190cee280fd3ba7a893d1b0c00d49b8531d",
+    "PASS Windows v3 single question PDF: precise units, separated answer and analysis, stale preview rejected",
+    "Windows legacy single PDF SHA-256 v1 5c30d2fafeed1c3ee8251a1f6ecd045f38cdfb85be4384b6b74236a814ef056a",
+    "Windows legacy single PDF SHA-256 v2 298d3d9b436b80a4e2870fe0e565c2821bd5c254b9121bc8feaffe55760a7481",
+    "Windows exact PDF SHA-256 real-zero paper 2f9d38a98bc4c43229bbbe03ed042b4c0bc613f67c3eca392274c5e4041adf2d",
+    "Windows exact PDF SHA-256 real-zero answers a483e04c534959ac25f27f5d6e2e6d89df1f7c67845920ff2634a9f875c41992",
+    "Windows exact PDF SHA-256 mixed-practice paper 4a2fe59210ffba1cbe812eb391c43b28ba1f85e0013fa185c736cb53664c1b86",
+    "Windows exact PDF SHA-256 mixed-practice answers e07aa11786ef4611364907d296d69361ce7c8269c6c500750d539c2711ac9f46",
+    "Windows exact PDF SHA-256 mixed-custom paper 61fad1fd7a95295fbf187f6f5259abdcc0ce2593539d9c2e53b91c9f59e2ef8d",
+    "Windows exact PDF SHA-256 mixed-custom answers 469a25fa409a117db8655cdddcbafec9888c7cc3179b5895b343f1bcb2a3c214",
+    "PASS Windows v3 fixed composition and PDF: 22.75 original, 1.25+1.25 derived, unmapped, zero versus unknown, mixed v1/v2/v3, custom/practice, stale confirmation, frozen revisions/sources, missing/tampered PDF, answer failure rolls back pair",
+    "PASS Windows exact composition workspace: auto-save, invalid input, stale/changed token, legacy guard, leave/recover, normal close, kill/recover, transactional submit, reopen, confirm/export, discard, backup candidate",
+    "PASS Windows v3 compatibility: exact search/favorites/source navigation, knowledge association, history read, source readiness invalidation, review completeness and revision isolation",
+    "PASS Windows v3: 7.5 and 12.5 UI save, immutable source survives region correction, forced-exit draft restores and submits 0.25, v1/v2 and v3 tables, unknown and true zero, invalid IPC rejected",
+    "{\"stage\":\"score_fixtures\",\"rejectedMissingConfirmation\":true,\"confirmationMismatchCases\":10,\"invalidSaveCases\":6,\"reactInvalidInputs\":8,\"explicitZero\":true,\"customTotal\":8,\"practicePair\":true,\"customPair\":true,\"singleFixedPractice\":true,\"sourcePrintWithoutOriginalRejected\":true}",
+    "Windows synthetic Schema 10 backup SHA-256 13b094211e88cfc725ed798f9932f7bd57300101d3040136b21ab7c8aef21e28",
+    "PASS Windows WebView2: Schema 9 startup, upgrade UI, pending IPC guard, Schema 10 restart, legacy revision/draft/fixed paper, v3 write gated, repeated upgrade rejected and Schema 9 rollback",
+    "PASS Windows Schema 10 complete synthetic fingerprint: {\"business_tables\":43,\"resources\":3}",
+    "PASS Windows Schema 10 backup/restore: exact revisions=18 fixed papers=8 open drafts=3 copied and verified after 9→10→9→10, with integrity and foreign-key checks"
+  ],
+  "pack-rubric.log": [
+    "PASS Windows v2 original rubric PDF: all seven rendered score rows match their registered regions",
+    "PASS Windows v2 backup complete synthetic fingerprint: {\"business_tables\":43,\"resources\":2}",
+    "PASS Windows v2: native create/install/re-export, independent libraries, private revision/review exclusion, immutable source/score data, negative inputs, true process termination, and backup restore",
+    "Windows v2 SHA-256 initial a6e269eefeb0c854388f2730773761d8244316454d22f8ba952f9f27b636c08a update and re-export 9db5e5dbff8df1d033f4740abec4403b512cd214192deeb20abaafea49dd2ace backup 234fc290dd92b006792d070e9beb53cc1e6f3896b6e0944136d25ace8d991545"
+  ],
+  "gate-rubric-rebuilt-01a.log": [
+    "PASS Windows old client org.shandong-study.score-b-old-01a00001 rejected Schema 10 archive, protocol 2 fixture, root journal v2 and Schema 10 data",
+    "{\"archive\":{\"kind\":\"invalid_content\",\"message\":\"不支持此备份格式或 Schema 版本。请使用兼容的知卷版本。\"},\"pack\":{\"kind\":\"invalid_content\",\"message\":\"资源包 JSON 无效（第 1 行，第 1368 列）。\"},\"journal\":{\"kind\":\"file_access\",\"message\":\"资源库切换记录无效。\"},\"data\":{\"kind\":\"file_access\",\"message\":\"IncompatibleDatabase: 无法打开数据库，应用标识 0x53484431，Schema 版本 10。\"}}"
+  ],
+  "gate-rubric-dev012.log": [
+    "PASS Windows old client org.shandong-study.dev012-74d09002 rejected Schema 10 archive, protocol 2 fixture, root journal v2 and Schema 10 data",
+    "{\"archive\":{\"kind\":\"invalid_content\",\"message\":\"不支持此备份格式或 Schema 版本。请使用兼容的知卷版本。\"},\"pack\":{\"kind\":\"invalid_content\",\"message\":\"资源包 JSON 无效（第 1 行，第 1368 列）。\"},\"journal\":{\"kind\":\"file_access\",\"message\":\"资源库切换记录无效。\"},\"data\":{\"kind\":\"file_access\",\"message\":\"IncompatibleDatabase: 无法打开数据库，应用标识 0x53484431，Schema 版本 10。\"}}"
+  ]
+}
