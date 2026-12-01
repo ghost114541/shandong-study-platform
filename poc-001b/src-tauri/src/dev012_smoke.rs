@@ -19,17 +19,18 @@ pub fn print_fault(window: &WebviewWindow) -> i32 {
     static SINGLE: AtomicUsize = AtomicUsize::new(0);
     static CLOSE_ANSWERS: AtomicBool = AtomicBool::new(true);
     let label = window.label();
-    if label == "main" {
+    let print_window = label.starts_with("composition-print-");
+    let pair_window = print_window && (label.ends_with("-paper") || label.ends_with("-answers"));
+    // Controlled single exports use the unadorned staging token. Pair windows
+    // append their arm to the token and keep the independent close fault.
+    if label == "main" || (print_window && !pair_window) {
         return match SINGLE.fetch_add(1, Ordering::Relaxed) {
             1 => 1, // Reject before handing the operation to AppKit.
             2 => 2, // Delay completion past the Rust deadline.
             _ => 0,
         };
     }
-    if label.starts_with("composition-print-")
-        && label.ends_with("-answers")
-        && CLOSE_ANSWERS.swap(false, Ordering::Relaxed)
-    {
+    if pair_window && label.ends_with("-answers") && CLOSE_ANSWERS.swap(false, Ordering::Relaxed) {
         return 3; // Close the first answer window before delivering completion.
     }
     0
