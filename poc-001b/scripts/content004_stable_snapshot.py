@@ -1,4 +1,4 @@
-"""Fingerprint Schema 9 and legacy-only Schema 10 migration fixtures read-only."""
+"""Fingerprint Schema 9 and Schema 10 libraries read-only."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -12,8 +12,8 @@ from content002_trace_audit import controlled_file, digest, readonly_uri
 from content003_trace import write_trace
 
 
-def check_schema10_candidate(db):
-    """Recognize the tested migration candidate and validate its legacy projection."""
+def check_schema10_candidate(db, *, active=False):
+    """Verify the migration history, legacy projection and revision version tags."""
     migrations = Path(__file__).resolve().parents[1] / 'src-tauri' / 'migrations'
     files = sorted(migrations.glob('00[01][0-9]_*.sql'))[:10]
     history = db.execute('SELECT version,name,checksum FROM schema_migration ORDER BY version').fetchall()
@@ -33,6 +33,10 @@ def check_schema10_candidate(db):
         'SELECT id, question_id, content_version, content_json FROM question_revision'
     ):
         content = json.loads(payload)
+        if active and version == 3 and content.get('schema_version') == 3:
+            if not isinstance(content.get('source_snapshot'), list) or 'score' in content:
+                raise ValueError('精确修订缺少来源快照或携带旧分值字段')
+            continue
         if version not in {1, 2} or content.get('schema_version') != version:
             raise ValueError('Schema 10 candidate only supports legacy revision auditing')
         parts = [(None, content['score']), *((part['id'], part['score']) for part in content['parts'])]
@@ -50,17 +54,20 @@ def check_schema10_candidate(db):
     return len(projected)
 
 
-def stable_state(root, *, schema10_candidate=False):
+def stable_state(root, *, schema10_candidate=False, schema10_active=False):
     root = root.resolve(strict=True)
     with closing(sqlite3.connect(readonly_uri(root / 'study.sqlite3'), uri=True)) as db:
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
         schema = db.execute('PRAGMA user_version').fetchone()[0]
         projection_rows = None
-        if schema == 10 and schema10_candidate:
-            projection_rows = check_schema10_candidate(db)
-        elif schema != 9 or schema10_candidate:
-            raise ValueError('Expected Schema 9 or an explicitly selected Schema 10 migration candidate')
+        if schema == 10 and (schema10_candidate or schema10_active):
+            projection_rows = check_schema10_candidate(db, active=schema10_active)
+            if schema10_active and (db.execute('PRAGMA integrity_check').fetchone() != ('ok',)
+                                    or db.execute('PRAGMA foreign_key_check').fetchone()):
+                raise ValueError('Schema 10 integrity or foreign-key checks failed')
+        elif schema != 9 or schema10_candidate or schema10_active:
+            raise ValueError('Expected Schema 9 or an explicitly selected Schema 10 database')
         tables = db.execute("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")
         business = {}
         for (table,) in tables:
@@ -98,8 +105,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('library', type=Path)
     parser.add_argument('snapshot', type=Path)
-    parser.add_argument('--schema10-candidate', action='store_true')
+    schema10 = parser.add_mutually_exclusive_group()
+    schema10.add_argument('--schema10-candidate', action='store_true')
+    schema10.add_argument('--schema10-active', action='store_true')
     options = parser.parse_args()
-    state = stable_state(options.library, schema10_candidate=options.schema10_candidate)
+    state = stable_state(options.library, schema10_candidate=options.schema10_candidate,
+                         schema10_active=options.schema10_active)
     write_trace(options.snapshot, {'captured_at_utc':datetime.now(timezone.utc).isoformat(), 'state':state})
     print(json.dumps({'business_tables':len(state['business']), 'resources':len(state['resources'])}))

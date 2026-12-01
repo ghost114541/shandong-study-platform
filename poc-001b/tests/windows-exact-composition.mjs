@@ -254,6 +254,8 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
   await control('自定义整题分', '2.501')
   await until(() => evaluate("document.body.innerText.includes('草稿保留最近有效内容')"), 'invalid precision is visible')
   assert.deepEqual(await call('load_draft', { id: record.id }), payload)
+  await control('自定义整题分', '')
+  assert.deepEqual(await call('load_draft', { id: record.id }), payload)
   const token = { id: record.id, sequence: record.sequence }
   const draftWrite = { token: { ...token, sequence: token.sequence + 1 }, object_type: 'composition',
     object_id: record.id, base_revision: null, attachments: [] }
@@ -262,7 +264,13 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
   assert.ok((await invoke('put_draft', { draft: { ...draftWrite, payload: {
     ...writePayload, draft: { ...payload.draft, items: [pick(987654321, '试题')] },
   } } })).error)
+  assert.equal((await invoke('put_draft', { draft: { ...draftWrite, payload: {
+    ...writePayload, draft: { ...payload.draft, items: payload.draft.items.map((item, index) => index ? item : { ...item, custom: null }) },
+  } } })).error?.kind, 'invalid_content')
   assert.deepEqual(await call('load_draft', { id: record.id }), payload)
+  renameSync(originalPath, originalPath + '.missing')
+  try { assert.equal((await invoke('load_draft', { id: record.id })).error?.kind, 'file_access') }
+  finally { renameSync(originalPath + '.missing', originalPath) }
   const legacy = { title: 'Legacy save attempt', settings: { ...settings, groups: ['fixture'] }, items: [
     { revision_id: legacyRevision.id, points: { group: 'fixture', score: legacyRevision.content?.score ?? 3, part_scores: [] } },
   ] }

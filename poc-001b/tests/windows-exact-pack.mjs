@@ -96,7 +96,7 @@ export async function verifyExactPack({ call, invoke, chooseFile, start, stop, u
     const ids = new Map(body.source_snapshot.map((source) => [source.paper_file_id, source.sha256]))
     for (const source of body.source_snapshot) source.paper_file_id = source.sha256
     for (const state of [body.content.original_score, ...body.content.parts.map((p) => p.original_score),
-      ...body.content.unmapped_scores.map((p) => p.original_score)]) {
+      ...(body.content.unmapped_scores ?? []).map((p) => p.original_score)]) {
       if (state.evidence) state.evidence.paper_file_id = ids.get(state.evidence.paper_file_id)
     }
     return { question_id: body.question_id, content: body.content, source_snapshot: body.source_snapshot }
@@ -175,6 +175,13 @@ export async function verifyExactPack({ call, invoke, chooseFile, start, stop, u
   assert.equal(sha256(exported), sha256(updated))
   assert.equal((await select(exported)).already_installed, true)
   const a = await audit()
+  const fingerprint = (directory, name) => {
+    const filename = path(name + '.json')
+    const summary = JSON.parse(execFileSync('python', ['scripts/content004_stable_snapshot.py',
+      directory.replace(/^\\\\\?\\/, ''), filename, '--schema10-active'], { encoding: 'utf8', windowsHide: true }))
+    return { summary, state: JSON.parse(readFileSync(filename, 'utf8')).state }
+  }
+  const full = fingerprint(libraryA, 'pack-schema10-before-backup')
   assert.equal((await chooseFile('create_backup', '保存知卷完整备份', backup)).schema_version, 10)
 
   const restore = async (archive) => {
@@ -220,6 +227,8 @@ export async function verifyExactPack({ call, invoke, chooseFile, start, stop, u
   assert.ok(!(await call('list_exact_compositions')).some(({ id }) => id === fixed.header.id))
   await restore(backup)
   assert.deepEqual(await audit(), a)
+  assert.deepEqual(fingerprint((await call('protection_status')).directory, 'pack-schema10-restored'), full)
+  console.log('PASS Windows v2 backup complete synthetic fingerprint: ' + JSON.stringify(full.summary))
   assert.equal((await read(0)).id, user.id)
   assert.deepEqual(await call('read_exact_composition', { id: fixed.header.id }), fixed)
   console.log('PASS Windows v2: native create/install/re-export, independent libraries, private revision/review exclusion, immutable source/score data, negative inputs, true process termination, and backup restore')

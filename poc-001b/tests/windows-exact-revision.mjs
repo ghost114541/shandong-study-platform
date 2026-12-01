@@ -260,6 +260,75 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
       parts: [{ id: 'a', prompt: exactTable.stem, original_score: { state: 'unknown' } }], parts_cover_total: true }),
   })
   assert.equal((await call('read_exact_revision', { revisionId: zero.id })).content.original_score.state, 'known_zero')
+  if (process.env.KNOWPAPER_TEST_HISTORICAL_CHECK === '1') {
+    const legacyQuestionId = 'synthetic-historical-check'
+    const old = await call('create_question', {
+      questionId: legacyQuestionId, subjectId: 'math', contentJson: JSON.stringify({ ...legacyContent, score: 0 }),
+    })
+    const legacy = await call('read_revision', { revisionId: old.id })
+    const originalRegion = { ...location, source_key: 'score-check-fixture' }
+    await call('link_paper_regions', { questionId: legacyQuestionId, link: originalRegion, correct: false })
+    const pending = await call('save_exact_question', { questionId: legacyQuestionId, expectedCurrent: old.id,
+      contentJson: JSON.stringify({ ...exactDraft, original_score: { state: 'historical_zero' } }),
+    })
+    assert.equal(pending.content.original_score.state, 'historical_zero')
+    assert.equal(pending.historical_verifications, undefined)
+    const pendingPreview = await call('preview_single_question', { revisionId: pending.id, kind: 'paper' })
+    assert.equal(pendingPreview.total_units, undefined)
+    assert.equal(pendingPreview.entries[0].score, null)
+    const check = { historical_revision_id: old.id, part_id: null, stored_points: 0,
+      reason: 'Legacy trial stored 0 when the original score was blank',
+      verifier: 'Synthetic fixture operator', independent_evidence: 'Original synthetic rubric contains 0.25 at the first designated region' }
+    const checkedContent = { ...exactDraft, original_score: { state: 'known', score_units: 25, evidence } }
+    const saveChecked = (base, fields = {}) => invoke('save_exact_question', {
+      questionId: legacyQuestionId, expectedCurrent: base, contentJson: JSON.stringify(checkedContent),
+      historicalChecks: [check], ...fields,
+    })
+    for (const invalid of [{ stored_points: 4 }, { historical_revision_id: legacyRevision.id },
+      { part_id: 'other-part' }, { independent_evidence: '' }]) {
+      assert.equal((await saveChecked(pending.id, { historicalChecks: [{ ...check, ...invalid }] })).error?.kind, 'invalid_content')
+    }
+    const draftToken = { id: randomUUID(), sequence: 1 }
+    assert.equal(await call('put_draft', { draft: { token: draftToken, object_id: legacyQuestionId,
+      object_type: 'question', base_revision: pending.id, attachments: exactDraft.attachments.map(({ id }) => id),
+      payload: { content: checkedContent, historical_checks: [check] },
+    } }), true)
+    assert.equal((await saveChecked(pending.id, {
+      draftToken, historicalChecks: [{ ...check, verifier: 'Different operator' }],
+    })).error?.kind, 'conflict')
+    assert.equal((await call('load_draft', { id: draftToken.id })).historical_checks[0].verifier, check.verifier)
+    const result = await saveChecked(pending.id, { draftToken })
+    assert.ifError(result.error)
+    const confirmed = result.value
+    assert.ok(!(await call('list_drafts')).some(({ id }) => id === draftToken.id))
+    const first = confirmed.historical_verifications[0]
+    assert.equal(first.conclusion, 'confirmed_placeholder')
+    assert.equal(first.historical_question_id, legacyQuestionId)
+    assert.match(first.historical_sha256, /^[0-9a-f]{64}$/)
+    assert.equal(first.corrected_score.score_units, 25)
+    assert.equal(first.source.sha256, file.sha256)
+    assert.deepEqual(first.source.occurrences[0].region, originalRegion.regions[0])
+    assert.deepEqual(await call('read_revision', { revisionId: old.id }), legacy)
+    assert.equal((await call('revision_review', { revisionId: confirmed.id })).review_status, 'unreviewed')
+    const changedRegion = { ...originalRegion, regions: [{ page_index: 0, rect: [0.2, 0.2, 0.6, 0.6] }] }
+    await call('link_paper_regions', { questionId: legacyQuestionId, link: changedRegion, correct: true })
+    assert.equal((await saveChecked(confirmed.id)).error?.kind, 'invalid_content')
+    const plain = await call('save_exact_question', { questionId: legacyQuestionId, expectedCurrent: confirmed.id,
+      contentJson: JSON.stringify(checkedContent),
+    })
+    assert.equal(plain.historical_verifications, undefined)
+    const reread = await call('read_exact_revision', { revisionId: confirmed.id })
+    assert.deepEqual(reread.historical_verifications, [first])
+    const second = await saveChecked(plain.id, {
+      historicalChecks: [{ ...check, independent_evidence: 'Repeated inspection at the corrected rectangle and compared synthetic rubric.' }],
+      contentJson: JSON.stringify({ ...checkedContent, original_score: { ...checkedContent.original_score,
+        evidence: { ...evidence, checked_on: '2024-03-01', basis: 'Rubric checked again at corrected coordinates' },
+      } }),
+    })
+    assert.ifError(second.error)
+    assert.deepEqual(second.value.historical_verifications[0].source.occurrences[0].region, changedRegion.regions[0])
+    console.log('PASS Windows historical placeholder: zero stays unknown until explicit checks, previous revision and snapshot preserved, draft binding and corrected region require new verification, human review remains separate')
+  }
   await verifyExactComposition({ call, invoke, file, location, evidence, zero,
     legacyRevision, legacyTable: table, outputDir, libraryDir, click, evaluate, until, start, stop, requestClose })
   const pointId = 'score-v4-knowledge'

@@ -20,9 +20,23 @@ import { CompositionPaper } from './composition-paper'
 import type { PaperMode, PrintSnapshot } from './composition-api'
 
 type Evidence = Extract<OriginalScore, { state: 'known' }>['evidence']
-type EditableRevision = { id: number; question_id: string; subject_id?: string; content: ExactRevisionContent }
+type HistoricalCheckInput = {
+  historical_revision_id: number; part_id: string | null; stored_points: number
+  reason: string; verifier: string; independent_evidence: string
+}
+type HistoricalCheckFields = Omit<HistoricalCheckInput, 'historical_revision_id' | 'stored_points'> & {
+  historical_revision_id: string; stored_points: string
+}
+type HistoricalCheck = {
+  input: HistoricalCheckInput; corrected_score: OriginalScore
+  source: { sha256: string; page: number; occurrences: { source_key: string; region: { rect: number[] } }[] }
+}
+type EditableRevision = {
+  id: number; question_id: string; subject_id?: string; content: ExactRevisionContent
+  historical_verifications?: HistoricalCheck[]
+}
 type Field = 'stem' | 'answer' | 'analysis'
-type DraftPayload = { content: ExactRevisionContent; new_subject?: string; source?: RegionLink }
+type DraftPayload = { content: ExactRevisionContent; new_subject?: string; source?: RegionLink; historical_checks?: HistoricalCheckInput[] }
 const blankDocument: RichDocument = { type: 'doc', content: [{ type: 'paragraph' }] }
 const unknown: OriginalScore = { state: 'unknown' }
 const blankQuestion = (): ExactRevisionContent => ({
@@ -135,16 +149,31 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
   const [field, setField] = useState<Field>('stem')
   const [slot, setSlot] = useState('')
   const [invalid, setInvalid] = useState<Set<string>>(new Set())
+  const [checks, setChecks] = useState<HistoricalCheckFields[]>([])
   const draft = useMemo(() => {
     if (!dirty || invalid.size) return null
     try {
+      const historical_checks = checks.map((item) => {
+        const historical_revision_id = Number(item.historical_revision_id)
+        const stored_points = Number(item.stored_points)
+        if (!/^\d+$/.test(item.historical_revision_id) || !Number.isSafeInteger(historical_revision_id) || historical_revision_id < 1
+          || !/^\d+$/.test(item.stored_points) || stored_points > 0xffffffff
+          || ![item.reason, item.verifier, item.independent_evidence].every((value) => value.trim())) {
+          throw new Error('请填写完整的历史占位核验记录。')
+        }
+        return { ...item, historical_revision_id, stored_points }
+      })
+      const payload: DraftPayload = {
+        content: parseExactDraftContent(content), ...(base === null ? { new_subject: subject, source: newSource } : {}),
+        ...(historical_checks.length ? { historical_checks } : {}),
+      }
       return {
         object_type: 'question' as const, object_id: questionId, base_revision: base,
-        payload: { content: parseExactDraftContent(content), ...(base === null ? { new_subject: subject, source: newSource } : {}) },
+        payload,
         attachments: content.attachments.map((item) => item.id),
       }
     } catch { return null }
-  }, [dirty, invalid, content, questionId, base, subject, newSource])
+  }, [dirty, invalid, content, questionId, base, subject, newSource, checks])
   const autosave = useAutosave(identity, draft)
   useLayoutEffect(() => reportGuard(dirty, busy || importing, draft ? autosave : undefined))
   useEffect(() => {
@@ -154,6 +183,9 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
         replaceContent(parseExactDraftContent(value.content))
         if (value.new_subject) setSubject(value.new_subject)
         setNewSource(value.source)
+        setChecks((value.historical_checks ?? []).map((item) => ({
+          ...item, historical_revision_id: String(item.historical_revision_id), stored_points: String(item.stored_points),
+        })))
         setDirty(true)
         setEpoch((value) => value + 1)
       }).catch((cause) => setError(describeError(cause))).finally(endOperation)
@@ -211,6 +243,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
       setQuestionId(result.question_id)
       setBase(result.id)
       setNewSource(undefined)
+      setChecks([])
       setCurrentSubject(result.subject_id ?? (initialQuestion?.id === id ? initialQuestion.subject_id : undefined))
       replaceContent(result.content)
       setIdentity(newToken())
@@ -232,9 +265,11 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
       const saved = await invoke<EditableRevision>('save_exact_question', {
         questionId, newSubject: base === null ? subject : null, expectedCurrent: base,
         source: base === null ? newSource : undefined, contentJson: JSON.stringify(validated), draftToken: autosave.token(),
+        historicalChecks: draft.payload.historical_checks,
       })
       setBase(saved.id)
       setNewSource(undefined)
+      setChecks([])
       setCurrentSubject(saved.subject_id)
       replaceContent(parseExactRevisionContent(saved.content))
       setEpoch((value) => value + 1)
@@ -349,6 +384,40 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
           ? [...current.attachments, attachment] : current.attachments,
       }))} />
     {base !== null && <section key={questionId}>
+      <details>
+        <summary>登记历史分值占位核验</summary>
+        <p>在相应计分项填写已核对的原卷分值、页码、日期和方法。保存时，核验记录会绑定当前新修订。</p>
+        {checks.map((item, index) => {
+          const edit = (patch: Partial<HistoricalCheckFields>) => {
+            setChecks(checks.map((check, position) => position === index ? { ...check, ...patch } : check))
+            setDirty(true)
+          }
+          return <fieldset key={index}>
+            <legend>核验记录 {index + 1}</legend>
+            <label>历史修订 ID <input inputMode="numeric" value={item.historical_revision_id}
+              onChange={(event) => edit({ historical_revision_id: event.target.value })} /></label>
+            <label>历史计分项 <select value={item.part_id ?? ''}
+              onChange={(event) => edit({ part_id: event.target.value || null })}>
+              <option value="">整题</option>
+              {content.parts.map((part, i) => <option key={part.id} value={part.id}>小问 {i + 1}</option>)}
+            </select></label>
+            <label>旧存储分值 <input inputMode="numeric" value={item.stored_points}
+              onChange={(event) => edit({ stored_points: event.target.value })} /></label>
+            <label>占位认定原因 <input maxLength={500} value={item.reason}
+              onChange={(event) => edit({ reason: event.target.value })} /></label>
+            <label>核对人员 <input maxLength={120} value={item.verifier}
+              onChange={(event) => edit({ verifier: event.target.value })} /></label>
+            <label>独立核验证据 <textarea maxLength={2000} value={item.independent_evidence}
+              onChange={(event) => edit({ independent_evidence: event.target.value })} /></label>
+            <button type="button" onClick={() => setChecks(checks.filter((_, position) => position !== index))}>移除此核验记录</button>
+          </fieldset>
+        })}
+        <button type="button" disabled={checks.length >= content.parts.length + 1} onClick={() => {
+          setChecks([...checks, { historical_revision_id: '', part_id: null, stored_points: '',
+            reason: '', verifier: '', independent_evidence: '' }])
+          setDirty(true)
+        }}>添加占位核验记录</button>
+      </details>
       {returnReader && <button onClick={() => openReader(returnReader)}>返回原卷定位</button>}
       <PaperLocations questionId={questionId} open={(location) => openReader({
         fileId: location.file_id, page: location.page_index, location,
@@ -372,7 +441,7 @@ function ExactHistory({ questionId, current, reportGuard }: { questionId: string
   const [history, setHistory] = useState<RevisionSummary[]>([])
   const [selected, setSelected] = useState<number | null>(null)
   const [review, setReview] = useState<RevisionReview | null>(null)
-  const [record, setRecord] = useState<{ id: number; content: ExactRevisionContent } | null>(null)
+  const [record, setRecord] = useState<EditableRevision | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
     let active = true
@@ -386,22 +455,22 @@ function ExactHistory({ questionId, current, reportGuard }: { questionId: string
     const read = async () => {
       try {
         const revision = await invoke<EditableRevision>('read_exact_revision', { revisionId: selected })
-        return parseExactRevisionContent(revision.content)
+        return { ...revision, content: parseExactRevisionContent(revision.content) }
       } catch (cause) {
         if ((cause as {kind?: string}).kind !== 'unsupported_content') throw cause
         const legacy = await sqlite.revision(selected)
         if (!legacy) throw new Error('修订不存在')
-        return projectLegacy(legacy.revision.content)
+        return { id: selected, question_id: questionId, content: projectLegacy(legacy.revision.content) }
       }
     }
-    void Promise.all([read(), sqlite.review(selected)]).then(([content, review]) => {
+    void Promise.all([read(), sqlite.review(selected)]).then(([revision, review]) => {
       if (active) {
-        setRecord({ id: selected, content })
+        setRecord(revision)
         setReview(review)
       }
     }).catch((cause) => { if (active) setError(describeError(cause)) })
     return () => { active = false }
-  }, [selected])
+  }, [selected, questionId])
 
   const original = history.slice().reverse().find(({ scope }) => scope === 'public')
   const view = (id: number) => { setError(''); setSelected(id) }
@@ -425,6 +494,14 @@ function ExactHistory({ questionId, current, reportGuard }: { questionId: string
       <article aria-label={'修订 ' + selected}>
         <h3>修订 #{selected} · {displayScore(visible.original_score)}</h3>
         {review && <p>答案审核记录 · {reviewStatusLabel(review)}</p>}
+        {record?.historical_verifications?.map(({ input, corrected_score, source }) => <section key={input.part_id ?? 'whole'}>
+          <h4>已核验历史分值占位</h4>
+          <p>历史修订 #{input.historical_revision_id} · {input.part_id ?? '整题'} · 旧存储 {input.stored_points} 分 · {displayScore(corrected_score)}</p>
+          <p>{input.verifier} · {'evidence' in corrected_score && corrected_score.evidence.checked_on} · {input.reason}</p>
+          <p>{input.independent_evidence}</p>
+          <p>第 {source.page} 页 · SHA-256 {source.sha256}</p>
+          <ul>{source.occurrences.map(({ source_key, region }, i) => <li key={i}>{source_key} · {region.rect.join(', ')}</li>)}</ul>
+        </section>)}
         <Content data={visible.stem} />
         {visible.answer && <section><h4>答案</h4><Content data={visible.answer} /></section>}
         {visible.analysis && <section><h4>解析</h4><Content data={visible.analysis} /></section>}

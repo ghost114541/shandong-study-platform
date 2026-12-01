@@ -60,6 +60,17 @@ pub(super) struct ExactDraftPayload {
     pub resources: Option<serde_json::Value>,
 }
 
+impl ExactPaperDraft {
+    pub(super) fn removes_entered_scores(&self, previous: &Self) -> bool {
+        if self.mode != ExactPaperMode::Custom || previous.mode != ExactPaperMode::Custom {
+            return false;
+        }
+        let scored: HashSet<_> = previous.items.iter().filter(|item| item.custom.is_some())
+            .map(|item| item.revision_id).collect();
+        self.items.iter().any(|item| item.custom.is_none() && scored.contains(&item.revision_id))
+    }
+}
+
 pub(super) fn draft_resources(
     db: &Connection,
     store: &AttachmentStore,

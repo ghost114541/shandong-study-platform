@@ -87,6 +87,19 @@ impl Database {
             if exact.resources.is_some() {
                 return Err(invalid("精确组卷草稿的资源引用由应用登记。"));
             }
+            let previous: Option<String> = tx.query_row(
+                "SELECT payload_json FROM edit_draft
+                 WHERE id=?1 AND state='active' AND sequence<?2
+                   AND json_type(payload_json,'$.exact_composition_version') IS NOT NULL",
+                params![draft.token.id, draft.token.sequence], |row| row.get(0),
+            ).optional()?;
+            if let Some(previous) = previous {
+                let previous: ExactCompositionPayload = serde_json::from_str(&previous)
+                    .map_err(|error| invalid(&error.to_string()))?;
+                if exact.draft.removes_entered_scores(&previous.draft) {
+                    return Err(DbError::new(ErrorKind::InvalidContent, "自定义题目需保留最近有效整题分值。"));
+                }
+            }
             let (resources, attachments) = draft_resources(&tx, &self.attachment_store, &exact)?;
             exact.resources = Some(resources);
             payload = serde_json::to_value(exact).map_err(|error| invalid(&error.to_string()))?;
@@ -110,6 +123,13 @@ impl Database {
         }
         if let Some(exact) = exact_content {
             super::score_sources::validate_historical_scores(&tx, &draft.object_id, draft.base_revision, &exact)?;
+            if let Some(input) = draft.payload.get("historical_checks") {
+                let checks: Vec<super::HistoricalCheckInput> = serde_json::from_value(input.clone())
+                    .map_err(|error| invalid(&error.to_string()))?;
+                super::historical_score_checks::validate_inputs(
+                    &tx, &draft.object_id, draft.base_revision, &exact, &checks,
+                )?;
+            }
         }
         let changed = tx.execute(
             "INSERT INTO edit_draft (id,object_type,object_id,base_revision,format_version,payload_json,sequence,state)
@@ -310,6 +330,8 @@ struct ExactDraftPayload {
     content: super::ExactRevisionContent,
     new_subject: Option<String>,
     source: Option<super::RegionLink>,
+    #[serde(default)]
+    historical_checks: Vec<super::HistoricalCheckInput>,
 }
 
 pub(super) fn close_exact_question_draft(
@@ -320,6 +342,7 @@ pub(super) fn close_exact_question_draft(
     subject: Option<&str>,
     source: Option<&super::RegionLink>,
     content: &super::ExactRevisionContent,
+    historical_checks: &[super::HistoricalCheckInput],
 ) -> Result<()> {
     validate_token(token)?;
     let saved = db.query_row(
@@ -331,7 +354,7 @@ pub(super) fn close_exact_question_draft(
     ).optional()?.and_then(|json| serde_json::from_str::<ExactDraftPayload>(&json).ok());
     if !saved.is_some_and(|payload| {
         &payload.content == content && payload.new_subject.as_deref() == subject
-            && payload.source.as_ref() == source
+            && payload.source.as_ref() == source && payload.historical_checks == historical_checks
     }) {
         return Err(invalid("精确草稿已改变，请重新打开并保存。"));
     }

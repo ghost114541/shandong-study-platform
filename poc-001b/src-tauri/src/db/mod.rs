@@ -8,6 +8,7 @@ pub mod exact_score;
 mod exact_composition;
 mod exact_pack;
 mod favorites;
+mod historical_score_checks;
 mod knowledge;
 mod metadata;
 mod migrations;
@@ -48,6 +49,7 @@ pub use paper_print::{CompositionPrintSnapshot, PrintPair, PrintScoring};
 pub use questions::{Counts, Occurrence, QuestionSummary, Revision, RevisionSummary, Scope, Subject};
 pub use review::{Review, ReviewInput, ReviewStatus, Verdict};
 pub use score_sources::ExactRevision;
+pub use historical_score_checks::{HistoricalCheckInput, HistoricalScoreCheck};
 pub use trash::{TrashItem, TrashKind};
 pub use search::{SearchHit, SearchPage, SearchQuery, SearchSort, TextFilter};
 

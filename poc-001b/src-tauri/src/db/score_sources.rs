@@ -2,9 +2,11 @@ use super::{
     attachments::AttachmentStore,
     content::table_search_documents,
     exact_score::{OriginalScore, ScoreEvidence},
+    historical_score_checks::{build_checks, reject_unchanged_evidence_for_new_region},
     paper_files::{read_registered_pdf, save_regions},
     questions::{checked_user_base, insert_question},
-    Database, DbError, DraftToken, ErrorKind, ExactRevisionContent, PdfRegion, RegionLink, Result,
+    Database, DbError, DraftToken, ErrorKind, ExactRevisionContent, HistoricalCheckInput, HistoricalScoreCheck,
+    PdfRegion, RegionLink, Result,
     Scope, EXACT_CONTENT_VERSION,
 };
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
@@ -21,6 +23,8 @@ pub struct ExactRevision {
     pub scope: Scope,
     pub content: ExactRevisionContent,
     pub source_snapshot: Vec<BoundSource>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub historical_verifications: Vec<HistoricalScoreCheck>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -193,6 +197,19 @@ impl Database {
         source: Option<&RegionLink>,
         draft: Option<&DraftToken>,
     ) -> Result<ExactRevision> {
+        self.save_checked_exact_question(question, new_subject, expected_current, content, source, draft, &[])
+    }
+
+    pub fn save_checked_exact_question(
+        &mut self,
+        question: &str,
+        new_subject: Option<&str>,
+        expected_current: Option<i64>,
+        content: &ExactRevisionContent,
+        source: Option<&RegionLink>,
+        draft: Option<&DraftToken>,
+        historical_checks: &[HistoricalCheckInput],
+    ) -> Result<ExactRevision> {
         self.require_exact_schema()?;
         content.validate(false)?;
         let tx = self
@@ -218,12 +235,15 @@ impl Database {
         let subject_id = tx.query_row("SELECT subject_id FROM question WHERE id=?1", [question], |row| row.get(0))?;
         validate_historical_scores(&tx, question, expected_current, content)?;
         let source_snapshot = bind_sources(&tx, &self.attachment_store, question, content)?;
+        let historical_verifications = build_checks(&tx, question, expected_current, content, &source_snapshot, historical_checks)?;
+        reject_unchanged_evidence_for_new_region(&tx, question, expected_current, &historical_verifications)?;
         let id = insert_exact_revision(
-            &tx, &self.attachment_store, question, Scope::User, expected_current, content, &source_snapshot,
+            &tx, &self.attachment_store, question, Scope::User, expected_current, content,
+            &source_snapshot, &historical_verifications,
         )?;
         if let Some(token) = draft {
             super::drafts::close_exact_question_draft(
-                &tx, token, question, expected_current, new_subject, source, content,
+                &tx, token, question, expected_current, new_subject, source, content, historical_checks,
             )?;
         }
         tx.commit()?;
@@ -235,6 +255,7 @@ impl Database {
             scope: Scope::User,
             content: content.clone(),
             source_snapshot,
+            historical_verifications,
         })
     }
 
@@ -274,6 +295,7 @@ pub(super) fn insert_exact_revision(
     base: Option<i64>,
     content: &ExactRevisionContent,
     source_snapshot: &[BoundSource],
+    historical_verifications: &[HistoricalScoreCheck],
 ) -> Result<i64> {
     for attachment in &content.attachments {
         store.verify_declaration(db, attachment)?;
@@ -288,6 +310,9 @@ pub(super) fn insert_exact_revision(
     let json_error = |error: serde_json::Error| invalid(error.to_string());
     let mut payload = serde_json::to_value(content).map_err(json_error)?;
     payload["source_snapshot"] = serde_json::to_value(&source_snapshot).map_err(json_error)?;
+    if !historical_verifications.is_empty() {
+        payload["historical_verifications"] = serde_json::to_value(historical_verifications).map_err(json_error)?;
+    }
     let payload = serde_json::to_string(&payload).map_err(json_error)?;
     if payload.len() > 32 * 1024 * 1024 {
         return Err(invalid("题目修订超过 32 MiB。"));
@@ -338,6 +363,10 @@ pub(super) fn read_exact_revision(
         .ok_or_else(corrupt)?;
     let source_snapshot: Vec<BoundSource> =
         serde_json::from_value(bound).map_err(|_| corrupt())?;
+    let historical_verifications: Vec<HistoricalScoreCheck> = payload.as_object_mut()
+        .and_then(|object| object.remove("historical_verifications"))
+        .map(serde_json::from_value)
+        .transpose().map_err(|_| corrupt())?.unwrap_or_default();
     let content = ExactRevisionContent::from_json(&payload.to_string())?;
     validate_historical_scores(db, &question_id, base_revision_id, &content)?;
     let expected = evidence_items(&content)?;
@@ -376,6 +405,14 @@ pub(super) fn read_exact_revision(
     if observed.len() != expected.len() {
         return Err(corrupt());
     }
+    if !historical_verifications.is_empty() {
+        let inputs = historical_verifications.iter().map(|record| record.input.clone()).collect::<Vec<_>>();
+        let checks = build_checks(db, &question_id, base_revision_id, &content, &source_snapshot, &inputs)
+            .map_err(|_| corrupt())?;
+        if scope != "user" || checks != historical_verifications {
+            return Err(corrupt());
+        }
+    }
     Ok(ExactRevision {
         id: revision_id,
         question_id,
@@ -384,5 +421,6 @@ pub(super) fn read_exact_revision(
         scope: super::questions::decode_scope(&scope)?,
         content,
         source_snapshot,
+        historical_verifications,
     })
 }

@@ -9,7 +9,7 @@ import type { ReportGuard } from './leave-guard'
 import type { DraftToken } from './data-protection-api'
 import { useAutosave } from './use-autosave'
 
-type Selection = { revisionId: number; group: string; score: string; partScores: string }
+type Selection = { revisionId: number; group: string; score: string; partScores: string; scoreEntered: boolean }
 type StoredSelection = {
   revision_id: number; group: string; custom: { score_units: number; part_scores: number[] } | null
 }
@@ -32,9 +32,10 @@ const defaultSettings = () => ({ ...blankDraft().settings, groups: ['试题'] })
 const fromStored = (item: StoredSelection): Selection => ({
   revisionId: item.revision_id, group: item.group,
   score: item.custom ? formatScoreUnits(item.custom.score_units) : '',
+  scoreEntered: item.custom !== null,
   partScores: item.custom?.part_scores.map(formatScoreUnits).join(' / ') ?? '',
 })
-const newItem = (revisionId: number, group: string): Selection => ({ revisionId, group, score: '', partScores: '' })
+const newItem = (revisionId: number, group: string): Selection => ({ revisionId, group, score: '', partScores: '', scoreEntered: false })
 const groupItems = (items: Selection[], groups: string[]) =>
   groups.flatMap((group) => items.filter((item) => item.group === group))
 
@@ -74,7 +75,7 @@ export function ExactComposition({ queued, consume, reportGuard, recovered }: {
     try {
       const items = selection.map((item) => ({
         revision_id: item.revisionId, group: item.group,
-        custom: mode === 'custom' && (item.score.trim() || item.partScores.trim()) ? {
+        custom: mode === 'custom' && (item.scoreEntered || item.partScores.trim()) ? {
           score_units: parseScoreUnits(item.score),
           part_scores: item.partScores.trim() ? item.partScores.split('/').map(parseScoreUnits) : [],
         } : null,
@@ -196,11 +197,20 @@ export function ExactComposition({ queued, consume, reportGuard, recovered }: {
     setDirty(false)
   }
 
-  function updateGroups(groups: string[]) {
+  function updateGroups(groups: string[], renamed?: { from: string; to: string }) {
     change(() => {
       setSettings({ ...settings, groups })
-      setSelection(groupItems(selection, groups))
+      const items = renamed ? selection.map((item) => item.group === renamed.from
+        ? { ...item, group: renamed.to } : item) : selection
+      setSelection(groupItems(items, groups))
     })
+  }
+
+  function moveGroup(index: number, offset: number) {
+    const reordered = [...settings.groups]
+    const [group] = reordered.splice(index, 1)
+    reordered.splice(index + offset, 0, group)
+    updateGroups(reordered)
   }
 
   async function exportPair() {
@@ -243,13 +253,21 @@ export function ExactComposition({ queued, consume, reportGuard, recovered }: {
       <fieldset>
         <legend>分组</legend>
         {settings.groups.map((group, index) => <div className="actions" key={group}>
-          <span>{group}</span>
-          <button type="button" disabled={index === 0} onClick={() => {
-            const reordered = [...settings.groups]
-            reordered.splice(index, 1)
-            reordered.splice(index - 1, 0, group)
-            updateGroups(reordered)
-          }}>上移分组</button>
+          <input aria-label={'分组 ' + (index + 1) + ' 名称'} defaultValue={group} maxLength={40}
+            onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
+            onBlur={(event) => {
+              const name = event.target.value.trim()
+              if (name === group) return
+              if (!name || settings.groups.includes(name)) {
+                event.target.value = group
+                setError('分组名称不能为空或重复。')
+                return
+              }
+              setError('')
+              updateGroups(settings.groups.map((item) => item === group ? name : item), { from: group, to: name })
+            }} />
+          <button type="button" disabled={index === 0} onClick={() => moveGroup(index, -1)}>上移分组</button>
+          <button type="button" disabled={index === settings.groups.length - 1} onClick={() => moveGroup(index, 1)}>下移分组</button>
           <button type="button" disabled={settings.groups.length === 1 || selection.some((item) => item.group === group)}
             onClick={() => updateGroups(settings.groups.filter((name) => name !== group))}>删除分组</button>
         </div>)}
@@ -269,7 +287,8 @@ export function ExactComposition({ queued, consume, reportGuard, recovered }: {
               {settings.groups.map((group) => <option key={group}>{group}</option>)}
             </select></label>
             {mode === 'custom' && <>
-              <label>自定义整题分 <input inputMode="decimal" value={item.score} onChange={(event) => setItem(index, { score: event.target.value })} /></label>
+              <label>自定义整题分 <input inputMode="decimal" value={item.score}
+                onChange={(event) => setItem(index, { score: event.target.value, scoreEntered: item.scoreEntered || !!event.target.value.trim() })} /></label>
               <label>自定义小问分（可选，用 / 分隔） <input value={item.partScores} onChange={(event) => setItem(index, { partScores: event.target.value })} /></label>
             </>}
             <button disabled={selection[index - 1]?.group !== item.group} onClick={() => move(index, -1)}>上移</button>

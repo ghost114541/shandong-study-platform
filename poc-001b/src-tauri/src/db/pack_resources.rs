@@ -443,7 +443,7 @@ impl<'a> Plan<'a> {
                     QuestionContent::Exact(exact) => {
                         let local = exact.with_local_sources(db, store)?;
                         super::score_sources::insert_exact_revision(
-                            db, store, id, Scope::Public, planned.previous, &local.revision, &local.source_snapshot,
+                            db, store, id, Scope::Public, planned.previous, &local.revision, &local.source_snapshot, &[],
                         )?
                     }
                 },

@@ -238,6 +238,13 @@ async function exactObjects(libraryDir) {
   return { exact, papers, drafts }
 }
 
+function auditLibrary(root, name) {
+  const filename = join(resolve(outputDir), name + '.json')
+  const summary = JSON.parse(execFileSync('python', ['scripts/content004_stable_snapshot.py',
+    root.replace(/^\\\\\?\\/, ''), filename, '--schema10-active'], { encoding: 'utf8', windowsHide: true }))
+  return { summary, state: JSON.parse(readFileSync(filename, 'utf8')).state }
+}
+
 const invoke = (name, args = {}) => evaluate(
   `window.__TAURI_INTERNALS__.invoke(${JSON.stringify(name)},${JSON.stringify(args)}).then(value=>({value}),error=>({error}))`)
 async function call(name, args) {
@@ -365,6 +372,7 @@ try {
       assert.ok((await invoke('upgrade_exact_schema')).error, 'Schema 10 cannot be upgraded again')
       let exactBackup
       let persisted
+      let fullAudit
       if (process.env.KNOWPAPER_TEST_EXACT_PACK === '1') {
         const { verifyExactPack } = await import('./windows-exact-pack.mjs')
         await verifyExactPack({ call, invoke, chooseFile, start, stop, until, outputDir, attachment,
@@ -386,6 +394,7 @@ try {
         }
         assert.equal(await call('put_draft', { draft: extraDraft }), true)
         persisted = await exactObjects(after.directory)
+        fullAudit = auditLibrary(after.directory, 'schema10-before-backup')
         assert.ok(persisted.exact.length > 10 && persisted.papers.length >= 5)
         exactBackup = join(resolve(outputDir), 'synthetic-schema10.knowbackup')
         const manifest = await chooseFile('create_backup', '保存知卷完整备份', exactBackup)
@@ -426,6 +435,8 @@ try {
         const restored = await call('protection_status')
         assert.notEqual(canonical(restored.directory), canonical(reenabled.directory))
         assert.deepEqual(await exactObjects(restored.directory), persisted)
+        assert.deepEqual(auditLibrary(restored.directory, 'schema10-restored'), fullAudit)
+        console.log('PASS Windows Schema 10 complete synthetic fingerprint: ' + JSON.stringify(fullAudit.summary))
         console.log('PASS Windows Schema 10 backup/restore: exact revisions=' + persisted.exact.length
           + ' fixed papers=' + persisted.papers.length + ' open drafts=' + persisted.drafts.length
           + ' copied and verified after 9→10→9→10, with integrity and foreign-key checks')
