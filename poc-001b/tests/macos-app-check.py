@@ -57,7 +57,8 @@ def inspect_pdf(source, target, expected=0, answers=False):
         else:
             assert re.findall(r"READ-(\d+)", text) == [f"{n:03d}" for n in range(1, 56)], target
             assert "KaTeX" in fonts and len(images.splitlines()) > 2, target
-            compact = re.sub(r"\s+", "", text)
+            # Quartz can encode the visible 无 as the equivalent Kangxi radical U+2F46.
+            compact = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
             normalized = unicodedata.normalize("NFKC", compact)
             assert "简体中文检索:试卷、选择、观察、复习。" in normalized, target
             # Quartz may extract the simplified horn radical used by the CJK
@@ -188,12 +189,16 @@ def score_exact(output, executable):
                 "reexportSha256": hashlib.sha256(reexport.read_bytes()).hexdigest(),
                 "pdf": {}}
     outputs = {**exact["pairs"], "single": exact["single"]}
+    raw = output / "raw-pdf"
+    raw.mkdir()
     for mode, pair in outputs.items():
         for arm in ("paper", "answers"):
-            source = pair[arm]
+            shutil.copyfile(pair[arm], raw / f"{mode}-{arm}.pdf")
+    for mode in outputs:
+        for arm in ("paper", "answers"):
             name = f"{mode}-{arm}"
             target = output / f"{name}.pdf"
-            evidence["pdf"][name] = inspect_pdf(source, target)
+            evidence["pdf"][name] = inspect_pdf(raw / target.name, target)
             text = (output / f"{name}-text.txt").read_text(encoding="utf-8")
             compact = re.sub(r"\s+", "", text)
             if mode != "single":
