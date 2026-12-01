@@ -1,5 +1,19 @@
 # SCORE-01B 源码及测试版本
 
+## 2026-12-01 集中收尾绑定
+
+| 证据 | 提交或 SHA-256 |
+| --- | --- |
+| Windows 生产配置构建源码与 Rust 测试源码 | `778bbf25470f7f59b61051e7d392498491f9679d` |
+| Windows P1-09 和 P1-08 业务测试脚本 | `c91980235dcaa1ca11820f34ddbc00c957fe1ba4` |
+| Windows WebView2 隔离 Release EXE | `5def14f01461451e9e7192f0219c4ed260938978e7f9b91adc8b33f26469e424` |
+| Windows DEV-013 附加原生回归源码 | `52a840aa32e1b5a5c92e59d2ce85407cc1f2ba0f` |
+| Windows DEV-013 独立 Release EXE | `c731e6eb390f86ba573fc8b8ba67bc3b97c2f1d207b1449316ce0fbe98f86797` |
+| macOS 复验工作流与源码 | `b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860`，[实际运行](https://github.com/ghost114541/shandong-study-platform/actions/runs/46710571440) |
+
+本轮新证据分别登记 21 个 Windows 和 10 个 macOS 输入的 Git blob、原始 SHA-256 和本机工作区 SHA-256。Windows 业务脚本补充了换版 PDF 的挂接步骤，产品 EXE 使用前一提交构建。迁移脚本 0010 的工作区 SHA-256 为 `c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722`，本轮 Git 差异为空。 [源文件及产物逐项绑定](poc-001b/output/score-01b-remaining/p1-09-closeout-binding.json)
+
+
 ## 2026-12-01 续做构建和执行绑定
 
 | 证据 | 提交或 SHA-256 |

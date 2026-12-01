@@ -1,5 +1,10 @@
 # CONTENT-004-SCORE-01B 部分交付
 
+## CONTENT-004-SCORE-01B 集中收尾
+
+状态 **PARTIAL**。本轮 Windows 正式业务和 WebView2 已通过 P1-09 历史证据重绑保护和 P1-08 区域更正后的草稿恢复回归。更新了 50 项矩阵，记录 Windows 构建、业务源码、执行文件和产物的哈希。macOS 托管 CI 的 Schema 10 工作流另有逐作业证据。例行测试仅使用原创合成数据，真实库本轮仅做归档身份和哈希读取。 [测试记录](CONTENT-004_SCORE_01B_TEST_RESULTS.md) · [50 项矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [隔离实施方案](CONTENT-004_SCORE_01B_PRIVATE_MIGRATION_PLAN.md)
+
+
 ## 2026-12-01 独立验收反馈后的续做检查点
 
 总体结论仍为 **PARTIAL**。继续实施起点为 `137770c415fc99ba75bfbcacd13095929e0a4a22`。网页端独立验收已接收上一轮精确编辑、固定组卷及正式输出成果。P2-01、P2-02 均关闭。下列新增业务的 Windows 合成证据待网页端独立复验。
