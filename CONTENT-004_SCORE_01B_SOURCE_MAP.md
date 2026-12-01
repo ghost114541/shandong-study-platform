@@ -14,6 +14,8 @@
 | macOS 15 arm64 CI 构建源码 | `fcecfb646db59ad533e51a322c7c836f7bd6880f`，[报告](https://github.com/ghost114541/shandong-study-platform/actions/runs/46630137212) |
 | macOS 受控打印测试钩子复验源码 | `bd60c3ce3e779e69607d0d7ef7e381e2fd9688e3`，[报告](https://github.com/ghost114541/shandong-study-platform/actions/runs/46633089789) |
 
+macOS 两次应用和 DMG 的打包 SHA-256、CI 执行结果以及复验脚本的 Git blob 与原始内容 SHA-256 独立登记。 [macOS CI 证据](poc-001b/output/score-01b-remaining/macos-ci-results.json)
+
 53 个文件已按 Git blob、Git 原始 SHA-256 和实际工作区 SHA-256 分别登记。33 个文件的工作区字节直接匹配，20 个文件归一化换行后逐字节匹配。6 个文件含混合换行，登记中的 `mixed` 指明较少的换行形式，逐项提供从 1 起算的行号和从 0 起算的字节偏移。最后的评分原卷复测与此前的脚本哈希分开登记。 [源码登记](poc-001b/output/score-01b-remaining/windows-source-binding.json)
 
 | 早期 Windows 构建 | 源码提交 | 实际隔离 EXE SHA-256 | 执行边界 |

@@ -2,7 +2,7 @@
 
 **PARTIAL**。独立验收已接收 P1-06、P1-07 的核心修复和上一轮 Windows 证据，P2-01、P2-02 均关闭。精确组卷草稿已通过 Windows 正常与强制退出恢复、离页保留、正式提交、备份恢复及完整界面成卷。正式 v2 公共资源包通过两座合成库安装、更新、重新导出、终止回滚与恢复。历史占位核验及 v3 单题 PDF 已在合成 Windows 业务中实测。
 
-Schema 10 的 SQL 和迁移校验记录沿用。真实私人库仍禁止升级，纠错 0/15。指定历史 EXE 的独立运行环境、物理磁盘耗尽、实体原卷打印、真实数据全量核验和 macOS 实机仍开放。新交付待网页端独立复验。SCORE-01B、C-P1-SCORE-01 及 CONTENT-004 继续开放。
+Schema 10 的 SQL 和迁移校验记录沿用。Apple Silicon CI 应用、DMG 和 WKWebView 隔离测试通过。真实私人库仍禁止升级，纠错 0/15。指定历史 EXE 的独立运行环境、物理磁盘耗尽、实体原卷打印、真实数据全量核验和 macOS 实机仍开放。新交付待网页端独立复验。SCORE-01B、C-P1-SCORE-01 及 CONTENT-004 继续开放。
 
 [本轮部分交接](CONTENT-004_SCORE_01B_REPORT.md) · [50 项验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [证据及源码](CONTENT-004_SCORE_01B_SOURCE_MAP.md)
 

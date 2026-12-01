@@ -1,0 +1,61 @@
+{
+  "initial": {
+    "source": "fcecfb646db59ad533e51a322c7c836f7bd6880f",
+    "run": 46630137212,
+    "package_job": 142584388482,
+    "app_zip_sha256": "e5e9491a6172b60b704a61d45dae89bc130920d7e8cfc07caaf13b5ea12743ec",
+    "dmg_sha256": "7db7b103a7db07ce9e09171f5c3303ead3eaab6cbac2241651f268ecca42ee7f",
+    "native_app_and_dmg": "PASS",
+    "wkwebview_smoke": "FAIL",
+    "independent_pdf_probe": "PASS",
+    "failure": "export_pdf unexpectedly succeeded because fault injection matched the old main print window",
+    "windows_macos_windows_schema9_fingerprints": "PASS"
+  },
+  "retry": {
+    "source": "bd60c3ce3e779e69607d0d7ef7e381e2fd9688e3",
+    "run": 46633089789,
+    "package_job": 142594525292,
+    "app_zip_sha256": "a432b83bbf46a187af56277df7eeded7fdc2555dfa63677caf84f86fb051cc20",
+    "dmg_sha256": "0f0a2a60974256692511f9ab7c00ab244745de4bed6bdbdf716823ca9320829f",
+    "native_app_and_dmg": "PASS",
+    "wkwebview_isolated_schema9_smoke": "PASS",
+    "separate_pdf_probe": "CANCELLED",
+    "windows_macos_windows_schema9_fingerprints": "PASS",
+    "windows_roundtrip_job": 142604990320,
+    "verified_pair_lengths": [
+      20,
+      30,
+      50
+    ],
+    "verified_pdfjs_original_pages": 100,
+    "artifact_id": 15481354690
+  },
+  "physical_mac_business_acceptance": "BLOCKED",
+  "retry_git_files": [
+    {
+      "path": ".github/workflows/macos-build-check.yml",
+      "git_blob": "93be7b1be2baaf5b9eff4d102138099201476781",
+      "git_sha256": "71e2adca630461689f1b5ace226712e0d237f7feec5327580fa7f9a42ddee836"
+    },
+    {
+      "path": "poc-001b/src-tauri/src/dev012_smoke.rs",
+      "git_blob": "d5778c2168914a88e64dc9b9206a35212b876953",
+      "git_sha256": "9ca9d3cef269973ecfd913b6de1882a6d6618844fa6f951e4c6e187fb0cd0dd2"
+    },
+    {
+      "path": "poc-001b/tests/macos-app-smoke.js",
+      "git_blob": "3e75a131b4eecd8bb7e262df0ce29bb4e6844f8e",
+      "git_sha256": "824679cb7e494074b536e3de5ba356bc9cdcca26a6fc7347b742478ccf24a807"
+    },
+    {
+      "path": "poc-001b/tests/macos-app-check.py",
+      "git_blob": "d5002b0243432777f7ae98030ff61da3ee36e940",
+      "git_sha256": "b0db17217b94fac270acf006aabb72f382cd0af7566cdf78281a67ef4f7c34a3"
+    },
+    {
+      "path": "poc-001b/tests/macos-pdf-search.swift",
+      "git_blob": "f46b8066c7ef0f6cb04cd36e92901d8a76ebfded",
+      "git_sha256": "5e323c95de965033e0d5cd64225af01077ed249f7ee815c7fdac77b94ecf9814"
+    }
+  ]
+}

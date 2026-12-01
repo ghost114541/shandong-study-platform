@@ -57,7 +57,7 @@ P1-04、P1-05 的代码和现有合成回归通过。物理磁盘耗尽和真实
 | SCORE-B-T44 | Windows 实际验收 | PARTIAL | Windows 合成草稿、历史核验、正式 v2 包、完整组卷界面及单题和双 PDF 通过。真实题库待授权。 |
 | SCORE-B-T45 | 稳定备份 | PASS | 合成精确组卷草稿、历史核验修订及另一套安装 v2 包的合成库分别通过应用备份、独立恢复及全库对比。 |
 | SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 90 个 Rust、52 个 TypeScript、16 个 Node 辅助和 36 个 Python 审计通过。01A 原生 PDF 已复跑，原卷物理打印及其余历史原生专项未完成。 |
-| SCORE-B-T47 | macOS 兼容 | PARTIAL | GitHub macOS 15 arm64 原生 Rust 测试、应用及 DMG 构建通过。受控打印故障注入钩子已修正并复验中。实体 Mac 业务验收 BLOCKED。 [首次 CI](https://github.com/ghost114541/shandong-study-platform/actions/runs/46630137212) · [复验](https://github.com/ghost114541/shandong-study-platform/actions/runs/46633089789) |
+| SCORE-B-T47 | macOS 兼容 | PARTIAL | macOS 15 arm64 应用、DMG 及 WKWebView 隔离冒烟通过。独立 PDF 探针首轮通过。实体 Mac 业务验收 BLOCKED。 [首次 CI](https://github.com/ghost114541/shandong-study-platform/actions/runs/46630137212) · [复验](https://github.com/ghost114541/shandong-study-platform/actions/runs/46633089789) |
 | SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 独立验收已接收上一轮 43 个文件的字节证据。本轮另登记 53 个文件、混合换行、逐构建和追加脚本哈希，待独立复核。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 公开差异限通用源码、合成测试及汇总。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 本轮只操作专项分支，未执行合并或发布。 |

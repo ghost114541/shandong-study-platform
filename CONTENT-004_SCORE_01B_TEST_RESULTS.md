@@ -42,7 +42,7 @@ Rust 79 个库测试及 11 个应用测试、TypeScript 52 个、Node 辅助 16 
 
 GitHub macOS 15 arm64 首次运行绑定生产源码 `fcecfb646db59ad533e51a322c7c836f7bd6880f`。原生 Rust 测试、应用及 DMG 构建和包体检查通过。WKWebView 冒烟的首个预期失败用例报告 `export_pdf unexpectedly succeeded`。现有故障钩子选取主窗口，单题 PDF 实际使用受控打印窗口。 [首次 CI 运行](https://github.com/ghost114541/shandong-study-platform/actions/runs/46630137212)
 
-提交 `bd60c3ce3e779e69607d0d7ef7e381e2fd9688e3` 修正仅在隔离测试特性下启用的故障注入窗口。按同一套流程复验。实体 Mac 验收保持 **BLOCKED**。 [复验 CI 运行](https://github.com/ghost114541/shandong-study-platform/actions/runs/46633089789)
+提交 `bd60c3ce3e779e69607d0d7ef7e381e2fd9688e3` 修正仅在隔离测试特性下启用的故障注入窗口。复验的 Apple Silicon 构建、包体检查、原生 Rust 测试和 WKWebView 隔离冒烟通过。覆盖实际单题 PDF、启动失败、并发、超时、迟到回调隔离与恢复，以及答案卷关闭后双 PDF 回滚。20、30、50 题实际双 PDF 与 PDFKit 检索通过，PDF.js 读取 100 页原创测试原卷。Schema 9 合成备份的 Windows → macOS → Windows 回程指纹对比通过。独立 PDF 探针在复验运行中被取消，首轮同一探针通过。实体 Mac 验收保持 **BLOCKED**。 [复验 CI 运行](https://github.com/ghost114541/shandong-study-platform/actions/runs/46633089789) · [构建与脚本哈希](poc-001b/output/score-01b-remaining/macos-ci-results.json)
 
 ### 本机剩余专项
 
