@@ -287,11 +287,12 @@ pub async fn save_exact_question(
     source: Option<shandong_poc_001b::db::RegionLink>,
     draft_token: Option<shandong_poc_001b::db::DraftToken>,
     historical_checks: Option<Vec<shandong_poc_001b::db::HistoricalCheckInput>>,
+    retain_historical_sources: Option<bool>,
 ) -> Result<shandong_poc_001b::db::ExactRevision> {
     let result = database(app, move |db| {
         let content = shandong_poc_001b::db::ExactRevisionContent::from_json(&content_json)?;
         db.save_checked_exact_question(&question_id, new_subject.as_deref(), expected_current, &content,
-            source.as_ref(), draft_token.as_ref(), historical_checks.as_deref().unwrap_or_default())
+            source.as_ref(), draft_token.as_ref(), historical_checks.as_deref().unwrap_or_default(), retain_historical_sources.unwrap_or(false))
     }).await;
     #[cfg(feature = "score-ipc-test-delay")]
     delay_exact_response().await;

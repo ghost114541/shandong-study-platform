@@ -2,7 +2,7 @@ use super::{
     attachments::AttachmentStore,
     content::table_search_documents,
     exact_score::{OriginalScore, ScoreEvidence},
-    historical_score_checks::{build_checks, reject_unchanged_evidence_for_new_region},
+    historical_score_checks::{build_checks, prior_checks, retained_sources, validate_source_transition},
     paper_files::{read_registered_pdf, save_regions},
     questions::{checked_user_base, insert_question},
     Database, DbError, DraftToken, ErrorKind, ExactRevisionContent, HistoricalCheckInput, HistoricalScoreCheck,
@@ -128,6 +128,7 @@ fn bind_sources(
     store: &AttachmentStore,
     question: &str,
     content: &ExactRevisionContent,
+    retained: &BTreeMap<(&str, u32), &BoundSource>,
 ) -> Result<Vec<BoundSource>> {
     let mut files = BTreeMap::new();
     let mut bindings = Vec::new();
@@ -143,6 +144,13 @@ fn bind_sources(
             || !(1..=file.page_count).contains(&page)
         {
             return Err(invalid("分值证据的原卷、PDF 版本或页码不匹配。"));
+        }
+        if let Some(snapshot) = retained.get(&(id, page)) {
+            if snapshot.paper_id != file.paper_id || snapshot.sha256 != file.sha256 {
+                return Err(corrupt());
+            }
+            bindings.push((*snapshot).clone());
+            continue;
         }
         let mut query = db.prepare(
             "SELECT region.source_key, region.ordinal, region.x0, region.y0, region.x1, region.y1
@@ -197,7 +205,7 @@ impl Database {
         source: Option<&RegionLink>,
         draft: Option<&DraftToken>,
     ) -> Result<ExactRevision> {
-        self.save_checked_exact_question(question, new_subject, expected_current, content, source, draft, &[])
+        self.save_checked_exact_question(question, new_subject, expected_current, content, source, draft, &[], false)
     }
 
     pub fn save_checked_exact_question(
@@ -209,6 +217,7 @@ impl Database {
         source: Option<&RegionLink>,
         draft: Option<&DraftToken>,
         historical_checks: &[HistoricalCheckInput],
+        retain_historical_sources: bool,
     ) -> Result<ExactRevision> {
         self.require_exact_schema()?;
         content.validate(false)?;
@@ -234,16 +243,18 @@ impl Database {
         }
         let subject_id = tx.query_row("SELECT subject_id FROM question WHERE id=?1", [question], |row| row.get(0))?;
         validate_historical_scores(&tx, question, expected_current, content)?;
-        let source_snapshot = bind_sources(&tx, &self.attachment_store, question, content)?;
+        let prior = prior_checks(&tx, question, expected_current)?;
+        let retained = retained_sources(content, &prior, historical_checks, retain_historical_sources)?;
+        let source_snapshot = bind_sources(&tx, &self.attachment_store, question, content, &retained)?;
         let historical_verifications = build_checks(&tx, question, expected_current, content, &source_snapshot, historical_checks)?;
-        reject_unchanged_evidence_for_new_region(&tx, question, expected_current, &historical_verifications)?;
+        validate_source_transition(content, &prior, &source_snapshot, &retained, &historical_verifications)?;
         let id = insert_exact_revision(
             &tx, &self.attachment_store, question, Scope::User, expected_current, content,
             &source_snapshot, &historical_verifications,
         )?;
         if let Some(token) = draft {
             super::drafts::close_exact_question_draft(
-                &tx, token, question, expected_current, new_subject, source, content, historical_checks,
+                &tx, token, question, expected_current, new_subject, source, content, historical_checks, retain_historical_sources,
             )?;
         }
         tx.commit()?;

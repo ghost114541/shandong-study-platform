@@ -2,7 +2,7 @@ use super::{Database, DbError, ErrorKind, PaperDraft, PaperItem, Result};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use super::exact_composition::{draft_resources, ExactDraftPayload as ExactCompositionPayload, ExactPaperDraft};
+use super::exact_composition::{draft_resources, DraftResource, ExactDraftPayload as ExactCompositionPayload, ExactPaperDraft};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct DraftToken {
@@ -99,6 +99,7 @@ impl Database {
                 if exact.draft.removes_entered_scores(&previous.draft) {
                     return Err(DbError::new(ErrorKind::InvalidContent, "自定义题目需保留最近有效整题分值。"));
                 }
+                exact.resources = previous.resources;
             }
             let (resources, attachments) = draft_resources(&tx, &self.attachment_store, &exact)?;
             exact.resources = Some(resources);
@@ -275,7 +276,7 @@ pub(super) fn close_exact_composition_draft(
     store: &super::attachments::AttachmentStore,
     token: &DraftToken,
     draft: &ExactPaperDraft,
-) -> Result<()> {
+) -> Result<Vec<DraftResource>> {
     validate_token(token)?;
     let json: String = db.query_row(
         "SELECT payload_json FROM edit_draft
@@ -291,7 +292,8 @@ pub(super) fn close_exact_composition_draft(
     let attachments = statement.query_map([&token.id], |row| row.get::<_, String>(0))?
         .collect::<rusqlite::Result<_>>()?;
     verify_composition_resources(db, store, &payload, attachments)?;
-    close_draft(db, token, "composition", &token.id)
+    close_draft(db, token, "composition", &token.id)?;
+    Ok(payload.resources.expect("verified composition resources"))
 }
 
 pub(super) fn close_legacy_composition_draft(db: &Connection, token: &DraftToken) -> Result<()> {
@@ -332,6 +334,8 @@ struct ExactDraftPayload {
     source: Option<super::RegionLink>,
     #[serde(default)]
     historical_checks: Vec<super::HistoricalCheckInput>,
+    #[serde(default)]
+    retain_historical_sources: bool,
 }
 
 pub(super) fn close_exact_question_draft(
@@ -343,6 +347,7 @@ pub(super) fn close_exact_question_draft(
     source: Option<&super::RegionLink>,
     content: &super::ExactRevisionContent,
     historical_checks: &[super::HistoricalCheckInput],
+    retain_historical_sources: bool,
 ) -> Result<()> {
     validate_token(token)?;
     let saved = db.query_row(
@@ -355,6 +360,7 @@ pub(super) fn close_exact_question_draft(
     if !saved.is_some_and(|payload| {
         &payload.content == content && payload.new_subject.as_deref() == subject
             && payload.source.as_ref() == source && payload.historical_checks == historical_checks
+            && payload.retain_historical_sources == retain_historical_sources
     }) {
         return Err(invalid("精确草稿已改变，请重新打开并保存。"));
     }

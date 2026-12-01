@@ -19,11 +19,11 @@ def checksum(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def business_fingerprint(archive_path):
+def business_fingerprint(archive_path, schema=9):
     with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(archive_path) as archive:
         manifest = json.loads(archive.read("manifest.json"))
         assert (manifest["format"], manifest["version"], manifest["schema_version"]) == (
-            "knowpaper-backup", 1, 9
+            "knowpaper-backup", 1, schema
         )
         members = {}
         for member in manifest["files"]:
@@ -47,7 +47,7 @@ def business_fingerprint(archive_path):
         with sqlite3.connect(db_file.as_uri() + "?mode=ro", uri=True) as db:
             assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
             assert not db.execute("PRAGMA foreign_key_check").fetchall()
-            assert db.execute("PRAGMA user_version").fetchone() == (9,)
+            assert db.execute("PRAGMA user_version").fetchone() == (schema,)
             tables = {}
             for (name,) in db.execute(
                 "SELECT name FROM sqlite_schema WHERE type='table'"
@@ -74,16 +74,22 @@ def business_fingerprint(archive_path):
 
 
 if __name__ == "__main__":
-    windows = business_fingerprint(Path(sys.argv[1]))
+    args = sys.argv[1:]
+    schema = 9
+    if args[0] == "--exact":
+        schema = 10
+        args = args[1:]
+    assert 1 <= len(args) <= 3
+    windows = business_fingerprint(Path(args[0]), schema)
     assert windows["manifest"]["platform"] == "windows"
     evidence = {"windows": windows}
-    if len(sys.argv) >= 3:
-        macos = business_fingerprint(Path(sys.argv[2]))
+    if len(args) >= 2:
+        macos = business_fingerprint(Path(args[1]), schema)
         assert macos["manifest"]["platform"] == "macos"
         assert windows["business"] == macos["business"]
         evidence["macos"] = macos
-    if len(sys.argv) == 4:
-        roundtrip = business_fingerprint(Path(sys.argv[3]))
+    if len(args) == 3:
+        roundtrip = business_fingerprint(Path(args[2]), schema)
         assert roundtrip["manifest"]["platform"] == "windows"
         assert windows["business"] == roundtrip["business"]
         evidence["windowsRoundtrip"] = roundtrip

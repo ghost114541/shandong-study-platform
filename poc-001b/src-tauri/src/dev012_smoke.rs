@@ -13,6 +13,7 @@ const IDENTIFIER: &str = "org.shandong-study.dev012-74d09001";
 pub fn print_fault(window: &WebviewWindow) -> i32 {
     if window.app_handle().config().identifier != IDENTIFIER
         || std::env::var_os("KNOWPAPER_DEV012_SMOKE_REPORT").is_none()
+        || std::env::var_os("KNOWPAPER_SCORE_B_SMOKE_PHASE").is_some()
     {
         return 0;
     }
@@ -43,6 +44,12 @@ pub fn attach(builder: tauri::Builder<Wry>, identifier: &str) -> tauri::Builder<
     let Some(output) = std::env::var_os("KNOWPAPER_DEV012_SMOKE_REPORT").map(PathBuf::from) else {
         return builder;
     };
+    let script = match std::env::var("KNOWPAPER_SCORE_B_SMOKE_PHASE").as_deref() {
+        Ok("upgrade") => concat!("window.__knowpaperExactPhase = 'upgrade';\n", include_str!("../../tests/macos-exact-smoke.js")),
+        Ok("verify-upgrade") => concat!("window.__knowpaperExactPhase = 'verify-upgrade';\n", include_str!("../../tests/macos-exact-smoke.js")),
+        Ok("exact") => include_str!("../../tests/macos-exact-smoke.js"),
+        _ => concat!("window.__knowpaperPrintFaults = true;\n", include_str!("../../tests/macos-app-smoke.js")),
+    };
     builder.on_page_load(move |view, event| {
         if view.label() != "main" || event.event() != PageLoadEvent::Finished {
             return;
@@ -52,10 +59,7 @@ pub fn attach(builder: tauri::Builder<Wry>, identifier: &str) -> tauri::Builder<
             app.exit(2);
             return;
         };
-        if let Err(error) = window.eval(concat!(
-            "window.__knowpaperPrintFaults = true;\n",
-            include_str!("../../tests/macos-app-smoke.js")
-        )) {
+        if let Err(error) = window.eval(script) {
             eprintln!("Cannot start application smoke test: {error}");
             app.exit(2);
             return;

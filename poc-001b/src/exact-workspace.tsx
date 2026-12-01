@@ -36,7 +36,7 @@ type EditableRevision = {
   historical_verifications?: HistoricalCheck[]
 }
 type Field = 'stem' | 'answer' | 'analysis'
-type DraftPayload = { content: ExactRevisionContent; new_subject?: string; source?: RegionLink; historical_checks?: HistoricalCheckInput[] }
+type DraftPayload = { content: ExactRevisionContent; new_subject?: string; source?: RegionLink; historical_checks?: HistoricalCheckInput[]; retain_historical_sources?: boolean }
 const blankDocument: RichDocument = { type: 'doc', content: [{ type: 'paragraph' }] }
 const unknown: OriginalScore = { state: 'unknown' }
 const blankQuestion = (): ExactRevisionContent => ({
@@ -150,6 +150,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
   const [slot, setSlot] = useState('')
   const [invalid, setInvalid] = useState<Set<string>>(new Set())
   const [checks, setChecks] = useState<HistoricalCheckFields[]>([])
+  const [retainHistoricalSources, setRetainHistoricalSources] = useState(false)
   const draft = useMemo(() => {
     if (!dirty || invalid.size) return null
     try {
@@ -166,6 +167,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
       const payload: DraftPayload = {
         content: parseExactDraftContent(content), ...(base === null ? { new_subject: subject, source: newSource } : {}),
         ...(historical_checks.length ? { historical_checks } : {}),
+        ...(retainHistoricalSources ? { retain_historical_sources: true } : {}),
       }
       return {
         object_type: 'question' as const, object_id: questionId, base_revision: base,
@@ -173,7 +175,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
         attachments: content.attachments.map((item) => item.id),
       }
     } catch { return null }
-  }, [dirty, invalid, content, questionId, base, subject, newSource, checks])
+  }, [dirty, invalid, content, questionId, base, subject, newSource, checks, retainHistoricalSources])
   const autosave = useAutosave(identity, draft)
   useLayoutEffect(() => reportGuard(dirty, busy || importing, draft ? autosave : undefined))
   useEffect(() => {
@@ -183,6 +185,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
         replaceContent(parseExactDraftContent(value.content))
         if (value.new_subject) setSubject(value.new_subject)
         setNewSource(value.source)
+        setRetainHistoricalSources(value.retain_historical_sources === true)
         setChecks((value.historical_checks ?? []).map((item) => ({
           ...item, historical_revision_id: String(item.historical_revision_id), stored_points: String(item.stored_points),
         })))
@@ -244,6 +247,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
       setBase(result.id)
       setNewSource(undefined)
       setChecks([])
+      setRetainHistoricalSources(false)
       setCurrentSubject(result.subject_id ?? (initialQuestion?.id === id ? initialQuestion.subject_id : undefined))
       replaceContent(result.content)
       setIdentity(newToken())
@@ -266,16 +270,18 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
         questionId, newSubject: base === null ? subject : null, expectedCurrent: base,
         source: base === null ? newSource : undefined, contentJson: JSON.stringify(validated), draftToken: autosave.token(),
         historicalChecks: draft.payload.historical_checks,
+        retainHistoricalSources: draft.payload.retain_historical_sources,
       })
       setBase(saved.id)
       setNewSource(undefined)
       setChecks([])
+      setRetainHistoricalSources(false)
       setCurrentSubject(saved.subject_id)
       replaceContent(parseExactRevisionContent(saved.content))
       setEpoch((value) => value + 1)
       setIdentity(newToken())
       setDirty(false)
-      setNotice('已保存精确修订 ' + saved.id)
+      setNotice('已保存精确修订 ' + saved.id + (retainHistoricalSources ? ' · 已选择沿用原历史来源快照' : ''))
     } catch (cause) { setError(describeError(cause)) }
     finally { endOperation() }
   }
@@ -384,6 +390,10 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
           ? [...current.attachments, attachment] : current.attachments,
       }))} />
     {base !== null && <section key={questionId}>
+      <label><input type="checkbox" checked={retainHistoricalSources} onChange={(event) => {
+        setRetainHistoricalSources(event.target.checked)
+        setDirty(true)
+      }} />保留原历史来源快照</label>
       <details>
         <summary>登记历史分值占位核验</summary>
         <p>在相应计分项填写已核对的原卷分值、页码、日期和方法。保存时，核验记录会绑定当前新修订。</p>

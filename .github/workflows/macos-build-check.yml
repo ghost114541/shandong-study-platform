@@ -11,6 +11,7 @@ on:
       - 'poc-001b/scripts/**'
       - 'poc-001b/package*.json'
       - 'poc-001b/tests/**'
+      - 'poc-001b/output/score-01b-remaining/exact-public-synthetic.studyzip'
 
 permissions:
   contents: read
@@ -79,6 +80,15 @@ jobs:
             > "$evidence/restore.json" 2> >(tee "$evidence/restore.log" >&2)
           python3 tests/dev012-backup-fingerprint.py "$evidence/windows.knowbackup" \
             "$evidence/macos.knowbackup" > "$evidence/cross-platform-fingerprints.json"
+      - name: Restore and re-export the Windows Schema 10 fixture on Apple Silicon
+        if: github.ref_name == 'content/content-004-score-safety'
+        run: |
+          evidence=preview-artifacts/backup
+          cargo run --locked --manifest-path src-tauri/Cargo.toml --example dev012_migration -- \
+            restore-exact "$evidence/windows-exact.knowbackup" "$evidence/macos-exact.knowbackup" \
+            > "$evidence/restore-exact.json" 2> >(tee "$evidence/restore-exact.log" >&2)
+          python3 tests/dev012-backup-fingerprint.py --exact "$evidence/windows-exact.knowbackup" \
+            "$evidence/macos-exact.knowbackup" > "$evidence/cross-platform-exact.json"
       - name: Build native app and DMG
         run: npm run tauri -- build --target aarch64-apple-darwin -- --locked 2>&1 | tee preview-artifacts/build.log
       - name: Inspect app and DMG
@@ -95,6 +105,12 @@ jobs:
             2>&1 | tee preview-artifacts/app-smoke-check.log
           swift tests/macos-pdf-search.swift preview-artifacts/app-smoke/paper-{20,30,50}.pdf \
             | tee preview-artifacts/app-smoke/pdfkit-search.json
+      - name: Exercise Schema 10, exact scoring, P1-09 and PDFs through WKWebView
+        if: github.ref_name == 'content/content-004-score-safety'
+        run: |
+          python3 tests/macos-app-check.py --score-exact preview-artifacts/app-exact \
+            src-tauri/target/aarch64-apple-darwin/release/knowpaper-preview \
+            2>&1 | tee preview-artifacts/app-exact-check.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -133,6 +149,17 @@ jobs:
             mac-artifacts/backup/macos.knowbackup preview-artifacts/windows-return.knowbackup `
             > preview-artifacts/roundtrip-fingerprints.json
           exit $LASTEXITCODE
+      - name: Restore the Schema 10 Mac archive and compare all business fingerprints
+        if: github.ref_name == 'content/content-004-score-safety'
+        run: |
+          cargo run --locked --manifest-path src-tauri/Cargo.toml --example dev012_migration -- `
+            restore-exact mac-artifacts/backup/macos-exact.knowbackup preview-artifacts/windows-exact-return.knowbackup `
+            > preview-artifacts/restore-exact.json 2> preview-artifacts/restore-exact.log
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/dev012-backup-fingerprint.py --exact mac-artifacts/backup/windows-exact.knowbackup `
+            mac-artifacts/backup/macos-exact.knowbackup preview-artifacts/windows-exact-return.knowbackup `
+            > preview-artifacts/roundtrip-exact-fingerprints.json
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -164,6 +191,16 @@ jobs:
           python tests/dev012-backup-fingerprint.py preview-artifacts/windows.knowbackup `
             > preview-artifacts/windows-fingerprints.json
           exit $LASTEXITCODE
+      - name: Create the Schema 10 Windows fixture with precise objects, resources and drafts
+        if: github.ref_name == 'content/content-004-score-safety'
+        run: |
+          cargo run --locked --manifest-path src-tauri/Cargo.toml --example dev012_migration -- `
+            seed-exact preview-artifacts/windows.knowbackup preview-artifacts/windows-exact.knowbackup `
+            > preview-artifacts/windows-exact-manifest.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/dev012-backup-fingerprint.py --exact preview-artifacts/windows-exact.knowbackup `
+            > preview-artifacts/windows-exact-fingerprints.json
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         with:
           name: knowpaper-dev012-windows-backup-${{ github.sha }}
@@ -173,7 +210,7 @@ jobs:
 
   pdf-probe:
     runs-on: macos-15
-    timeout-minutes: 12
+    timeout-minutes: 25
     defaults:
       run:
         shell: bash

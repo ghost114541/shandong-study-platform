@@ -148,7 +148,74 @@ def inspect_table(source, target):
     return summary
 
 
+def score_exact(output, executable):
+    output = output.resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    executable = executable.resolve()
+    profile = (Path.home() / "Library" / "Application Support" / IDENTIFIER).resolve(strict=True)
+    assert IDENTIFIER.encode() in executable.read_bytes()
+
+    def phase(name):
+        report = output / f"{name}.json"
+        with (output / f"{name}.log").open("wb") as log:
+            result = subprocess.run(
+                [executable],
+                env=dict(os.environ, KNOWPAPER_DEV012_SMOKE_REPORT=str(report),
+                         KNOWPAPER_SCORE_B_SMOKE_PHASE=name),
+                stdout=log, stderr=subprocess.STDOUT, timeout=270,
+            )
+        if report.exists():
+            print(report.read_text(encoding="utf-8"), flush=True)
+        result.check_returncode()
+        return json.loads(report.read_text(encoding="utf-8"))
+
+    queued = phase("upgrade")
+    assert Path(queued["backup"]).is_file()
+    upgraded = phase("verify-upgrade")
+    active = Path(upgraded["root"]["directory"]).resolve(strict=True)
+    assert active.parent == profile.parent / (IDENTIFIER + ".knowpaper-libraries")
+    assert Path(upgraded["root"]["previous"]).resolve() == profile
+    reexport = output / "macos-reexport.studyzip"
+    subprocess.run(["cargo", "run", "--locked", "--manifest-path", "src-tauri/Cargo.toml",
+                    "--example", "dev012_migration", "--", "install-exact", active, reexport],
+                   check=True)
+    fixture = Path("output/score-01b-remaining/exact-public-synthetic.studyzip")
+    with zipfile.ZipFile(fixture) as initial, zipfile.ZipFile(reexport) as exported:
+        assert set(initial.namelist()) == set(exported.namelist())
+        assert all(initial.read(name) == exported.read(name) for name in initial.namelist())
+    exact = phase("exact")
+    evidence = {"binarySha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
+                "reexportSha256": hashlib.sha256(reexport.read_bytes()).hexdigest(),
+                "pdf": {}}
+    outputs = {**exact["pairs"], "single": exact["single"]}
+    for mode, pair in outputs.items():
+        for arm, source in pair.items():
+            name = f"{mode}-{arm}"
+            target = output / f"{name}.pdf"
+            evidence["pdf"][name] = inspect_pdf(source, target)
+            text = (output / f"{name}-text.txt").read_text(encoding="utf-8")
+            compact = re.sub(r"\s+", "", text)
+            if mode != "single":
+                question = arm == "paper"
+                wanted = "ORIGINALPUBLICFIXTURE" if question else "PUBLICANSWER"
+                forbidden = "PUBLICANSWER" if question else "ORIGINALPUBLICFIXTURE"
+                assert all(wanted + str(index) in compact for index in (0, 1, 6, 2)), name
+                assert forbidden not in compact, name
+                if mode == "original":
+                    assert all(label in compact for label in ("总分22.75分", "7.5分", "12.5分", "2.5分", "0.25分", "1.25分")), name
+                else:
+                    assert "无计分" in compact and not re.search(r"总分|\d+(?:\.\d+)?分", compact), name
+            else:
+                wanted, forbidden = ("STEM", "ANSWER") if arm == "paper" else ("ANSWER", "STEM")
+                assert f"MAC-HISTORICAL-{wanted}" in compact and f"MAC-HISTORICAL-{forbidden}" not in compact, name
+                assert "总分0.25分" in compact, name
+    (output / "exact-evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+
+
 def main():
+    if sys.argv[1] == "--score-exact":
+        score_exact(Path(sys.argv[2]), Path(sys.argv[3]))
+        return
     if sys.argv[1] == "--inspect":
         inspect_outputs(Path(sys.argv[2]), Path(sys.argv[3]))
         return

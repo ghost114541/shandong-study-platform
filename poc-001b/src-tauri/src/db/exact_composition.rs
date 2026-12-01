@@ -57,7 +57,7 @@ pub(super) struct ExactDraftPayload {
     pub exact_composition_version: u8,
     pub draft: ExactPaperDraft,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub resources: Option<serde_json::Value>,
+    pub resources: Option<Vec<DraftResource>>,
 }
 
 impl ExactPaperDraft {
@@ -71,27 +71,36 @@ impl ExactPaperDraft {
     }
 }
 
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct DraftResource {
+    revision_id: i64,
+    revision_sha256: String,
+    sources: Vec<BoundSource>,
+    locations: Vec<FixedLocation>,
+}
+
 pub(super) fn draft_resources(
     db: &Connection,
     store: &AttachmentStore,
     payload: &ExactDraftPayload,
-) -> Result<(serde_json::Value, Vec<String>)> {
+) -> Result<(Vec<DraftResource>, Vec<String>)> {
     if payload.exact_composition_version != DRAFT_VERSION {
         return Err(invalid("不支持此精确组卷草稿版本。"));
     }
-    let items = prepare_items(db, store, &payload.draft, true)?;
+    let items = prepare_items(db, store, &payload.draft, true, payload.resources.as_deref().unwrap_or_default())?;
     let mut attachments = std::collections::BTreeSet::new();
     let mut bindings = Vec::new();
     for item in items {
         attachments.extend(item.content.attachments.iter().map(|attachment| attachment.id.clone()));
-        bindings.push(serde_json::json!({
-            "revision_id": item.revision_id(),
-            "revision_sha256": item.fixed.revision_sha256,
-            "sources": item.score_sources,
-            "locations": item.fixed.locations,
-        }));
+        bindings.push(DraftResource {
+            revision_id: item.revision_id(),
+            revision_sha256: item.fixed.revision_sha256,
+            sources: item.score_sources,
+            locations: item.fixed.locations,
+        });
     }
-    Ok((serde_json::Value::Array(bindings), attachments.into_iter().collect()))
+    Ok((bindings, attachments.into_iter().collect()))
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
@@ -374,6 +383,7 @@ fn prepare_items(
     store: &AttachmentStore,
     draft: &ExactPaperDraft,
     editing: bool,
+    frozen: &[DraftResource],
 ) -> Result<Vec<ExactPaperItem>> {
     let title = draft.title.trim();
     validate_settings(if editing && title.is_empty() { "草稿" } else { title }, &draft.settings)?;
@@ -412,11 +422,17 @@ fn prepare_items(
         } else {
             checked_points(draft.mode, selection, &content)?
         };
-        let locations = location_digests(
-            db,
-            store,
-            super::paper_files::pdf_locations(db, None, Some(&question_id))?,
-        )?;
+        let locations = if let Some(binding) = frozen.iter().find(|item| item.revision_id == selection.revision_id) {
+            let checked = location_digests(db, store, binding.locations.iter().map(|item| item.location.clone()))?;
+            if binding.revision_sha256 != revision_sha256 || binding.sources != score_sources
+                || binding.locations != checked
+            {
+                return Err(invalid("精确组卷草稿的固定修订或来源资源已经改变。"));
+            }
+            checked
+        } else {
+            location_digests(db, store, super::paper_files::pdf_locations(db, None, Some(&question_id))?)?
+        };
         let fixed = FixedPoints {
             selection: selection.clone(),
             subject,
@@ -484,10 +500,12 @@ impl Database {
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let id: String = tx.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?;
-        let items = prepare_items(&tx, &self.attachment_store, &draft, false)?;
-        if let Some(token) = token {
-            super::drafts::close_exact_composition_draft(&tx, &self.attachment_store, token, &draft)?;
-        }
+        let resources = if let Some(token) = token {
+            super::drafts::close_exact_composition_draft(&tx, &self.attachment_store, token, &draft)?
+        } else {
+            Vec::new()
+        };
+        let items = prepare_items(&tx, &self.attachment_store, &draft, false, &resources)?;
         let title = draft.title.trim();
         let config = Configuration {
             snapshot_version: SNAPSHOT_VERSION,

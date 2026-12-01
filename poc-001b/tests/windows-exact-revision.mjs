@@ -335,24 +335,109 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
     assert.deepEqual(first.source.occurrences[0].region, originalRegion.regions[0])
     assert.deepEqual(await call('read_revision', { revisionId: old.id }), legacy)
     assert.equal((await call('revision_review', { revisionId: confirmed.id })).review_status, 'unreviewed')
+    const reviewedContent = { ...checkedContent, answer: {
+      type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'SYNTHETIC HISTORICAL ANSWER' }] }],
+    } }
+    const edit = (base, fields = {}) => invoke('save_exact_question', {
+      questionId: legacyQuestionId, expectedCurrent: base, contentJson: JSON.stringify(reviewedContent), ...fields,
+    })
+    const ordinary = await edit(confirmed.id)
+    assert.ifError(ordinary.error)
+    assert.deepEqual(ordinary.value.source_snapshot, confirmed.source_snapshot)
+    assert.deepEqual(ordinary.value.content.original_score, first.corrected_score)
+    assert.equal(ordinary.value.historical_verifications, undefined)
+    assert.equal((await call('record_revision_review', { revisionId: ordinary.value.id, input: review })).review_status, 'passed')
+    const fixed = await call('save_exact_composition', { draft: {
+      title: 'P1-09 fixed historical source', mode: 'original',
+      settings: { scope: '', duration_minutes: null, gap_mm: 4, answer_space_mm: 0, groups: ['fixture'] },
+      items: [{ revision_id: confirmed.id, group: 'fixture' }],
+    } })
     const changedRegion = { ...originalRegion, regions: [{ page_index: 0, rect: [0.2, 0.2, 0.6, 0.6] }] }
     assertRubricRegion(geometry, 'HISTORICAL', changedRegion.regions[0])
     await call('link_paper_regions', { questionId: legacyQuestionId, link: changedRegion, correct: true })
-    assert.equal((await saveChecked(confirmed.id)).error?.kind, 'invalid_content')
-    const plain = await call('save_exact_question', { questionId: legacyQuestionId, expectedCurrent: confirmed.id,
-      contentJson: JSON.stringify(checkedContent),
-    })
+    assert.equal((await saveChecked(ordinary.value.id)).error?.kind, 'invalid_content')
+    assert.equal((await edit(ordinary.value.id)).error?.kind, 'invalid_content')
+    assert.equal((await edit(ordinary.value.id, { historicalChecks: [] })).error?.kind, 'invalid_content')
+    assert.equal((await edit(ordinary.value.id, { historicalChecks: [{ ...check,
+      independent_evidence: 'Different text carrying the old basis' }] })).error?.kind, 'invalid_content')
+
+    const onlyOldPdf = join(resolve(outputDir), 'different-version.pdf')
+    fixturePdf(onlyOldPdf, [{ text: 'NEW VERSION HISTORICAL 0.25 points', y: 0.31, x: 125 }])
+    const alternateImport = call('import_paper_pdf', { input: {
+      title: 'Synthetic scoring source', paper_id: file.paper_id, subject_id: 'math', role: 'original',
+    } })
+    const [, alternate] = await Promise.all([
+      execute('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tests/windows-pdf-dialog.ps1',
+        '-AppProcess', String(pid()), '-Title', '导入试卷 PDF', '-Filename', onlyOldPdf], { windowsHide: true, timeout: 30000 }),
+      alternateImport,
+    ])
+    assert.notEqual(alternate.sha256, file.sha256)
+    const oldClaimsNewVersion = { ...checkedContent, original_score: { ...checkedContent.original_score,
+      evidence: { ...evidence, paper_file_id: alternate.id } } }
+    assert.ok((await edit(ordinary.value.id, { contentJson: JSON.stringify(oldClaimsNewVersion) })).error)
+    await call('link_paper_regions', { questionId: legacyQuestionId, link: { ...changedRegion, file_id: alternate.id }, correct: true })
+    for (const fields of [{}, { retainHistoricalSources: true }, { historicalChecks: [check] }]) {
+      assert.equal((await edit(ordinary.value.id, { ...fields,
+        contentJson: JSON.stringify(oldClaimsNewVersion) })).error?.kind, 'invalid_content')
+    }
+    const fake = { ...checkedContent, original_score: { ...checkedContent.original_score,
+      evidence: { ...evidence, paper_id: 'other-paper' } } }
+    assert.equal((await edit(ordinary.value.id, { contentJson: JSON.stringify(fake) })).error?.kind, 'invalid_content')
+    const keepToken = { id: randomUUID(), sequence: 1 }
+    assert.equal(await call('put_draft', { draft: { token: keepToken, object_id: legacyQuestionId,
+      object_type: 'question', base_revision: ordinary.value.id, attachments: exactDraft.attachments.map(({ id }) => id),
+      payload: { content: reviewedContent, retain_historical_sources: true },
+    } }), true)
+    assert.equal((await edit(ordinary.value.id, { draftToken: keepToken })).error?.kind, 'invalid_content')
+    assert.equal((await call('load_draft', { id: keepToken.id })).retain_historical_sources, true)
+    await call('discard_draft', { token: keepToken, kind: 'question', target: legacyQuestionId })
+
+    await click('精确分值编辑')
+    await fill('试题 ID', legacyQuestionId)
+    await click('读取精确编辑')
+    await until(() => evaluate("document.body.innerText.includes('已读取修订')"), 'load historical exact editor')
+    await fill('精确题型', 'SYNTHETIC P1-09 EDIT')
+    await click('保存精确修订')
+    await until(() => evaluate("document.querySelector('main [role=alert]')?.textContent.includes('重新核验') || document.querySelector('main [role=alert]')?.textContent.includes('来源区域')"), 'omitted historical evidence refused in editor')
+    await evaluate(`[...document.querySelectorAll('label')].find(label => label.textContent === '保留原历史来源快照').querySelector('input').click()`)
+    await click('保存精确修订')
+    await until(() => evaluate("document.body.innerText.includes('已选择沿用原历史来源快照')"), 'retained historical snapshot acknowledged')
+    const plain = await call('current_exact_revision', { questionId: legacyQuestionId })
     assert.equal(plain.historical_verifications, undefined)
-    const reread = await call('read_exact_revision', { revisionId: confirmed.id })
-    assert.deepEqual(reread.historical_verifications, [first])
-    const second = await saveChecked(plain.id, {
-      historicalChecks: [{ ...check, independent_evidence: 'Repeated inspection at the corrected rectangle and compared synthetic rubric.' }],
-      contentJson: JSON.stringify({ ...checkedContent, original_score: { ...checkedContent.original_score,
-        evidence: { ...evidence, checked_on: '2024-03-01', basis: 'Rubric checked again at corrected coordinates' },
+    assert.deepEqual(plain.source_snapshot, confirmed.source_snapshot)
+    assert.equal((await call('revision_review', { revisionId: plain.id })).review_status, 'unreviewed')
+    assert.equal((await call('revision_review', { revisionId: ordinary.value.id })).review_status, 'passed')
+    assert.deepEqual((await call('read_exact_revision', { revisionId: confirmed.id })).historical_verifications, [first])
+
+    const unverified = await edit(plain.id, { contentJson: JSON.stringify({
+      ...reviewedContent, original_score: { state: 'unknown' },
+    }) })
+    assert.ifError(unverified.error)
+    assert.equal((await edit(unverified.value.id, { contentJson: JSON.stringify(oldClaimsNewVersion) })).error?.kind, 'invalid_content')
+    const snapshot = await call('preview_single_question', { revisionId: unverified.value.id, kind: 'paper' })
+    assert.equal(snapshot.total_units, undefined)
+    assert.equal(snapshot.entries[0].score, null)
+    const skippedPdf = await call('export_pdf', { revisionId: unverified.value.id, kind: 'paper',
+      longSample: false, identity: snapshot.identity })
+    const { stdout: skippedText } = await execute('pdftotext.exe', ['-layout', '-enc', 'UTF-8', skippedPdf, '-'], { windowsHide: true })
+    assert.doesNotMatch(skippedText.replace(/\s/gu, ''), /0\.25分|总分0分/u)
+
+    const second = await saveChecked(unverified.value.id, {
+      historicalChecks: [{ ...check, independent_evidence: 'Repeated inspection at the corrected rectangle in the replacement PDF.' }],
+      contentJson: JSON.stringify({ ...oldClaimsNewVersion, original_score: { ...oldClaimsNewVersion.original_score,
+        evidence: { ...oldClaimsNewVersion.original_score.evidence, checked_on: '2024-03-01',
+          basis: 'Rubric checked again at corrected coordinates in the replacement PDF' },
       } }),
     })
     assert.ifError(second.error)
+    assert.equal(second.value.historical_verifications[0].source.sha256, alternate.sha256)
     assert.deepEqual(second.value.historical_verifications[0].source.occurrences[0].region, changedRegion.regions[0])
+    assert.deepEqual(await call('read_exact_composition', { id: fixed.header.id }), fixed)
+    const completed = [confirmed, ordinary.value, plain, unverified.value, second.value, zero]
+      .flatMap((revision) => (revision.historical_verifications ?? [])
+        .map((record) => [revision.question_id, record.historical_sha256, record.input.part_id]))
+    assert.equal(completed.length, 2)
+    assert.equal(new Set(completed.map((key) => JSON.stringify(key))).size, 1)
     console.log('PASS Windows historical placeholder: zero stays unknown until explicit checks, previous revision and snapshot preserved, draft binding and corrected region require new verification, human review remains separate')
   }
   await verifyExactComposition({ call, invoke, file, location, evidence, zero,

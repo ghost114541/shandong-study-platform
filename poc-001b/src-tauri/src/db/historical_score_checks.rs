@@ -4,7 +4,7 @@ use super::{
 };
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -31,7 +31,7 @@ pub struct HistoricalScoreCheck {
     historical_sha256: String,
     conclusion: Conclusion,
     corrected_score: OriginalScore,
-    source: BoundSource,
+    pub(super) source: BoundSource,
 }
 
 const ANCESTRY: &str = "WITH RECURSIVE ancestry(id, base, version, body) AS (
@@ -101,17 +101,27 @@ fn corrected_score<'a>(
     content: &'a ExactRevisionContent,
     input: &HistoricalCheckInput,
 ) -> Result<&'a OriginalScore> {
-    let score = match &input.part_id {
+    score_for_part(content, &input.part_id)
+        .filter(|score| score.known_units().is_some())
+        .ok_or_else(|| invalid("历史占位核验须提供该计分项经核对的原卷分值及证据。"))
+}
+
+fn score_evidence(score: &OriginalScore) -> Option<&super::exact_score::ScoreEvidence> {
+    match score {
+        OriginalScore::Known { evidence, .. } | OriginalScore::KnownZero { evidence } => Some(evidence),
+        _ => None,
+    }
+}
+
+fn score_for_part<'a>(content: &'a ExactRevisionContent, part_id: &Option<String>) -> Option<&'a OriginalScore> {
+    match part_id {
         None => Some(&content.original_score),
         Some(id) => content
             .parts
             .iter()
             .find(|part| &part.id == id)
             .map(|part| &part.original_score),
-    };
-    score
-        .filter(|score| score.known_units().is_some())
-        .ok_or_else(|| invalid("历史占位核验须提供该计分项经核对的原卷分值及证据。"))
+    }
 }
 
 pub(super) fn build_checks(
@@ -126,12 +136,7 @@ pub(super) fn build_checks(
     let mut checks = Vec::new();
     for input in inputs {
         let score = corrected_score(content, input)?;
-        let evidence = match score {
-            OriginalScore::Known { evidence, .. } | OriginalScore::KnownZero { evidence } => {
-                evidence
-            }
-            _ => unreachable!("checked known score"),
-        };
+        let evidence = score_evidence(score).expect("checked known score");
         let source = sources
             .iter()
             .find(|source| {
@@ -152,31 +157,79 @@ pub(super) fn build_checks(
     Ok(checks)
 }
 
-pub(super) fn reject_unchanged_evidence_for_new_region(
+pub(super) fn prior_checks(
     db: &Connection,
     question: &str,
     base: Option<i64>,
+) -> Result<BTreeMap<Option<String>, Vec<HistoricalScoreCheck>>> {
+    let mut statement = db.prepare(&format!("{ANCESTRY}
+        SELECT item.value FROM ancestry, json_each(ancestry.body,'$.historical_verifications') item
+        WHERE ancestry.version=3 ORDER BY ancestry.id DESC"))?;
+    let mut rows = statement.query(params![base, question])?;
+    let mut checks: BTreeMap<_, Vec<_>> = BTreeMap::new();
+    while let Some(row) = rows.next()? {
+        let json: String = row.get(0)?;
+        let check: HistoricalScoreCheck = serde_json::from_str(&json)
+            .map_err(|_| DbError::new(ErrorKind::Integrity, "历史占位核验记录无法读取。"))?;
+        checks.entry(check.input.part_id.clone()).or_default().push(check);
+    }
+    Ok(checks)
+}
+
+pub(super) fn retained_sources<'a>(
+    content: &ExactRevisionContent,
+    prior: &'a BTreeMap<Option<String>, Vec<HistoricalScoreCheck>>,
+    inputs: &[HistoricalCheckInput],
+    retain: bool,
+) -> Result<BTreeMap<(&'a str, u32), &'a BoundSource>> {
+    let mut retained = BTreeMap::new();
+    if !retain {
+        return Ok(retained);
+    }
+    for (part, checks) in prior {
+        let previous = &checks[0];
+        if score_for_part(content, part) != Some(&previous.corrected_score)
+            || inputs.iter().any(|input| &input.part_id == part)
+        {
+            continue;
+        }
+        let source = &previous.source;
+        let key = (source.paper_file_id.as_str(), source.page);
+        if retained.insert(key, source).is_some_and(|other| other != source) {
+            return Err(invalid("同一个原卷页面存在不同的历史快照，请逐项重新核验。"));
+        }
+    }
+    Ok(retained)
+}
+
+pub(super) fn validate_source_transition(
+    content: &ExactRevisionContent,
+    prior: &BTreeMap<Option<String>, Vec<HistoricalScoreCheck>>,
+    sources: &[BoundSource],
+    retained: &BTreeMap<(&str, u32), &BoundSource>,
     checks: &[HistoricalScoreCheck],
 ) -> Result<()> {
     for check in checks {
-        let previous: Option<String> = db.query_row(
-            &format!("{ANCESTRY}
-                SELECT item.value FROM ancestry, json_each(ancestry.body,'$.historical_verifications') item
-                WHERE json_extract(item.value,'$.input.historical_revision_id')=?3
-                  AND json_extract(item.value,'$.input.part_id') IS ?4
-                ORDER BY ancestry.id DESC LIMIT 1"),
-            params![base, question, check.input.historical_revision_id, check.input.part_id],
-            |row| row.get(0),
-        ).optional()?;
-        let Some(previous) = previous else { continue };
-        let previous: HistoricalScoreCheck = serde_json::from_str(&previous)
-            .map_err(|_| DbError::new(ErrorKind::Integrity, "历史占位核验记录无法读取。"))?;
-        if previous.source != check.source
-            && previous.input.independent_evidence == check.input.independent_evidence
-        {
-            return Err(invalid(
-                "原卷区域已变更，请填写针对当前区域重新核对的独立证据。",
-            ));
+        if retained.contains_key(&(check.source.paper_file_id.as_str(), check.source.page)) {
+            return Err(invalid("重新核验与保留历史来源快照不能共用同一个原卷页面。"));
+        }
+        if prior.get(&check.input.part_id).is_some_and(|previous| previous.iter().any(|record| {
+            record.input.independent_evidence.trim() == check.input.independent_evidence.trim()
+                || (record.source != check.source
+                    && score_evidence(&record.corrected_score).map(|evidence| evidence.basis.trim())
+                        == score_evidence(&check.corrected_score).map(|evidence| evidence.basis.trim()))
+        })) {
+            return Err(invalid("请填写本次重新核对的独立证据，或在普通编辑中沿用原核验。"));
+        }
+    }
+    for (part, records) in prior {
+        let Some(score) = score_for_part(content, part) else { continue };
+        if score.known_units().is_none() || checks.iter().any(|check| &check.input.part_id == part) {
+            continue;
+        }
+        let previous = &records[0];
+        if score != &previous.corrected_score || !sources.contains(&previous.source) {
+            return Err(invalid("分值或来源已变更，请重新核验。若原分值及证据未变，可选择保留原历史来源快照，也可将计分项设为未知。"));
         }
     }
     Ok(())

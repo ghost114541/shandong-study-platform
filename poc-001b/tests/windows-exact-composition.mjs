@@ -298,7 +298,13 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
 
   await click('数据管理')
   await click('保留草稿并离开')
+  const boundBefore = (await call('read_exact_revision', { revisionId: derived.id })).source_snapshot
+  await call('link_paper_regions', { questionId: derived.question_id, link: {
+    ...location, source_key: '13', regions: [{ page_index: 0, rect: [0.08, 0.08, 0.55, 0.55] }],
+  }, correct: true })
+  assert.deepEqual(await call('load_draft', { id: record.id }), payload)
   await restoreDraft(record)
+  assert.deepEqual((await call('read_exact_revision', { revisionId: derived.id })).source_snapshot, boundBefore)
   assert.equal(await control('自定义整题分'), '2.5')
   await control('试卷标题', 'Synthetic normal close')
   requestClose()
@@ -317,6 +323,10 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
   await until(() => evaluate("document.querySelector('.composition-paper')?.textContent.includes('10.25')"), 'formal exact UI preview')
   const formallySaved = (await call('list_exact_compositions')).find(({ title }) => title === 'Synthetic forced exit')
   assert.ok(formallySaved)
+  const submitted = await call('read_exact_composition', { id: formallySaved.id })
+  assert.deepEqual(submitted.items.map((item) => item.selection), payload.draft.items)
+  assert.deepEqual(submitted.items[0].locations, payload.resources[0].locations)
+  assert.deepEqual(submitted.items[0].score_sources, boundBefore)
   assert.equal(await findDraft(), undefined)
   assert.ok((await invoke('save_exact_composition', { draft: { ...payload.draft, title: 'Synthetic forced exit' },
     draftToken: { id: last.id, sequence: last.sequence },
