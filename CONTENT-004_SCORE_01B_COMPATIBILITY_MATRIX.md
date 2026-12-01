@@ -57,7 +57,7 @@ P1-04、P1-05 的代码和现有合成回归通过。物理磁盘耗尽和真实
 | SCORE-B-T44 | Windows 实际验收 | PARTIAL | 本轮 Windows 实际应用通过 P1-09、P1-08、精确单题和双 PDF、历史原生 01A PDF 及 Schema 10 备份恢复。真实题库待授权。 |
 | SCORE-B-T45 | 稳定备份 | PASS | 合成精确组卷草稿、历史核验修订及另一套安装 v2 包的合成库分别通过应用备份、独立恢复及全库对比。 |
 | SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮复跑 90 个 Rust、52 个 TypeScript，Windows 实际 01A PDF 和原卷打印准备状态通过。DEV-013 原生表格和 PDF 通过。其余历史原生专项逐项列于本轮记录，物理打印 BLOCKED。 |
-| SCORE-B-T47 | macOS 兼容 | PARTIAL | 本轮已提交 Schema 10 专项与独立 PDF 探针，运行结果见收尾测试记录。网页端既有独立证据覆盖托管 arm64 构建、APP、DMG 及 Schema 9 冒烟。实体 Mac、签名/公证和物理打印 BLOCKED。 |
+| SCORE-B-T47 | macOS 兼容 | PARTIAL | 托管 Apple Silicon CI 四个作业均通过。Schema 10 受控升级、v3、两类精确草稿、P1-09、六份原生 PDF、v2 包和双平台回程均有实际证据。实体 Mac、签名/公证和物理打印 BLOCKED。 [最终 CI](https://github.com/ghost114541/shandong-study-platform/actions/runs/46714045485) |
 | SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 网页端已独立复算上轮 53 文件和 4 追加脚本。本轮登记 Windows 生产构建与业务脚本 SHA、工作区字节、EXE、PDF 和备份哈希，新增证据待独立复验。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 公开提交仅含通用代码、合成测试、脱敏哈希和报告。真实备份仅本地只读核对，无真实迁移、勘误或指针切换。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 本轮只操作专项分支，未执行合并或发布。 |

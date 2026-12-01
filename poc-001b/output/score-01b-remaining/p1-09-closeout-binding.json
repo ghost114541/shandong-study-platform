@@ -530,12 +530,12 @@
   "macos_ci": {
     "first_source": "778bbf25470f7f59b61051e7d392498491f9679d",
     "first_run": 46707546286,
-    "verification_source": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
-    "verification_run": 46710571440,
+    "verification_source": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
+    "verification_run": 46714045485,
     "inputs": [
       {
         "path": ".github/workflows/macos-build-check.yml",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "86874199e85d9b255e3510c9e8f162fbb8fb457b",
         "git_sha256": "d1a7e616091a3af4988c1e88165fda9c2f53cd55a90c31df17d00ca345654d70",
         "worktree_sha256": "020479c931e90b60da40c6ae90a863eb33a2a463619fcf52340ccf24bb7698be",
@@ -545,7 +545,7 @@
       },
       {
         "path": "poc-001b/src-tauri/examples/dev012_migration.rs",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "7fa49d60de58b99dc9a63f8d0028fac78d2dee51",
         "git_sha256": "e8e8acec0427105f5eea85142a5d31e625ba4b61c539e4f42ba05825ee226e2c",
         "worktree_sha256": "d974ea332ea5f7a46b3d3c2c563aa1bbab54e57ea4e982b51625690e9e0eff0b",
@@ -555,7 +555,7 @@
       },
       {
         "path": "poc-001b/src-tauri/src/dev012_smoke.rs",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "307859d6000ae9574d7c7fafb3be7f88d20b9861",
         "git_sha256": "d4ca08129784f55d113570365382fb301400511a06968ff2fc5e01df2eb4c961",
         "worktree_sha256": "a958b30c7dc20c78e8a2987b9f3d9cb3ff09e467542c15b4b32d8af64e23366c",
@@ -565,7 +565,7 @@
       },
       {
         "path": "poc-001b/tests/dev012-backup-fingerprint.py",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "9a7d079df9bad5a52aa1796d0e3a2df14d6240c2",
         "git_sha256": "5219fcc548eb848dc98326fd00fa74b19a536738a97f8ff2b1fde4b7d7e4a242",
         "worktree_sha256": "a300ce55361d1a57f48a18e92da825669ee7007a99bf8808435d2f1fe52f4e20",
@@ -575,17 +575,17 @@
       },
       {
         "path": "poc-001b/tests/macos-app-check.py",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
-        "git_blob": "c8bab57776e11041a61d2ec700c2d030adad7e64",
-        "git_sha256": "d09fa242821a4d81b41bee748bc787c1466587602c20c7904f83fc0cb1dd24d0",
-        "worktree_sha256": "ab2de41a5665365405c3527e90fabbd0a425b889d49e04f64a82c895055e83bf",
-        "worktree_bytes": 15066,
-        "git_bytes": 14790,
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
+        "git_blob": "bfca0731b99eb1a5c94a05088b75bc729b69df33",
+        "git_sha256": "d0515fa1a3bb572768248c4db2701c24dbd01b96fc160f179a2009e71461c6e0",
+        "worktree_sha256": "43e253eae2f1a9f5c83bc3aa25a3322f1eec164db644a195048110cff68d2d20",
+        "worktree_bytes": 15482,
+        "git_bytes": 15196,
         "byte_relation": "CRLF"
       },
       {
         "path": "poc-001b/tests/macos-exact-smoke.js",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "8e9c2dc8c90a1fc92102177012c04f12790c613c",
         "git_sha256": "113b0ee31a26200d1f1c9acbf67c2060b31e01b929a127f8d0a9f621d74dbe7f",
         "worktree_sha256": "cd8aa82719d1b381c67ac7456a491d8d3b996f5534e18fcecac94359112d397d",
@@ -595,7 +595,7 @@
       },
       {
         "path": "poc-001b/tests/macos-pdf-check.sh",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "65386aa83e811b147716e56ac997e5a70664074e",
         "git_sha256": "b5369a84f5dcb7c1af68faaffc67d1166b80ed9fb7a6872e39192bcec17ba3db",
         "worktree_sha256": "b5369a84f5dcb7c1af68faaffc67d1166b80ed9fb7a6872e39192bcec17ba3db",
@@ -605,7 +605,7 @@
       },
       {
         "path": "poc-001b/tests/macos-pdf-probe.m",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "580711d822685bc5679f968eeded31fae17c4e1e",
         "git_sha256": "50a76e9c820f2d86e72cc5391ce71c308f431e267b64c9ee6441f293ed23f3d4",
         "worktree_sha256": "50a76e9c820f2d86e72cc5391ce71c308f431e267b64c9ee6441f293ed23f3d4",
@@ -615,7 +615,7 @@
       },
       {
         "path": "poc-001b/tests/macos-pdf-fixture.mjs",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "d2ac2b31efcc64d0c7f82b1ce23a51c1cc5c77cb",
         "git_sha256": "fb61437e71a0fcff7ba70f3998d8e97c1ab04f3b1909bb14f9d436b8d4028092",
         "worktree_sha256": "fb61437e71a0fcff7ba70f3998d8e97c1ab04f3b1909bb14f9d436b8d4028092",
@@ -625,7 +625,7 @@
       },
       {
         "path": "poc-001b/output/score-01b-remaining/exact-public-synthetic.studyzip",
-        "reference": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "reference": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
         "git_blob": "0438700b197e5b82fc3e003f43aed39459e42ccb",
         "git_sha256": "a6e269eefeb0c854388f2730773761d8244316454d22f8ba952f9f27b636c08a",
         "worktree_sha256": "a6e269eefeb0c854388f2730773761d8244316454d22f8ba952f9f27b636c08a",
@@ -712,17 +712,180 @@
     },
     "verification_jobs": {
       "windows_fixture": {
-        "id": 142868584969,
-        "status": "in_progress"
+        "id": 142881108401,
+        "status": "success",
+        "artifact_id": 15524146097,
+        "artifact_sha256": "ed761f46833ed337d2e820708f177b1789d1662a8fef07013ca81daa2759ade8"
       },
       "pdf_probe": {
+        "id": 142881108166,
+        "status": "success",
+        "artifact_id": 15522123598,
+        "artifact_sha256": "f75c19bd9e2124977dff76471017b21f1b62887f5cea58ef4a977c9b78dfddc2"
+      },
+      "apple_silicon_app": {
+        "id": 142883148168,
+        "status": "success"
+      },
+      "windows_roundtrip": {
+        "id": 142891725666,
+        "status": "success",
+        "artifact_id": 15524438848,
+        "artifact_sha256": "b89fcf08d2c836a3268fedfce6a8da4449f8f6a7845695aaadc7cf5d9f73184b"
+      }
+    },
+    "first_roundtrip": {
+      "run": 46707546286,
+      "job": 142874361488,
+      "artifact": 15523107582,
+      "artifact_sha256": "ae0cdecfe15ae551050ea0edf26daa0e272daf3145a28d3ef0824c1a3178acd6",
+      "fingerprints_sha256": "c2b3df3d41f1e7e4ff4655b195b9dc775aef71d15cfe542806e47b921c1c1dba",
+      "schema": 10,
+      "business_tables": 43,
+      "file_entries": 133,
+      "resource_entries_by_root": {
+        "attachments": 66,
+        "paper-pdfs": 66,
+        "questions.json": 1
+      },
+      "fixed_revisions": 110,
+      "drafts": 3,
+      "backup_hashes": {
+        "windows": "69a463138aa3b87bf1fdf8f9cbc7c669c67324f79ecc7f2f392b54c66628afa7",
+        "macos": "f6b11e8749e1de2b09d45e1c089afc7c9ae4ad767e414fc7427d39401614b2b6",
+        "windowsRoundtrip": "f31a8da09a672e4bebca96d08f60cb183a4dc452080779df2e3e19709e6c2fab"
+      }
+    },
+    "earlier_exact_app": {
+      "run": 46710571440,
+      "job": 142871230085,
+      "source": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+      "artifact": 15521708474,
+      "artifact_sha256": "80dabca922893355e494a5ab158efcec16e0d4ee4616043434a57ced53ec8a73",
+      "application_ipc": "PASS",
+      "application_schema": 10,
+      "drafts_recovered": 2,
+      "pack_sha256": "e55622ea679a6a6cc53d943c0736a713d36200fcfa069eb5e316a1ff8c4d597d",
+      "pack_member_count": 7,
+      "pack_members_byte_equal": true,
+      "dmg_manifest": {
+        "commit": "b7b3a50404b7cb0f2de7cd3cfe5bd36bf5a2c860",
+        "run": "46710571440",
+        "runner": "macos-15",
+        "architecture": "arm64",
+        "identifier": "org.shandong-study.knowpaper-preview",
+        "name": "\u77e5\u5377 KnowPaper\uff08\u6d4b\u8bd5\u7248\uff09",
+        "executable": "knowpaper-preview",
+        "version": "0.2.1",
+        "minimumSystemVersion": "13.0",
+        "signing": "ad-hoc",
+        "notarized": false,
+        "dmg": "\u77e5\u5377 KnowPaper\uff08\u6d4b\u8bd5\u7248\uff09_0.2.1_aarch64.dmg",
+        "dmgBytes": 10249184,
+        "sha256": "0c0f8a290c105381c1cc49454be53b7cafcd5aeb0e5ea9a96ef9a5cf577fcdd7"
+      },
+      "job_conclusion": "failure",
+      "failure": "Quartz practice PDF rendered the intended label, but the extracted text used U+2F46.",
+      "retained_pdf_hashes": {
+        "original-paper.pdf": "293231212045d30ef894cefb8151dde60082a9b320fae46e33d40fe2434f7126",
+        "original-answers.pdf": "ef0ae220c17af4148d6262d25044a2d2554f7d7db253968c2e55d0611e4830ef",
+        "practice-paper.pdf": "023c37290dc009f506d6b3e39549d0710c8b8aad54e363df456832ad3f60a886"
+      },
+      "independent_pdf_probe": {
         "id": 142868585364,
         "status": "success",
         "native_prints_completed": 2,
         "artifact_id": 15522650774,
         "artifact_sha256": "4d4116aa8e18643e958b88a5e2ea064656884daa477ddef60121682d5dad3868"
+      },
+      "windows_roundtrip": {
+        "id": 142878733768,
+        "status": "success"
       }
-    }
+    },
+    "verified_application": {
+      "artifact_id": 15526225445,
+      "artifact_sha256": "86dfc0e76c9dbea2732a2b1ea925f60a10bfd565d2cca67257a002e7678a76a6",
+      "package": {
+        "commit": "6f2474b12259af8f075bfeeaf7bb540e209ab9ab",
+        "run": "46714045485",
+        "runner": "macos-15",
+        "architecture": "arm64",
+        "identifier": "org.shandong-study.knowpaper-preview",
+        "name": "\u77e5\u5377 KnowPaper\uff08\u6d4b\u8bd5\u7248\uff09",
+        "executable": "knowpaper-preview",
+        "version": "0.2.1",
+        "minimumSystemVersion": "13.0",
+        "signing": "ad-hoc",
+        "notarized": false,
+        "dmg": "\u77e5\u5377 KnowPaper\uff08\u6d4b\u8bd5\u7248\uff09_0.2.1_aarch64.dmg",
+        "dmgBytes": 10249187,
+        "sha256": "650fbfc4754502a85615a2efb8206e655b4d16e7533a848cd3387637e5d8eef9"
+      },
+      "application_ipc": "PASS",
+      "drafts_recovered": 2,
+      "app_zip_sha256": "3ce3f9319201b8ba4cd6f5dcb8f1f39670e9074de355e698a37c7385c7fc10ee",
+      "packaged_executable_sha256": "000b0f074b7e9aa902353b656d5188afcfed5d66f0f3f39d493540c4e63fce7b",
+      "pack_member_count": 7,
+      "pack_members_byte_equal": true,
+      "binarySha256": "ef84abfeb5231e4459325f7ceb22009cb012f3ea075d9118d25cfe268fd8a162",
+      "reexportSha256": "e55622ea679a6a6cc53d943c0736a713d36200fcfa069eb5e316a1ff8c4d597d",
+      "pdf": {
+        "original-paper": {
+          "pages": 1,
+          "bytes": 30453,
+          "sha256": "d0601d505ab5383f3f84cb0787fcbe8cca64f5d30131cf0adce763c13cb218db"
+        },
+        "original-answers": {
+          "pages": 1,
+          "bytes": 36809,
+          "sha256": "40dd4f2778064d0c86b9ca23a24dab8a632a8c3b3ed69bd7b43eee0ca91add0a"
+        },
+        "practice-paper": {
+          "pages": 1,
+          "bytes": 26939,
+          "sha256": "9918f65341c0c3ae15d52f594de7445c03e4f48274de769cd486674c28a01514"
+        },
+        "practice-answers": {
+          "pages": 1,
+          "bytes": 32991,
+          "sha256": "6e6510f19ae998451567cfee199b43b73d9726401cfb1473bb8a7cef10695040"
+        },
+        "single-paper": {
+          "pages": 1,
+          "bytes": 21528,
+          "sha256": "cb8ef11e2f00dd5acb3898a53b5dcc646edddbc857ee5a62913b975c48d7ece5"
+        },
+        "single-answers": {
+          "pages": 1,
+          "bytes": 29850,
+          "sha256": "23b32562bba0a4bd78e375c00fd213093097f45833d5761e36978abe97edb604"
+        }
+      },
+      "visual_review_sha256": "87b4e38e105c4eb29d242255726183c8850e51f999374e4a037d1cc4f2f69192",
+      "local_pdf_reinspection_count": 6
+    },
+    "verified_roundtrip": {
+      "artifact_id": 15524438848,
+      "artifact_sha256": "b89fcf08d2c836a3268fedfce6a8da4449f8f6a7845695aaadc7cf5d9f73184b",
+      "fingerprints_sha256": "cc187d568e66fefe4d2b7a27ffb7581b3d81393d123885b282ce65cf277d3494",
+      "schema": 10,
+      "business_tables": 43,
+      "file_entries": 133,
+      "resource_entries_by_root": {
+        "attachments": 66,
+        "paper-pdfs": 66,
+        "questions.json": 1
+      },
+      "fixed_revisions": 110,
+      "drafts": 3,
+      "backup_hashes": {
+        "windows": "dd35ca03a56feb998f732b3a058a11fcd92da6a2198eab86cb5fa3d95e37057d",
+        "macos": "0d5ea21eb10ef3cac81a74c672129e47c2d2274cfa2322fd178ef1c8108b5d1d",
+        "windowsRoundtrip": "23d3efd0acacdcbdee5d34118733965857c38389d89455f4d586cd8d85442bda"
+      }
+    },
+    "overall_status": "success"
   },
   "specified_legacy_windows_exes": {
     "status": "BLOCKED",

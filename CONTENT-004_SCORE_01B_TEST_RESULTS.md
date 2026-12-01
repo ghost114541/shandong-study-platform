@@ -26,7 +26,10 @@
 
 - 已运行 Windows 本机原生 Schema 10 CI 夹具构建，其中含精确试题、两类精确草稿、22.75 固定卷、练习卷和真实有效合成 v2 包。资源包重新导出的 ZIP 完整字节与已核验原件一致。
 - 专项脚本在 Windows WebView2 预演中补齐 v1 夹具必填字段，并限制 PDF 检查读取两份文档路径。预演依次完成原生 IPC 升级、重启、恢复、P1-09 及六份 PDF 的文本和页面核验。该证据登记为 Windows。
-- 本轮第二次 CI 已通过 Windows Schema 10 夹具及独立 Apple Silicon PDF 探针。修正测试后的最新 CI 另行验证 Apple Silicon APP/DMG、Schema 9 冒烟、Schema 10 受控升级、两类精确草稿、P1-09、六份原生 PDF、v2 包安装与重导出以及逐表逐文件回程校验。 [首轮](https://github.com/ghost114541/shandong-study-platform/actions/runs/46707546286) · [第二轮探针](https://github.com/ghost114541/shandong-study-platform/actions/runs/46708431399/artifacts/15520493224) · [最新复验](https://github.com/ghost114541/shandong-study-platform/actions/runs/46710571440)
+- 首轮合成 Schema 10 回程已经完成。下载归档复算 SHA-256，Windows→Mac→Windows 的 43 张业务表、132 个附件和原卷、1 个兼容载荷、110 条固定引用和 3 份草稿逐项一致。首轮该应用作业另有 v1 夹具必填字段缺失，第二轮的独立 PDF 探针通过。 [回程产物](https://github.com/ghost114541/shandong-study-platform/actions/runs/46707546286/artifacts/15523107582) · [第二轮探针](https://github.com/ghost114541/shandong-study-platform/actions/runs/46708431399/artifacts/15520493224)
+- 第三轮 Apple Silicon 已实际通过隔离升级、重启、v3 来源、两类精确草稿、P1-09 和 v2 安装及逐成员重导出。应用生成两套双 PDF 和两份单题 PDF。文本检查遇到 Quartz 将“无”编码为 U+2F46，原渲染页显示正确且无分值。归一化首次误加到了历史 PDF 检查，已移到精确 PDF 断言，并用实际失败页复验。最新工作流重新执行全部检查。 [第三轮产物](https://github.com/ghost114541/shandong-study-platform/actions/runs/46710571440/artifacts/15521708474) · [最终复验](https://github.com/ghost114541/shandong-study-platform/actions/runs/46714045485)
+
+- 最终 CI 46714045485 的四个作业均通过，包括 Windows Schema 10 夹具、独立 Apple Silicon PDF 探针、应用构建及实测、Windows 回程。复算最终 APP ZIP、包内可执行文件、DMG、隔离测试二进制和 6 份 PDF 的 SHA-256。重新提取文字并检查 6 页渲染，核对 22.75 分原卷双 PDF、无计分练习双 PDF、0.25 分单题及答案隔离。v2 重导出的清单和 6 个成员逐字节一致。最终 Schema 10 回程三份指纹仍一致，复算范围为 43 张业务表、132 个资源、1 个兼容载荷、110 条固定引用和 3 份草稿。 [最终 CI](https://github.com/ghost114541/shandong-study-platform/actions/runs/46714045485) · [Apple Silicon 产物](https://github.com/ghost114541/shandong-study-platform/actions/runs/46714045485/artifacts/15526225445) · [回程产物](https://github.com/ghost114541/shandong-study-platform/actions/runs/46714045485/artifacts/15524438848)
 
 ### 真实归档与环境
 
