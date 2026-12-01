@@ -375,7 +375,7 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
     const oldClaimsNewVersion = { ...checkedContent, original_score: { ...checkedContent.original_score,
       evidence: { ...evidence, paper_file_id: alternate.id } } }
     assert.ok((await edit(ordinary.value.id, { contentJson: JSON.stringify(oldClaimsNewVersion) })).error)
-    await call('link_paper_regions', { questionId: legacyQuestionId, link: { ...changedRegion, file_id: alternate.id }, correct: true })
+    await call('link_paper_regions', { questionId: legacyQuestionId, link: { ...changedRegion, file_id: alternate.id }, correct: false })
     for (const fields of [{}, { retainHistoricalSources: true }, { historicalChecks: [check] }]) {
       assert.equal((await edit(ordinary.value.id, { ...fields,
         contentJson: JSON.stringify(oldClaimsNewVersion) })).error?.kind, 'invalid_content')
