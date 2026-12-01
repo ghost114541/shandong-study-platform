@@ -15,7 +15,7 @@
     "failed_restart_keeps_source_candidate_and_archive": true,
     "real_question_corrections": 0
   },
-  "scope": "synthetic controlled upgrade; historical archive SHA-256 evidence retained",
+  "scope": "Real historical backup in dedicated Windows profiles; synthetic fault injection",
   "controlled_upgrade_checkpoint": {
     "private_library_accessed": false,
     "synthetic_schema9_archive_verified": true,
@@ -46,11 +46,11 @@
     "unsaved_drafts": 1
   },
   "schema9_baseline_fingerprint": "682e88afae4dbe3d4c7dbd11a7fdf7469f3a8a02cda0b19ccc24cb74ad801edb",
-  "historical_fingerprint_recomputed": false,
-  "real_database_migrated": false,
+  "historical_fingerprint_recomputed": true,
+  "real_database_migrated": true,
   "official_pointer_switched": false,
-  "schema10_real_preservation_check": "NOT TESTED",
-  "final_application_backup_generated": false,
+  "schema10_real_preservation_check": "PASS",
+  "final_application_backup_generated": true,
   "precise_composition_checkpoint": {
     "private_active_library_accessed": false,
     "schema10_migration_sql_changed": false,
@@ -111,5 +111,65 @@
     "alternative_legacy_clients_passed": 2,
     "physical_disk_exhaustion": "BLOCKED",
     "private_library_full_schema10_audit": "NOT TESTED"
+  },
+  "real_isolated_2026_12_02": {
+    "baseline": {
+      "compositions": 12,
+      "drafts": 1,
+      "fixed": 38,
+      "human_review": 0,
+      "logical": 750,
+      "occurrences": 752,
+      "open_drafts": 1,
+      "papers": 77,
+      "pdf": 154,
+      "qualified": 45,
+      "resources": 1378,
+      "revisions": 765,
+      "subjects": 9
+    },
+    "corrected": {
+      "compositions": 16,
+      "drafts": 3,
+      "fixed": 51,
+      "human_review": 0,
+      "logical": 750,
+      "occurrences": 752,
+      "open_drafts": 3,
+      "papers": 77,
+      "pdf": 154,
+      "qualified": 45,
+      "resources": 1378,
+      "revisions": 783,
+      "subjects": 9
+    },
+    "changes": {
+      "fractional_zero_corrected": 8,
+      "fractional_detail_corrected": 7,
+      "composition_companion_verified": 3
+    },
+    "business_tables": 43,
+    "independent_restore": true,
+    "rollback_and_reactivation": true,
+    "corrected_backup": {
+      "size": 398305188,
+      "sha256": "01d383ca0e7e24ed18563c53d26e1004d4b8903b00beda1995c2e150187e982b"
+    },
+    "protection": {
+      "profile_and_active_roots_read_only": 6,
+      "files_verified": 2129,
+      "before": {
+        "size": 536041,
+        "sha256": "a6ca1ffbf7ed0d2a9b67eb8c0c6252ba0d5dbaefae9d9b7d0bf7e8d3a34f932a"
+      },
+      "after": {
+        "size": 536041,
+        "sha256": "a6ca1ffbf7ed0d2a9b67eb8c0c6252ba0d5dbaefae9d9b7d0bf7e8d3a34f932a"
+      },
+      "original_backups_and_failed_pdfs_unchanged": true,
+      "official_application_opened": false,
+      "official_pointer_switched": false
+    },
+    "evidence": "poc-001b/output/score-01b-remaining/real-isolated-closeout.json"
   }
 }

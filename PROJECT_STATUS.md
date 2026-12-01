@@ -1,6 +1,12 @@
 # CONTENT-004-SCORE-01B 精确分值
 
-## CONTENT-004-SCORE-01B 集中收尾
+## 2026-12-02 真实历史备份隔离验收
+
+**PARTIAL，43 PASS、7 PARTIAL。** Windows 实际应用恢复指定 D 备份并完成隔离 Schema 9→10。保全 750 道逻辑题、765 条旧修订、38 条旧固定引用、1,378 项资源和旧草稿。15 道受影响题全部纠错，历史组卷另有 3 条依据原卷核对的新修订。新库共 783 条修订，正式人工审核为 0。
+
+历史 18 分固定组卷和失败 PDF 保留。新固定版本经四项原卷分值复验后生成 25.5 分双 PDF。真实 Schema 10 新备份在第二套隔离配置恢复，原测试配置完成 10→9→10。正式库与活动指针的保护指纹首尾一致。指定旧 EXE 实际启动、物理磁盘耗尽、实体纸张打印、实体 Mac 及网页端独立复验仍有差额。C-P1-SCORE-01 和 CONTENT-004 保持开放。 [专项交接](CONTENT-004_SCORE_01B_REPORT.md) · [验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)
+
+## 2026-12-01 合成数据集中收尾
 
 状态 **PARTIAL**。本轮 Windows 正式业务和 WebView2 已通过 P1-09 历史证据重绑保护和 P1-08 区域更正后的草稿恢复回归。更新了 50 项矩阵，记录 Windows 构建、业务源码、执行文件和产物的哈希。macOS 托管 CI 的 Schema 10 工作流四个作业均通过，完成原生输出、包和三次归档逐项保全复核。例行测试仅使用原创合成数据，真实库本轮仅做归档身份和哈希读取。 [测试记录](CONTENT-004_SCORE_01B_TEST_RESULTS.md) · [50 项矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [隔离实施方案](CONTENT-004_SCORE_01B_PRIVATE_MIGRATION_PLAN.md)
 

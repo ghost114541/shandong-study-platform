@@ -1,5 +1,14 @@
 # CONTENT-004 已知问题
 
+## 2026-12-02 当前状态
+
+- **C-P1-SCORE-01 OPEN。** 授权的真实副本已完成 15/15 纠错及 3 项历史组卷伴随核对。新固定组卷按原卷复算为 25.5 分。旧 18 分版本及两份失败 PDF 仍可追溯。630 道题的原卷分值继续待核。正式活动库升级等待网页端独立复验及单独授权。
+- **SCORE-B-P1-02、P1-03** 的 15 道真实分值材料已完成 Windows 核对和正式 IPC 写入，等待独立最终复验。P1-08、P1-09 核心修复沿用网页端 **CONDITIONAL PASS**。
+- **SCORE-B-P1-04、P1-05** 的真实迁移、候选损坏与重启检查已有实测。物理耗尽和两个指定历史 EXE 的独立 Windows 环境仍 **BLOCKED**。合成 Windows 系统打印准备、打开、取消及重放拒绝通过。实体纸张打印、实体 Mac 交互及系统打印仍未完成。
+- **SCORE-01B PARTIAL，43 PASS、7 PARTIAL。** 本轮未发现新增 P0。CONTENT-004 保持开放。 [逐项差额](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [脱敏证据与 SHA-256](poc-001b/output/score-01b-remaining/real-isolated-closeout.json)
+
+## 历史问题检查点
+
 
 - **SCORE-B-P1-06 与 P1-07 核心修复已获独立验收接收**。原合成 Windows 证据继续保留。
 - **SCORE-B-P2-02 已关闭**。网页端独立复算确认历史 Git 原始及 Windows 工作区 SHA-256。 [复算细节](CONTENT-004_SCORE_01B_SOURCE_MAP.md)

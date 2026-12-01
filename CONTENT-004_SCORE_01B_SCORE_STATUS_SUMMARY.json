@@ -2,7 +2,7 @@
   "status": "PARTIAL",
   "exact_v3_checkpoint": "Windows synthetic 7.5 and 12.5 UI save, 0.25 draft recovery, unknown and true zero persisted. No private scores changed.",
   "durable_binding_checkpoint": "Only synthetic upgrade state changed. No private score data was accessed or reclassified.",
-  "scope": "historical D baseline; no Schema 10 real-data re-audit",
+  "scope": "D historical register audited against actual Schema 9 restore and corrected Schema 10 isolated copy",
   "baseline": {
     "confirmed_integer_totals": 109,
     "confirmed_fractional_totals_stored_as_zero": 8,
@@ -11,15 +11,26 @@
     "original_scores_pending": 633,
     "additional_integer_total_with_fractional_parts": 7
   },
-  "real_v3_corrections_created": 0,
+  "real_v3_corrections_created": 15,
   "known_correction_targets": 15,
-  "remaining_targets": 15,
-  "final_schema10_score_distribution": null,
+  "remaining_targets": 0,
+  "final_schema10_score_distribution": {
+    "legacy_external_evidence_integer_total": 102,
+    "v3_source_verified_fractional_total": 8,
+    "v3_source_verified_integer_with_fractional_details": 7,
+    "v3_composition_companion_integer_total": 3,
+    "historical_positive_pending": 504,
+    "historical_zero_pending": 126
+  },
   "formal_human_review_baseline": 0,
   "remaining_business_checkpoint": {
     "historical_placeholder_test_scope": "synthetic only",
     "v2_protocol_synthetic_original_scores_roundtrip": true,
     "real_private_reclassification_performed": false,
     "real_v3_corrections_created": 0
-  }
+  },
+  "additional_verified_companion_revisions": 3,
+  "original_scores_pending_after_correction": 630,
+  "formal_human_review_after_correction": 0,
+  "evidence": "poc-001b/output/score-01b-remaining/real-isolated-closeout.json"
 }

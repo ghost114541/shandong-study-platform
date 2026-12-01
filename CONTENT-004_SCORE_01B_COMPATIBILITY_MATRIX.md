@@ -1,13 +1,10 @@
 # CONTENT-004-SCORE-01B 验收矩阵
 
-P1-04、P1-05 的代码和现有合成回归通过。物理磁盘耗尽和真实私人库保全仍待验。P2-01、P2-02 已关闭。
+P1-08 与 P1-09 核心修复经网页端独立验收为 **CONDITIONAL PASS**。本轮以指定 CONTENT-004-D 历史归档完成 Windows 真实隔离复制、迁移、纠错、复验及回退。
 
-专项风险 **SCORE-B-P1-02、SCORE-B-P1-03 PARTIAL**。真实题库核验待授权。网页端已接受上一轮的历史占位核心机制、精确资源包 v2、精确组卷草稿核心及相关证据。本轮 SCORE-B-P1-09 和 P1-08 的区域更正回归通过 Windows 实际应用，待独立复验。
+状态 **PARTIAL**。原 50 项为 **43 PASS、7 PARTIAL、0 NOT TESTED**。部分通过项仍有独立的 BLOCKED 或 NOT TESTED 子项。
 
-状态 **PARTIAL**。50 项保留原编号，现为 29 PASS、16 PARTIAL、5 NOT TESTED。通过范围和被阻塞的子项见各行。
-
-- **PARTIAL**。T09、T13、T15–T16、T18–T19、T21、T32–T35、T43–T44、T46–T48。
-- **NOT TESTED**。T38–T42。
+- **PARTIAL**。T16、T32–T34、T46–T48。
 
 | 编号 | 项目 | 状态 | 证据或差额 |
 | --- | --- | --- | --- |
@@ -19,47 +16,47 @@ P1-04、P1-05 的代码和现有合成回归通过。物理磁盘耗尽和真实
 | SCORE-B-T06 | 溢出保护 | PASS | Rust 受检整数累加，TS 安全整数输入检查及边界测试。 |
 | SCORE-B-T07 | 未知状态 | PASS | 模型区分未知和历史零，均没有已知计分单位。 |
 | SCORE-B-T08 | 真实零分 | PASS | Windows 实际原卷 0 分双 PDF，未知版本仍无总分且被拒绝。 |
-| SCORE-B-T09 | 历史整数状态 | PARTIAL | 历史正整数按旧修订及小问 ID 绑定，直接 IPC 拒绝伪造正整数和零，真实库全量待验。 |
+| SCORE-B-T09 | 历史整数状态 | PASS | 真实副本逐修订复算历史分值登记与 786 个旧投影行。未经证实的 504 道旧正整数与 126 道旧零值保持待核。 |
 | SCORE-B-T10 | 小数小问 | PASS | Windows 原卷双 PDF 显示 1.25＋1.25 小问与 2.5 派生整题。 |
 | SCORE-B-T11 | 整题与小问 | PASS | 独立复审后的双端共享用例重测通过。10 分与 5＋5 分一致，10 分与 5＋4.5 分拒绝，完整已知小问派生 4.5 分。 |
 | SCORE-B-T12 | 部分未知小问 | PASS | Windows 真实零整题含未知小问，双 PDF 未将该小问显示为 0 分。 |
-| SCORE-B-T13 | 计分权威来源 | PARTIAL | P1-09 Windows 已实证省略或沿用旧核验均不能重绑，显式保留原快照、新来源重新核验、原人工审核隔离及未核验 PDF 均通过。真实分值核对 0/15。 |
+| SCORE-B-T13 | 计分权威来源 | PASS | 以实际登记 PDF 字节、评分栏、题号及区域逐题核对 15 道受影响题和历史组卷另外 3 项。通过正式入口冻结证据，8 条旧零值占位登记可读。 |
 | SCORE-B-T14 | 内容 v3 | PASS | Schema 10 的 v3 创建、追加、当前和历史读取、表格与图片、单题 PDF 和正式 v2 公共包交换通过。 |
-| SCORE-B-T15 | Schema 10 | PARTIAL | 显式隔离升级 9 → 10 通过。已按旧库、候选库和备份登记跨重启状态。真实库仍禁止升级。 |
-| SCORE-B-T16 | 迁移失败 | PARTIAL | 既有 Windows 12 点升级终止、NTFS 写入拒绝和资源包终止保留。当前主机无获准的小容量卷、受控配额或管理员挂载能力，真实空间耗尽 BLOCKED。 |
+| SCORE-B-T15 | Schema 10 | PASS | 从指定 D 备份经实际应用恢复 Schema 9。显式升级生成前置备份，待切换重启后进入独立 Schema 10。迁移事务及迁移校验记录通过。 |
+| SCORE-B-T16 | 迁移失败 | PARTIAL | 新测合成候选数据库损坏、候选资源损坏和无损伤退出三次实际强制终止，重启结果和原库保全通过。既有 12 点通过。物理磁盘耗尽 BLOCKED。 |
 | SCORE-B-T17 | 并发及指针切换 | PASS | Windows 合成 12 点终止矩阵完成，指针提交前后可恢复，原 Schema 9 可读。原并发改写和写入保护回归保留。 |
-| SCORE-B-T18 | 不可变旧修订 | PARTIAL | 合成旧版本与 v3 历史读回，真实 765 条仍待专项验证。 |
-| SCORE-B-T19 | 旧固定组卷 | PARTIAL | 合成旧固定引用未变，新精确固定组卷已验证保全。真实 38 条待验。 |
-| SCORE-B-T20 | 精确草稿 | PASS | Windows 界面和正式 IPC 重跑精确试题及组卷草稿。更正当前原卷区域后可恢复、自动保存、提交，题序、分组、精确赋分、固定修订及原定位保持。旧入口与损坏资源保护继续通过。 |
-| SCORE-B-T21 | 旧草稿 | PARTIAL | 合成旧试题草稿迁移后可读，旧组卷草稿可读、补齐并正式提交。真实草稿待验。 |
+| SCORE-B-T18 | 不可变旧修订 | PASS | 765 条历史修订的原始 JSON 字节哈希、ID、版本、作用域及关联全部一致。原修订可通过 Windows 应用读取。 |
+| SCORE-B-T19 | 旧固定组卷 | PASS | 38 条旧固定引用及 12 份历史组卷的快照原样保留。历史错分组卷仍固定旧修订，新版本绑定 4 条已核实的 v3 修订并指回旧卷。 |
+| SCORE-B-T20 | 精确草稿 | PASS | 原 Windows 退回、强制退出和防绕过回归保留。真实隔离库正常退出后经 WebView2 恢复 12.5 分试题草稿和 12.25 分自定义组卷草稿。 |
+| SCORE-B-T21 | 旧草稿 | PASS | 真实历史未提交草稿经过 9→10、独立备份恢复和 10→9→10 后载荷及附件登记一致，正式 IPC 读回。既有合成旧组卷草稿恢复及提交继续通过。 |
 | SCORE-B-T22 | 自定义赋分 | PASS | Windows 混合版本自定义卷 8.25 分，题卷和答案卷均明示自定义计分并保留原卷 7.5 评分。 |
 | SCORE-B-T23 | 未知计分输出 | PASS | 混合旧 v1/v2 和真实零 v3 的总分仍未知，正式导出 IPC 拒绝。 |
 | SCORE-B-T24 | 确认绑定 | PASS | 确认绑定固定组卷版本、快照身份、模式和总分。旧确认对后续新版本无效。 |
-| SCORE-B-T25 | IPC 防绕过 | PASS | 本轮增加 P1-09 区域与 PDF 版本更正后省略、重用旧或伪造证据，以及精确草稿载荷不一致的正式 IPC 负例。原组卷及旧入口保护重跑通过。 |
-| SCORE-B-T26 | 精确双 PDF | PASS | Windows 复跑原卷 22.75 分成对 PDF，已检查提取文本和渲染页。macOS 见 T47。 |
-| SCORE-B-T27 | 无计分双 PDF | PASS | Windows 复跑无计分练习双 PDF，已检查两臂内容隔离和无分值。 |
-| SCORE-B-T28 | 原 PDF 安全机制 | PASS | Windows 重跑 01A 路径和分值专项。无有效预览、缺失资源、篡改原卷、渲染失败及 NTFS junction 导出绕行均拒绝。 |
-| SCORE-B-T29 | 原卷打印准备状态 | PASS | Windows 实际原卷页准备、未准备 IPC 拒绝及范围改变后失效。物理打印未重复。 |
+| SCORE-B-T25 | IPC 防绕过 | PASS | 保留前轮 P1-09 区域与 PDF 版本更正后省略、重用旧或伪造证据，以及精确草稿载荷不一致的正式 IPC 负例。原组卷及旧入口保护重跑通过。 |
+| SCORE-B-T26 | 精确双 PDF | PASS | 真实副本原卷计分 45 分、历史纠正新版本 25.5 分、自定义 45.05 分均实际输出题卷和答案卷。另核对 12.5 分单题及 2.5、1.5 分评分明细。 |
+| SCORE-B-T27 | 无计分双 PDF | PASS | 原 18 分历史组卷通过实际无计分双 PDF 输出验证。两卷均无应用总分，答案解析未出现在题卷。 |
+| SCORE-B-T28 | 原 PDF 安全机制 | PASS | 既有 Windows 路径和输出失败回归继续通过。真实副本检查文本、渲染、数学公式、表格、图片及分页。 |
+| SCORE-B-T29 | 原卷打印准备状态 | PASS | 合成 Windows 复跑原卷准备、实际系统打印窗口打开及取消、关闭后重放拒绝。实体打印另见 T46。 |
 | SCORE-B-T30 | 旧资源包 v1 | PASS | 现有 Windows Rust v1 包安装、升级、事务和回滚套件通过。 |
 | SCORE-B-T31 | 精确资源包 v2 | PASS | 正式 v2 合成包跨两座 Windows 库无损往返、更新、重新导出、负例、真实终止回滚及备份恢复。 |
-| SCORE-B-T32 | 旧版拒绝新资源包 | PARTIAL | 两款替代 EXE 既有通过。准确核对两款指定留存 EXE 的登记哈希。本机缺少安全隔离客机，指定 EXE 有效 v2 包拒绝 BLOCKED。 |
-| SCORE-B-T33 | 旧版拒绝 Schema 10 | PARTIAL | 两款替代 EXE 既有通过。本机缺少安全隔离客机，指定 EXE 的 Schema 9 正常打开、Schema 10 物理库、新版待切换日志及拒绝对象字节保全 BLOCKED。 |
-| SCORE-B-T34 | 旧版拒绝新备份 | PARTIAL | 两款替代 EXE 既有通过。本机缺少安全隔离客机，指定 EXE 的实际 Schema 10 备份拒绝和字节保全 BLOCKED。 |
-| SCORE-B-T35 | 新版恢复旧备份 | PARTIAL | Windows 显式升级入口实际创建并恢复 Schema 9 备份并重启切换。真实旧备份待测。 |
-| SCORE-B-T36 | 新版恢复新备份 | PASS | Windows 原生恢复复验 20 条 v3 修订、9 份精确组卷、3 份草稿及 4 个资源。上一轮已验证单独的协议 v2 安装库恢复。 |
-| SCORE-B-T37 | 回退及再升级 | PASS | 写入精确对象后完成合成 Windows 10 → 9 → 10，独立库和旧固定引用保留。 |
-| SCORE-B-T38 | 15 道已知问题题 | NOT TESTED | 0/15 生成 v3 勘误。 |
-| SCORE-B-T39 | 历史错误 18 分组卷 | NOT TESTED | 旧组卷快照和失败 PDF 留存于历史证据。真实库尚未获授权恢复，当前仅制定保全和新输出验证方案。 |
-| SCORE-B-T40 | 750 道逻辑题 | NOT TESTED | 750 是历史基线，新版隔离恢复后待验。 |
-| SCORE-B-T41 | 原 1,378 个资源 | NOT TESTED | 归档哈希匹配，待逐资源迁移校验。 |
-| SCORE-B-T42 | 新旧质量核对 | NOT TESTED | 暂无新真实修订及覆盖率重算。 |
-| SCORE-B-T43 | Schema 10 全库审计 | PARTIAL | 本轮 Windows 合成恢复比较 43 张业务表和 4 个资源。已准备 765 条修订、38 条固定引用及 1,378 个资源的真实迁移预检与审计方案。 |
-| SCORE-B-T44 | Windows 实际验收 | PARTIAL | 本轮 Windows 实际应用通过 P1-09、P1-08、精确单题和双 PDF、历史原生 01A PDF 及 Schema 10 备份恢复。真实题库待授权。 |
-| SCORE-B-T45 | 稳定备份 | PASS | 合成精确组卷草稿、历史核验修订及另一套安装 v2 包的合成库分别通过应用备份、独立恢复及全库对比。 |
-| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 本轮复跑 90 个 Rust、52 个 TypeScript，Windows 实际 01A PDF 和原卷打印准备状态通过。DEV-013 原生表格和 PDF 通过。其余历史原生专项逐项列于本轮记录，物理打印 BLOCKED。 |
-| SCORE-B-T47 | macOS 兼容 | PARTIAL | 托管 Apple Silicon CI 四个作业均通过。Schema 10 受控升级、v3、两类精确草稿、P1-09、六份原生 PDF、v2 包和双平台回程均有实际证据。实体 Mac、签名/公证和物理打印 BLOCKED。 [最终 CI](https://github.com/ghost114541/shandong-study-platform/actions/runs/46714045485) |
-| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 网页端已独立复算上轮 53 文件和 4 追加脚本。本轮登记 Windows 生产构建与业务脚本 SHA、工作区字节、EXE、PDF 和备份哈希，新增证据待独立复验。 |
-| SCORE-B-T49 | 私人资料保护 | PASS | 公开提交仅含通用代码、合成测试、脱敏哈希和报告。真实备份仅本地只读核对，无真实迁移、勘误或指针切换。 |
-| SCORE-B-T50 | main 及 Release 保护 | PASS | 本轮只操作专项分支，未执行合并或发布。 |
+| SCORE-B-T32 | 旧版拒绝新资源包 | PARTIAL | 原通过的两个替代客户端结果保留。指定留存 EXE 均匹配 SHA-256，固定标识对应受保护历史配置。本机无独立 Windows 运行环境，指定 EXE 启动 0 次。 |
+| SCORE-B-T33 | 旧版拒绝 Schema 10 | PARTIAL | 原替代客户端结果保留。指定 EXE 实际 Schema 10、v3、精确草稿和固定快照拒绝、活动库保全 BLOCKED。 |
+| SCORE-B-T34 | 旧版拒绝新备份 | PARTIAL | 原替代客户端结果保留。指定 EXE 实际 Schema 10 备份拒绝和拒绝前后字节保全 BLOCKED。 |
+| SCORE-B-T35 | 新版恢复旧备份 | PASS | 实际应用通过原生文件选择器恢复指定 CONTENT-004-D-FINAL 历史备份，保存待切换证据并从独立库重启。 |
+| SCORE-B-T36 | 新版恢复新备份 | PASS | 第二套独立 Windows 配置恢复纠错后 Schema 10，783 条修订、51 条引用、3 份活动草稿以及 1,378 项资源逐项通过。 |
+| SCORE-B-T37 | 回退及再升级 | PASS | 真实隔离配置经正式回退入口完成 10→9→10。回到 9 保留 765 条修订，重回 10 保留 783 条及全部新增组卷和草稿。 |
+| SCORE-B-T38 | 15 道已知问题题 | PASS | 15/15 纠错完成。8 道由旧 0 更正为精确小数总分，7 道补齐小数评分明细。另有 3 条仅用于历史组卷复核。 |
+| SCORE-B-T39 | 历史错误 18 分组卷 | PASS | 原固定引用和两份错误 PDF 字节保留，旧 18 分正式原卷模式被拒。其余三项复算为 6、9、3。新固定版本经逐项确认输出 25.5 分。 |
+| SCORE-B-T40 | 750 道逻辑题 | PASS | Schema 9 恢复、迁移、纠错、独立恢复及再切换均复算为 750 道独立逻辑题和九个学科。 |
+| SCORE-B-T41 | 原 1,378 个资源 | PASS | 迁移前后、纠错后及两次恢复逐项核对 1,378 个登记资源的实际 SHA-256、尺寸及资源登记。 |
+| SCORE-B-T42 | 新旧质量核对 | PASS | 45 套合格卷依据原阶段登记和实际恢复的纸卷、PDF 版本重核。18 条新修订的题型、题面、答案、解析和附件逐条一致，人工审核为 0。 |
+| SCORE-B-T43 | Schema 10 全库审计 | PASS | 43 张表、历史修订、固定引用、旧与新增草稿及资源经迁移和完整恢复核对。SQLite 完整性及外键通过，备份账本的预期差异有单独证据。 |
+| SCORE-B-T44 | Windows 实际验收 | PASS | Windows x64 实际 WebView2 完成真实库迁移、两类精确草稿、正式与练习双 PDF、旧版分值未知阻断、独立恢复及回退。 |
+| SCORE-B-T45 | 稳定备份 | PASS | 通过应用创建真实 Schema 10 新备份并在第二套隔离标识预检、重启恢复，复验两个库的业务状态和实际资源字节。 |
+| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 新增 Windows 合成系统打印打开、取消及重放拒绝，以及精确编辑异常输入和草稿恢复。既有自动化保留。历史附件及收藏完整原生脚本和实体纸张打印仍有差额。 |
+| SCORE-B-T47 | macOS 兼容 | PARTIAL | 沿用独立验收已接收的 Apple Silicon CI 46714045485 四作业与合成 Schema 10 回程。实体 Mac 交互和系统打印仍未执行。 |
+| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 独立核验已确认上一轮 Windows 21 个及 macOS 10 个登记文件。本轮公开审计脚本及独立构建、备份、日志、PDF 和保护指纹已登记，待网页端复验。 |
+| SCORE-B-T49 | 私人资料保护 | PASS | 真实恢复、勘误、原卷、导出 PDF 及数据库保留在私人本机隔离范围。Git 仅提交脱敏结果、哈希与通用审计脚本。正式指针及文件复算一致。 |
+| SCORE-B-T50 | main 及 Release 保护 | PASS | 专项分支操作，指定 main 与 D 分支保持登记 SHA，未合并 main，未发布 Release。 |
 
-[本轮测试结果](CONTENT-004_SCORE_01B_TEST_RESULTS.md) · [真实历史备份隔离实施方案](CONTENT-004_SCORE_01B_PRIVATE_MIGRATION_PLAN.md) · [本轮源码及文件哈希](poc-001b/output/score-01b-remaining/p1-09-closeout-binding.json)
+[本轮测试结果](CONTENT-004_SCORE_01B_TEST_RESULTS.md) · [真实历史备份隔离实施方案](CONTENT-004_SCORE_01B_PRIVATE_MIGRATION_PLAN.md) · [本轮真实隔离证据哈希](poc-001b/output/score-01b-remaining/real-isolated-closeout.json) · [上一轮独立复验证据](poc-001b/output/score-01b-remaining/p1-09-closeout-binding.json)

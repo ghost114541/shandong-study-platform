@@ -1,5 +1,22 @@
 # SCORE-01B 源码及测试版本
 
+## 2026-12-02 真实副本与合成故障测试绑定
+
+| 登记项 | 提交或 SHA-256 |
+| --- | --- |
+| 三套 Windows Release 应用构建源码 | `25aba4d5df9948c0ff2b573cfe20de6599c01faa` |
+| 真实迁移、纠错及回退 EXE | `fec4d7c06f60ccf6e91f142c99bc0dc863ab325c4d259a10625a5c5a3d1c0486` |
+| 第二套标识的独立备份恢复 EXE | `904aa872471c93315039de6f08518e06231e23292c1db3e374884a411d97d30d` |
+| 合成故障及 A-P2 界面回归 EXE | `ce2b2f1c236643e3f646cc2dbe1e7020b3a2a02df69f9d2f41dd753a0331dac8` |
+| 实际执行的正式迁移后保全审计脚本，Git blob | `2ba8a26040d2f9dd35258ebfe85d303543d2c2a6` |
+| 同一测试脚本工作区 SHA-256 | `d280118a421b54b369fdb9310a817c8a111b94022d63a8cef7c468d2ab62bf1b` |
+| 纠错后 Schema 10 备份 | `01d383ca0e7e24ed18563c53d26e1004d4b8903b00beda1995c2e150187e982b` |
+| 正式配置、活动库和原始证据的首尾保护清单 | `a6ca1ffbf7ed0d2a9b67eb8c0c6252ba0d5dbaefae9d9b7d0bf7e8d3a34f932a` |
+
+实际环境为 Windows 11 x64 25H2、WebView2 158.0.4370.45、MSVC 14.51.36231、Windows SDK 10.0.26100.0、Node 24.13.0 与 Python 3.12.0。三份构建的应用配置仅覆盖各自独立应用标识。实际应用源码无改动。通用只读比较脚本通过真实隔离清单和再激活库验证。含试题 ID 和本地路径的操作驱动按阶段执行并留存本机，清单登记其收尾版本。各次运行的日志、待切换指针、逐修订私有证据和 PDF 各自登记 SHA-256。
+
+前轮网页端已独立核对 Windows 21 个及 macOS 10 个登记文件，接受 CI 46714045485 的四个作业及合成 Schema 10 回程。本轮新 Windows 证据待独立复验。 [本轮 50 项证据绑定](poc-001b/output/score-01b-remaining/real-isolated-closeout.json) · [公开审计脚本](poc-001b/tests/score01b_preservation_audit.py) · [前轮绑定](poc-001b/output/score-01b-remaining/p1-09-closeout-binding.json)
+
 ## 2026-12-01 集中收尾绑定
 
 | 证据 | 提交或 SHA-256 |

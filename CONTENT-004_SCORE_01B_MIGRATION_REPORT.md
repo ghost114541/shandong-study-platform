@@ -1,5 +1,13 @@
 # Schema 10 迁移记录
 
+## 2026-12-02 指定 D 历史备份的隔离迁移
+
+Windows x64 使用独立应用标识恢复 `CONTENT-004-D-FINAL.knowbackup`。输入 SHA-256 为 `460af6bb09c3539f9e30e0f895047fb5d0a744024e9f315ebbb95aa954ce463c`。重启后实际核对九科、750 道逻辑题、765 条修订、752 条出现记录、77 条试卷记录、154 条 PDF、45 套合格卷、38 条固定引用、12 份历史组卷、1 份未提交草稿、1,378 个资源和 0 条人工审核。
+
+通过 `upgrade_exact_schema` 创建可独立恢复的 Schema 9 备份和分离候选。重启前登记 pending、候选、旧活动根及备份绑定，重启后通过 `database_status`、`protection_status` 和 `diagnose_library` 核对 Schema 10 和旧库留存。旧修订的原始 JSON 字节、ID、版本和关系以及旧固定项、组卷头、草稿、资源登记与实际字节全部一致。
+
+0010 `exact_scores` 规范 SQL SHA-256 为 `c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722`。核对 786 条历史投影行，SQLite `integrity_check` 与 `foreign_key_check` 均通过。逐表比对时单列迁移历史和备份账本，其余 42 张登记表一致。首次比较脚本因 JSON 字典顺序误报，原输出及日志保留，再按字典键和值比较后通过。 [脱敏证据与 SHA-256](poc-001b/output/score-01b-remaining/real-isolated-closeout.json)
+
 ## 版本化组卷草稿、历史核验和公共资源包
 
 沿用现有 Schema 10 及原迁移 SQL 和校验记录。精确组卷草稿沿用 `edit_draft` 的容器版本 1，在 JSON 中以 `exact_composition_version: 1` 区分旧组卷草稿。修订摘要、不可变原卷快照和 PDF 哈希与草稿一起登记。附件沿用草稿资源表。正式快照继续使用精确组卷 v2，草稿关闭和成品写入在同一事务。
