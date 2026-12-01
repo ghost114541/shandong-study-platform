@@ -16,6 +16,8 @@ import { protection } from './data-protection-api'
 import type { DraftRecord } from './data-protection-api'
 import type { ReportGuard } from './leave-guard'
 import { useAutosave } from './use-autosave'
+import { CompositionPaper } from './composition-paper'
+import type { PaperMode, PrintSnapshot } from './composition-api'
 
 type Evidence = Extract<OriginalScore, { state: 'known' }>['evidence']
 type EditableRevision = { id: number; question_id: string; subject_id?: string; content: ExactRevisionContent }
@@ -128,6 +130,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
   }
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [preview, setPreview] = useState<PrintSnapshot | null>(null)
   const [epoch, setEpoch] = useState(0)
   const [field, setField] = useState<Field>('stem')
   const [slot, setSlot] = useState('')
@@ -158,6 +161,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
   }, [recovered, initialQuestion])
 
   function replaceContent(next: ExactRevisionContent) {
+    setPreview(null)
     setContent(next)
     setDetailKeys(next.unmapped_scores.map(() => crypto.randomUUID()))
   }
@@ -240,12 +244,41 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
     } catch (cause) { setError(describeError(cause)) }
     finally { endOperation() }
   }
+
+  async function print(action: 'preview' | 'export', kind: PaperMode) {
+    if (base === null || dirty || !beginOperation()) return
+    try {
+      if (action === 'preview') {
+        setPreview(await invoke<PrintSnapshot>('preview_single_question', { kind, revisionId: base }))
+      } else {
+        if (!preview || preview.mode !== kind) return
+        const page = window.document.querySelector('.composition-paper')
+        const attachmentIssue = page?.querySelector('.attachment-notice')
+        if (attachmentIssue) throw new Error('无法导出 PDF。' + attachmentIssue.textContent)
+        await Promise.all(Array.from(page?.querySelectorAll('img') ?? []).map((image) => image.decode()))
+        await window.document.fonts.ready
+        const path = await invoke<string>('export_pdf', {
+          kind, longSample: false, revisionId: base, identity: preview.identity,
+        })
+        setNotice('PDF 已保存到 ' + path)
+      }
+    } catch (cause) { setError(describeError(cause)) }
+    finally { endOperation() }
+  }
   const selected = content.parts.find((part) => part.id === slot)
   const document = selected ? (field === 'stem' ? selected.prompt : selected[field]) : content[field]
   const disabled = busy || importing
   return <main className="panel">
     <h1>精确分值编辑</h1>
     <p>试题 {questionId}{base !== null && ' · 当前修订 ' + base}</p>
+    <nav className="mode-bar" aria-label="精确单题预览">
+      <button onClick={() => setPreview(null)} disabled={!preview || disabled}>编辑试题</button>
+      <button onClick={() => void print('preview', 'paper')} disabled={base === null || dirty || disabled}>题卷预览</button>
+      <button onClick={() => void print('preview', 'answers')} disabled={base === null || dirty || disabled}>答案卷预览</button>
+      {preview && <button onClick={() => void print('export', preview.mode)} disabled={disabled}>确认并导出单题 PDF</button>}
+    </nav>
+    {preview && <CompositionPaper snapshot={preview} />}
+    <div hidden={Boolean(preview)}>
     <fieldset disabled={disabled} inert={disabled} aria-label="精确试题编辑区">
     <div className="actions">
       <label>试题 ID <input aria-label="试题 ID" value={lookup} onChange={(event) => setLookup(event.target.value)} /></label>
@@ -325,12 +358,13 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
       <ExactHistory questionId={questionId} current={base} reportGuard={setImportActive} />
     </section>}
     </fieldset>
+    {!preview && <button disabled={disabled || !dirty || !draft} onClick={() => void save()}>保存精确修订</button>}
+    </div>
     {busy && <p role="status">正在处理精确试题…</p>}
     {dirty && !draft && <p role="alert">当前输入未通过校验。自动保存保留最近一次有效草稿。</p>}
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {autosave.status && <p role="status">{autosave.status}</p>}
-    <button disabled={disabled || !dirty || !draft} onClick={() => void save()}>保存精确修订</button>
   </main>
 }
 

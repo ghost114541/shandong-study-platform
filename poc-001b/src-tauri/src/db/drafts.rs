@@ -2,6 +2,7 @@ use super::{Database, DbError, ErrorKind, PaperDraft, PaperItem, Result};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use super::exact_composition::{draft_resources, ExactDraftPayload as ExactCompositionPayload, ExactPaperDraft};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct DraftToken {
@@ -28,6 +29,8 @@ pub struct DraftRecord {
     pub saved_at: String,
     pub sequence: i64,
     pub conflict: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exact_composition_version: Option<u8>,
 }
 
 impl Database {
@@ -42,7 +45,17 @@ impl Database {
         {
             return Err(invalid("草稿用途或内容无效。"));
         }
-        let json = draft.payload.to_string();
+        let mut payload = draft.payload.clone();
+        let exact_composition = payload.get("exact_composition_version").is_some();
+        if exact_composition {
+            self.require_exact_schema()?;
+            if draft.object_type != "composition" || draft.object_id != draft.token.id
+                || !draft.attachments.is_empty()
+            {
+                return Err(invalid("精确组卷草稿身份或资源声明无效。"));
+            }
+        }
+        let json = payload.to_string();
         if json.len() > 16 * 1024 * 1024 {
             return Err(invalid("草稿超过 16 MiB，请缩小编辑内容。"));
         }
@@ -68,6 +81,23 @@ impl Database {
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let attachments = if exact_composition {
+            let mut exact: ExactCompositionPayload = serde_json::from_value(payload)
+                .map_err(|error| invalid(&error.to_string()))?;
+            if exact.resources.is_some() {
+                return Err(invalid("精确组卷草稿的资源引用由应用登记。"));
+            }
+            let (resources, attachments) = draft_resources(&tx, &self.attachment_store, &exact)?;
+            exact.resources = Some(resources);
+            payload = serde_json::to_value(exact).map_err(|error| invalid(&error.to_string()))?;
+            attachments
+        } else {
+            draft.attachments.clone()
+        };
+        let json = payload.to_string();
+        if json.len() > 16 * 1024 * 1024 || attachments.len() > 4096 {
+            return Err(invalid("草稿内容或附件引用超出上限。"));
+        }
         if let Some(base) = draft.base_revision {
             let id: String = tx.query_row(
                 "SELECT question_id FROM question_revision WHERE id=?1",
@@ -88,6 +118,8 @@ impl Database {
                  base_revision=excluded.base_revision,edited_at=CURRENT_TIMESTAMP,saved_at=CURRENT_TIMESTAMP
              WHERE edit_draft.state='active' AND excluded.sequence>edit_draft.sequence
                  AND edit_draft.object_type=excluded.object_type AND edit_draft.object_id=excluded.object_id
+                 AND json_extract(edit_draft.payload_json,'$.exact_composition_version')
+                     IS json_extract(excluded.payload_json,'$.exact_composition_version')
                  AND (json_extract(edit_draft.payload_json,'$.content.schema_version') IS NOT 3
                     OR json_extract(excluded.payload_json,'$.content.schema_version') IS 3)",
             params![draft.token.id, draft.object_type, draft.object_id, draft.base_revision, json, draft.token.sequence],
@@ -97,7 +129,7 @@ impl Database {
                 "DELETE FROM draft_attachment WHERE draft_id=?1",
                 [&draft.token.id],
             )?;
-            for id in &draft.attachments {
+            for id in &attachments {
                 tx.execute(
                     "INSERT INTO draft_attachment VALUES (?1,?2) ON CONFLICT DO NOTHING",
                     params![draft.token.id, id],
@@ -112,7 +144,8 @@ impl Database {
         let mut statement = self.connection.prepare(
             "SELECT d.id,d.object_type,d.object_id,d.base_revision,d.saved_at,d.sequence,
               d.object_type='question' AND
-              (d.base_revision IS NOT (SELECT id FROM current_question_revision r WHERE r.question_id=d.object_id))
+              (d.base_revision IS NOT (SELECT id FROM current_question_revision r WHERE r.question_id=d.object_id)),
+              json_extract(d.payload_json,'$.exact_composition_version')
              FROM edit_draft d WHERE d.state='active' ORDER BY d.saved_at DESC,d.rowid DESC",
         )?;
         let rows = statement.query_map([], |r| {
@@ -124,6 +157,7 @@ impl Database {
                 saved_at: r.get(4)?,
                 sequence: r.get(5)?,
                 conflict: r.get(6)?,
+                exact_composition_version: r.get(7)?,
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -138,11 +172,18 @@ impl Database {
         let mut query = self
             .connection
             .prepare("SELECT attachment_id FROM draft_attachment WHERE draft_id=?1")?;
-        for value in query.query_map([id], |r| r.get::<_, String>(0))? {
-            self.read_attachment(&value?, None)?;
+        let attachments = query.query_map([id], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<std::collections::BTreeSet<_>>>()?;
+        for value in &attachments {
+            self.read_attachment(value, None)?;
         }
         let data: Value =
             serde_json::from_str(&payload).map_err(|_| invalid("草稿 JSON 无法读取。"))?;
+        if data.get("exact_composition_version").is_some() {
+            self.require_exact_schema()?;
+            let exact = serde_json::from_value(data.clone()).map_err(|error| invalid(&error.to_string()))?;
+            verify_composition_resources(&self.connection, &self.attachment_store, &exact, attachments)?;
+        }
         if let Some(file) = data
             .pointer("/screenshot/link/file_id")
             .and_then(Value::as_str)
@@ -192,6 +233,57 @@ impl Database {
         tx.commit()?;
         Ok(())
     }
+}
+
+fn verify_composition_resources(
+    db: &Connection,
+    store: &super::attachments::AttachmentStore,
+    payload: &ExactCompositionPayload,
+    attachments: std::collections::BTreeSet<String>,
+) -> Result<()> {
+    let (resources, expected) = draft_resources(db, store, payload)?;
+    if payload.resources.as_ref() != Some(&resources)
+        || attachments != expected.into_iter().collect()
+    {
+        return Err(invalid("精确组卷草稿的固定修订或来源资源已经改变。"));
+    }
+    Ok(())
+}
+
+pub(super) fn close_exact_composition_draft(
+    db: &Connection,
+    store: &super::attachments::AttachmentStore,
+    token: &DraftToken,
+    draft: &ExactPaperDraft,
+) -> Result<()> {
+    validate_token(token)?;
+    let json: String = db.query_row(
+        "SELECT payload_json FROM edit_draft
+         WHERE id=?1 AND sequence=?2 AND object_type='composition' AND object_id=?1 AND state='active'",
+        params![token.id, token.sequence], |row| row.get(0),
+    ).optional()?.ok_or_else(|| invalid("精确组卷草稿已改变或关闭，请重新打开。"))?;
+    let payload: ExactCompositionPayload = serde_json::from_str(&json)
+        .map_err(|_| invalid("提交令牌须对应精确组卷草稿。"))?;
+    if &payload.draft != draft {
+        return Err(invalid("正式组卷与已保存草稿不一致。"));
+    }
+    let mut statement = db.prepare("SELECT attachment_id FROM draft_attachment WHERE draft_id=?1")?;
+    let attachments = statement.query_map([&token.id], |row| row.get::<_, String>(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    verify_composition_resources(db, store, &payload, attachments)?;
+    close_draft(db, token, "composition", &token.id)
+}
+
+pub(super) fn close_legacy_composition_draft(db: &Connection, token: &DraftToken) -> Result<()> {
+    let exact: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM edit_draft WHERE id=?1
+         AND json_type(payload_json,'$.exact_composition_version') IS NOT NULL)",
+        [&token.id], |row| row.get(0),
+    )?;
+    if exact {
+        return Err(invalid("请使用精确组卷提交此草稿。"));
+    }
+    close_draft(db, token, "composition", &token.id)
 }
 
 pub(super) fn close_legacy_question_draft(

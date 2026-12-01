@@ -271,6 +271,11 @@ try {
   assert.equal(await call('database_status'), 9)
   const before = await call('protection_status')
   assert.equal(canonical(before.directory), canonical(profile), 'Only the synthetic profile can be upgraded')
+  const exactId = randomUUID()
+  assert.equal((await invoke('put_draft', { draft: {
+    token: { id: exactId, sequence: 1 }, object_type: 'composition', object_id: exactId, base_revision: null,
+    payload: { exact_composition_version: 1, draft: {} }, attachments: [],
+  } })).error?.kind, 'incompatible_database')
   const attachment = await evaluate(`(async () => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 16

@@ -39,7 +39,7 @@ pub struct ExactPaperSelection {
     custom: Option<CustomPoints>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ExactPaperDraft {
     title: String,
@@ -47,6 +47,40 @@ pub struct ExactPaperDraft {
     settings: PaperSettings,
     mode: ExactPaperMode,
     items: Vec<ExactPaperSelection>,
+}
+
+pub(super) const DRAFT_VERSION: u8 = 1;
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ExactDraftPayload {
+    pub exact_composition_version: u8,
+    pub draft: ExactPaperDraft,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resources: Option<serde_json::Value>,
+}
+
+pub(super) fn draft_resources(
+    db: &Connection,
+    store: &AttachmentStore,
+    payload: &ExactDraftPayload,
+) -> Result<(serde_json::Value, Vec<String>)> {
+    if payload.exact_composition_version != DRAFT_VERSION {
+        return Err(invalid("不支持此精确组卷草稿版本。"));
+    }
+    let items = prepare_items(db, store, &payload.draft, true)?;
+    let mut attachments = std::collections::BTreeSet::new();
+    let mut bindings = Vec::new();
+    for item in items {
+        attachments.extend(item.content.attachments.iter().map(|attachment| attachment.id.clone()));
+        bindings.push(serde_json::json!({
+            "revision_id": item.revision_id(),
+            "revision_sha256": item.fixed.revision_sha256,
+            "sources": item.score_sources,
+            "locations": item.fixed.locations,
+        }));
+    }
+    Ok((serde_json::Value::Array(bindings), attachments.into_iter().collect()))
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
@@ -324,7 +358,105 @@ fn group_order(
         .ok_or_else(|| invalid("组卷题目顺序与分组设置不符。"))
 }
 
+fn prepare_items(
+    db: &Connection,
+    store: &AttachmentStore,
+    draft: &ExactPaperDraft,
+    editing: bool,
+) -> Result<Vec<ExactPaperItem>> {
+    let title = draft.title.trim();
+    validate_settings(if editing && title.is_empty() { "草稿" } else { title }, &draft.settings)?;
+    if draft.items.len() > MAX_PAPER_ITEMS || (!editing && draft.items.is_empty()) {
+        return Err(invalid("每份组卷须包含 1 至 500 道题。"));
+    }
+    if let Some(parent) = &draft.previous_id {
+        let exists: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM composition WHERE id=?1)",
+            [parent], |row| row.get(0),
+        )?;
+        if !exists {
+            return Err(invalid("找不到前一份组卷。"));
+        }
+    }
+    let mut items = Vec::with_capacity(draft.items.len());
+    let mut logical_ids = HashSet::new();
+    let mut previous_group = 0;
+    for selection in &draft.items {
+        previous_group = group_order(&draft.settings, selection, previous_group)?;
+        let (question_id, subject, revision_sha256, content, score_sources) =
+            load_question(db, store, selection.revision_id)?;
+        let logical: String = db.query_row(
+            "SELECT id.logical_id FROM question_identity id
+            WHERE id.original_id=?1 AND NOT EXISTS
+              (SELECT 1 FROM trash_item t WHERE t.target_id=id.logical_id
+                AND t.resource_type='question' AND t.restored_at IS NULL)",
+            [&question_id],
+            |row| row.get(0),
+        )?;
+        if !logical_ids.insert(logical) {
+            return Err(invalid("组卷包含重复逻辑题。"));
+        }
+        let (score, part_scores) = if editing && draft.mode == ExactPaperMode::Custom && selection.custom.is_none() {
+            (None, vec![None; content.parts.len()])
+        } else {
+            checked_points(draft.mode, selection, &content)?
+        };
+        let locations = location_digests(
+            db,
+            store,
+            super::paper_files::pdf_locations(db, None, Some(&question_id))?,
+        )?;
+        let fixed = FixedPoints {
+            selection: selection.clone(),
+            subject,
+            revision_sha256,
+            score,
+            part_scores,
+            locations,
+        };
+        items.push(ExactPaperItem {
+            fixed,
+            question_id,
+            content,
+            score_sources,
+        });
+    }
+    total(draft.mode, &items)?;
+    Ok(items)
+}
+
 impl Database {
+    pub(super) fn exact_single_paper(&self, revision_id: i64) -> Result<SavedExactPaper> {
+        self.require_exact_schema()?;
+        let (question_id, subject, revision_sha256, content, score_sources) =
+            load_question(&self.connection, &self.attachment_store, revision_id)?;
+        let settings = PaperSettings::default();
+        let selection = ExactPaperSelection {
+            revision_id,
+            group: settings.groups[0].clone(),
+            custom: None,
+        };
+        let mode = ExactPaperMode::Original;
+        let (score, part_scores) = checked_points(mode, &selection, &content)?;
+        let total_units = score.map(|value| i64::from(score_units(value)));
+        Ok(SavedExactPaper {
+            header: PaperHeader {
+                id: format!("revision-{revision_id}"),
+                title: "知卷试题".into(),
+                created_at: String::new(),
+                previous_id: None,
+                legacy: false,
+            },
+            config: Configuration { snapshot_version: SNAPSHOT_VERSION, settings, mode, total_units },
+            items: vec![ExactPaperItem {
+                fixed: FixedPoints {
+                    selection, subject, revision_sha256, score, part_scores, locations: Vec::new(),
+                },
+                question_id, content, score_sources,
+            }],
+        })
+    }
+
     pub fn list_exact_papers(&self) -> Result<Vec<PaperHeader>> {
         let mut query = self.connection.prepare(&format!(
             "{HEADER} WHERE json_extract(settings_json,'$.snapshot_version')=?1 ORDER BY created_at DESC, rowid DESC"
@@ -335,56 +467,17 @@ impl Database {
         Ok(rows)
     }
 
-    pub fn save_exact_paper(&mut self, draft: ExactPaperDraft) -> Result<SavedExactPaper> {
+    pub fn save_exact_paper(&mut self, draft: ExactPaperDraft, token: Option<&super::DraftToken>) -> Result<SavedExactPaper> {
         self.require_exact_schema()?;
-        let title = draft.title.trim();
-        validate_settings(title, &draft.settings)?;
-        if !(1..=MAX_PAPER_ITEMS).contains(&draft.items.len()) {
-            return Err(invalid("每份组卷须包含 1 至 500 道题。"));
-        }
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let id: String = tx.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?;
-        let mut items = Vec::with_capacity(draft.items.len());
-        let mut logical_ids = HashSet::new();
-        let mut previous_group = 0;
-        for selection in draft.items {
-            previous_group = group_order(&draft.settings, &selection, previous_group)?;
-            let (question_id, subject, revision_sha256, content, score_sources) =
-                load_question(&tx, &self.attachment_store, selection.revision_id)?;
-            let logical: String = tx.query_row(
-                "SELECT id.logical_id FROM question_identity id
-                WHERE id.original_id=?1 AND NOT EXISTS
-                  (SELECT 1 FROM trash_item t WHERE t.target_id=id.logical_id
-                    AND t.resource_type='question' AND t.restored_at IS NULL)",
-                [&question_id],
-                |row| row.get(0),
-            )?;
-            if !logical_ids.insert(logical) {
-                return Err(invalid("组卷包含重复逻辑题。"));
-            }
-            let (score, part_scores) = checked_points(draft.mode, &selection, &content)?;
-            let locations = location_digests(
-                &tx,
-                &self.attachment_store,
-                super::paper_files::pdf_locations(&tx, None, Some(&question_id))?,
-            )?;
-            let fixed = FixedPoints {
-                selection,
-                subject,
-                revision_sha256,
-                score,
-                part_scores,
-                locations,
-            };
-            items.push(ExactPaperItem {
-                fixed,
-                question_id,
-                content,
-                score_sources,
-            });
+        let items = prepare_items(&tx, &self.attachment_store, &draft, false)?;
+        if let Some(token) = token {
+            super::drafts::close_exact_composition_draft(&tx, &self.attachment_store, token, &draft)?;
         }
+        let title = draft.title.trim();
         let config = Configuration {
             snapshot_version: SNAPSHOT_VERSION,
             settings: draft.settings,

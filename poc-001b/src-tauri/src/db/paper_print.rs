@@ -8,6 +8,7 @@ use base64::{
     Engine,
 };
 use serde::{Deserialize, Serialize};
+use rusqlite::OptionalExtension;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
@@ -434,6 +435,13 @@ impl Database {
         id: i64,
         answers: bool,
     ) -> Result<CompositionPrintSnapshot> {
+        let content_version: i64 = self.connection.query_row(
+            "SELECT content_version FROM question_revision WHERE id=?1", [id], |row| row.get(0),
+        ).optional()?.ok_or_else(|| DbError::new(ErrorKind::Missing, "PDF 引用的修订不存在。"))?;
+        let mode = if answers { Mode::Answers } else { Mode::Paper };
+        if content_version == i64::from(super::EXACT_CONTENT_VERSION) {
+            return CompositionPrintSnapshot::from_exact(&self.exact_single_paper(id)?, mode);
+        }
         let revision = self
             .revision(id)?
             .ok_or_else(|| DbError::new(ErrorKind::Missing, "PDF 引用的修订不存在。"))?;
@@ -457,7 +465,7 @@ impl Database {
         };
         CompositionPrintSnapshot::from_paper(
             &saved,
-            if answers { Mode::Answers } else { Mode::Paper },
+            mode,
             false,
         )
     }

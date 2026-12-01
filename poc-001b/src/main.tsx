@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { SQLiteWorkspace } from './sqlite-workspace'
 import { ExactComposition } from './exact-composition'
+import type { ExactDraftPayload } from './exact-composition'
 import { ExactWorkspace } from './exact-workspace'
 import { LegacyWorkspace } from './legacy'
 import { KnowledgeWorkspace } from './knowledge-workspace'
@@ -33,7 +34,8 @@ type Workspace = { name: 'editor'; question?: QuestionSummary; source?: ReaderTa
   | { name: 'search'; seed?: SearchSeed } | { name: 'papers'; target?: ReaderTarget }
   | { name: 'knowledge'; target?: KnowledgeTarget }
   | { name: 'data'; panel?: 'drafts' }
-  | { name: 'legacy' | 'composition' | 'exact-composition' | 'favorites' | 'resources' }
+  | { name: 'exact-composition'; recovered?: { token: DraftRecord; payload: ExactDraftPayload } }
+  | { name: 'legacy' | 'composition' | 'favorites' | 'resources' }
 
 function App() {
   const questionNavigation = useRef(0)
@@ -155,6 +157,9 @@ function App() {
       const payload = await protection.load<{ content?: { schema_version?: number } }>(record.id)
       if (payload.content?.schema_version === 3) navigate({ name: 'exact', recovered: record })
       else navigate({ name: 'editor', recovered: record })
+    } else if (record.exact_composition_version !== undefined) {
+      const payload = await protection.load<ExactDraftPayload>(record.id)
+      navigate({ name: 'exact-composition', recovered: { token: record, payload } })
     } else if (composition.dirty) {
       await composition.autosave.flush()
       await composition.recover(record)
@@ -240,7 +245,8 @@ function App() {
         openDraft={(draft) => navigate({ name: 'editor', draft })} onTrashed={libraryChanged} />
     </Suspense>}
     {workspace.name === 'knowledge' && <KnowledgeWorkspace target={workspace.target} onTrashed={libraryChanged} openSearch={(seed) => navigate({ name: 'search', seed })} />}
-    {workspace.name === 'exact-composition' && <ExactComposition queued={exactQueue} consume={consumeExactQueue} reportGuard={reportGuard} />}
+    {workspace.name === 'exact-composition' && <ExactComposition key={workspace.recovered?.token.id ?? 'new'}
+      queued={exactQueue} consume={consumeExactQueue} reportGuard={reportGuard} recovered={workspace.recovered} />}
     {workspace.name === 'composition' && <CompositionWorkspace state={composition} confirmReplace={confirmReplace} />}
     {workspace.name === 'data' && <DataManagement panel={workspace.panel} reportGuard={reportGuard}
       prepare={async () => { if (composition.dirty) await composition.autosave.flush() }}

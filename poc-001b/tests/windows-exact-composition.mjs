@@ -11,7 +11,8 @@ const units = (score_units, evidence) => ({ state: 'known', score_units, evidenc
 const unknown = { state: 'unknown' }
 const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
 
-export async function verifyExactComposition({ call, invoke, file, location, evidence, zero, legacyRevision, legacyTable, outputDir, libraryDir }) {
+export async function verifyExactComposition({ call, invoke, file, location, evidence, zero, legacyRevision, legacyTable,
+  outputDir, libraryDir, click, evaluate, until, start, stop, requestClose }) {
   const resultDir = join(resolve(outputDir), 'exact-pdf')
   mkdirSync(resultDir, { recursive: true })
   const newRevision = (key, original_score, extra = {}) => call('save_exact_question', {
@@ -95,6 +96,28 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
   assert.ok(formalOutput.text[1].includes('ANSWERFIXTURE11') && !formalOutput.text[1].includes('STEMFIXTURE11'))
   assert.ok(formalOutput.text[1].includes('PARTANSWERa') && !formalOutput.text[0].includes('PARTANSWERa'))
 
+  for (const [kind, wanted, forbidden] of [
+    ['paper', ['STEMFIXTURE12'], ['ANSWERFIXTURE12', 'ANALYSISFIXTURE12']],
+    ['answers', ['ANSWERFIXTURE12', 'ANALYSISFIXTURE12'], ['STEMFIXTURE12']],
+  ]) {
+    const snapshot = await call('preview_single_question', { revisionId: twelve.id, kind })
+    assert.equal(snapshot.total_units, 1250)
+    assert.equal(snapshot.entries[0].score, 1250)
+    assert.ok((await invoke('export_pdf', { revisionId: twelve.id, kind, longSample: false, identity: 'stale' })).error)
+    const path = await call('export_pdf', { revisionId: twelve.id, kind, longSample: false, identity: snapshot.identity })
+    const preserved = join(resultDir, 'single-v3-' + kind + '.pdf')
+    copyFileSync(path, preserved)
+    const { stdout } = await execute('pdftotext.exe', ['-layout', '-enc', 'UTF-8', preserved, '-'], { windowsHide: true })
+    const text = stdout.replace(/\s/gu, '')
+    assert.ok([...wanted, '总分12.5分', '0.5分'].every((value) => text.includes(value)), text)
+    assert.ok(forbidden.every((value) => !text.includes(value)), text)
+    await execute('pdftoppm.exe', ['-r', '110', '-png', preserved, preserved.slice(0, -4)], { windowsHide: true })
+    console.log('Windows v3 single PDF SHA-256 ' + kind + ' ' + sha256(preserved))
+  }
+  const zeroSingle = await call('preview_single_question', { revisionId: zero.id, kind: 'paper' })
+  assert.equal(zeroSingle.total_units, 0)
+  console.log('PASS Windows v3 single question PDF: precise units, separated answer and analysis, stale preview rejected')
+
   const revised = await call('save_exact_question', { questionId: seven.question_id, expectedCurrent: seven.id,
     contentJson: JSON.stringify({ ...seven.content, stem: doc('LATER REVISION') }) })
   await call('link_paper_regions', { questionId: seven.question_id,
@@ -159,4 +182,143 @@ export async function verifyExactComposition({ call, invoke, file, location, evi
     'invalid answer formula must fail after generating the question PDF: ' + JSON.stringify(failure))
   assert.deepEqual(readdirSync(formalOutput.outputRoot).sort(), before)
   console.log('PASS Windows v3 fixed composition and PDF: 22.75 original, 1.25+1.25 derived, unmapped, zero versus unknown, mixed v1/v2/v3, custom/practice, stale confirmation, frozen revisions/sources, missing/tampered PDF, answer failure rolls back pair')
+
+  const control = (label, value, index = 0) => evaluate(`(() => {
+    const labels = [...document.querySelectorAll('main[aria-label="精确组卷工作区"] label')]
+    const row = labels.filter(label => label.firstChild?.textContent.trim() === ${JSON.stringify(label)})[${index}]
+    const input = row?.querySelector('input, select')
+    if (!input) throw new Error('Missing composition control')
+    const value = ${JSON.stringify(value ?? null)}
+    if (value !== null) {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value)
+      input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }))
+    }
+    return input.value
+  })()`)
+  async function findDraft() {
+    return (await call('list_drafts')).find((record) => record.exact_composition_version === 1)
+  }
+  async function restoreDraft(record) {
+    await click('数据管理')
+    await until(() => evaluate(`(() => {
+      const button = [...document.querySelectorAll('button')].find(button => button.textContent.startsWith('草稿恢复'))
+      if (!button) return false
+      button.click()
+      return true
+    })()`), 'exact composition draft list')
+    await until(() => evaluate(`(() => {
+      const row = document.querySelector('[data-draft-id="${record.id}"]')
+      const button = row && [...row.querySelectorAll('button')].find(button => button.textContent.trim() === '恢复草稿')
+      if (!button) return false
+      button.click()
+      return true
+    })()`), 'exact composition recovery button')
+    await until(() => evaluate("document.querySelector('main[aria-label=精确组卷工作区]') !== null"), 'recovered composition UI')
+  }
+  async function durable(title) {
+    return await until(async () => {
+      const record = await findDraft()
+      if (record && (await call('load_draft', { id: record.id })).draft.title === title) return record
+    }, 'saved exact composition ' + title)
+  }
+  const addUI = async (id) => {
+    await control('固定修订 ID', String(id))
+    await click('添加固定修订')
+  }
+  await click('精确组卷')
+  await control('试卷标题', 'Synthetic draft')
+  await control('学科或范围', 'Synthetic scope')
+  await control('考试时长（分钟）', '75')
+  await control('题目间距（mm）', '8')
+  await control('每题作答空间（mm）', '18')
+  await addUI(quarter.id)
+  await addUI(derived.id)
+  await addUI(revised.id)
+  await click('上移')
+  await control('新分组名称', 'Synthetic second group')
+  await click('添加分组')
+  await control('分组', 'Synthetic second group', 2)
+  await control('计分方式', 'custom')
+  await control('自定义整题分', '2.5')
+  await control('自定义小问分（可选，用 / 分隔）', '1.25 / 1.25')
+  await control('自定义整题分', '0.25', 1)
+  await control('自定义整题分', '7.5', 2)
+  const record = await durable('Synthetic draft')
+  const payload = await call('load_draft', { id: record.id })
+  assert.deepEqual(payload.draft.items.map(({ revision_id, group, custom }) => [revision_id, group, custom.score_units]),
+    [[derived.id, '试题', 250], [quarter.id, '试题', 25], [revised.id, 'Synthetic second group', 750]])
+  assert.deepEqual(payload.draft.items[0].custom.part_scores, [125, 125])
+  assert.deepEqual(payload.draft.settings, { scope: 'Synthetic scope', duration_minutes: 75,
+    gap_mm: 8, answer_space_mm: 18, groups: ['试题', 'Synthetic second group'] })
+  assert.equal(payload.resources[0].sources[0].sha256, file.sha256)
+  await control('自定义整题分', '2.501')
+  await until(() => evaluate("document.body.innerText.includes('草稿保留最近有效内容')"), 'invalid precision is visible')
+  assert.deepEqual(await call('load_draft', { id: record.id }), payload)
+  const token = { id: record.id, sequence: record.sequence }
+  const draftWrite = { token: { ...token, sequence: token.sequence + 1 }, object_type: 'composition',
+    object_id: record.id, base_revision: null, attachments: [] }
+  const { resources: _, ...writePayload } = payload
+  assert.equal(await call('put_draft', { draft: { ...draftWrite, payload: { title: 'legacy overwrite' } } }), false)
+  assert.ok((await invoke('put_draft', { draft: { ...draftWrite, payload: {
+    ...writePayload, draft: { ...payload.draft, items: [pick(987654321, '试题')] },
+  } } })).error)
+  assert.deepEqual(await call('load_draft', { id: record.id }), payload)
+  const legacy = { title: 'Legacy save attempt', settings: { ...settings, groups: ['fixture'] }, items: [
+    { revision_id: legacyRevision.id, points: { group: 'fixture', score: legacyRevision.content?.score ?? 3, part_scores: [] } },
+  ] }
+  const legacyBefore = await call('list_compositions')
+  assert.match((await invoke('save_composition', { draft: legacy, draftToken: token })).error?.message ?? '', /精确组卷/u)
+  assert.deepEqual(await call('list_compositions'), legacyBefore)
+  assert.ok((await invoke('save_exact_composition', {
+    draft: payload.draft, draftToken: { ...token, sequence: token.sequence - 1 },
+  })).error)
+  assert.ok((await invoke('save_exact_composition', {
+    draft: { ...payload.draft, title: 'Modified without autosave' }, draftToken: token,
+  })).error)
+
+  await click('数据管理')
+  await click('保留草稿并离开')
+  await restoreDraft(record)
+  assert.equal(await control('自定义整题分'), '2.5')
+  await control('试卷标题', 'Synthetic normal close')
+  requestClose()
+  await click('保留草稿并离开')
+  await stop(false, () => {})
+  await start()
+  await restoreDraft(await durable('Synthetic normal close'))
+  await control('试卷标题', 'Synthetic forced exit')
+  const last = await durable('Synthetic forced exit')
+  await stop(true)
+  await start()
+  await restoreDraft(last)
+  assert.equal(await control('学科或范围'), 'Synthetic scope')
+  assert.equal(await control('自定义小问分（可选，用 / 分隔）'), '1.25 / 1.25')
+  await click('保存精确组卷')
+  await until(() => evaluate("document.querySelector('.composition-paper')?.textContent.includes('10.25')"), 'formal exact UI preview')
+  const formallySaved = (await call('list_exact_compositions')).find(({ title }) => title === 'Synthetic forced exit')
+  assert.ok(formallySaved)
+  assert.equal(await findDraft(), undefined)
+  assert.ok((await invoke('save_exact_composition', { draft: { ...payload.draft, title: 'Synthetic forced exit' },
+    draftToken: { id: last.id, sequence: last.sequence },
+  })).error)
+  await click('新建空白精确组卷')
+  await control('已保存精确组卷', formallySaved.id)
+  await until(() => evaluate("document.querySelector('.composition-paper')?.textContent.includes('10.25')"), 'reopened fixed composition')
+  await click('预览答案卷')
+  await until(() => evaluate(`document.querySelector('.composition-paper[aria-label="答案解析卷"]') !== null`), 'answers preview')
+  await evaluate("document.querySelector('main[aria-label=精确组卷工作区] input[type=checkbox]').click()")
+  await click('导出精确双 PDF')
+  await until(() => evaluate("document.body.innerText.includes('双 PDF 已导出')"), 'confirmed UI export')
+  await control('试卷标题', 'Synthetic discard')
+  const discarded = await durable('Synthetic discard')
+  await click('放弃精确组卷草稿')
+  await until(async () => !(await call('list_drafts')).some(({ id }) => id === discarded.id), 'explicit discard persisted')
+  await control('已保存精确组卷', formallySaved.id)
+  await until(() => evaluate("document.querySelector('.composition-paper') !== null"), 'fixed parent opened')
+  await control('试卷标题', 'Synthetic backup draft')
+  const backupRecord = await durable('Synthetic backup draft')
+  assert.equal((await call('load_draft', { id: backupRecord.id })).draft.previous_id, formallySaved.id)
+  await click('数据管理')
+  await click('保留草稿并离开')
+  console.log('PASS Windows exact composition workspace: auto-save, invalid input, stale/changed token, legacy guard, leave/recover, normal close, kill/recover, transactional submit, reopen, confirm/export, discard, backup candidate')
 }

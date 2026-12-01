@@ -1,60 +1,116 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import type { ExactPaperMode, PaperHeader, PrintPair, PrintScoring } from './composition-api'
+import type { ExactPaperMode, PaperHeader, PaperSettings, PrintPair, PrintScoring } from './composition-api'
 import { blankDraft, composition } from './composition-api'
 import { CompositionPaper } from './composition-paper'
 import { formatScoreUnits, parseScoreUnits } from './score-units'
 import { describeError } from './sqlite-api'
 import type { ReportGuard } from './leave-guard'
+import type { DraftToken } from './data-protection-api'
+import { useAutosave } from './use-autosave'
 
-type Selection = { revisionId: number; score: string; partScores: string }
+type Selection = { revisionId: number; group: string; score: string; partScores: string }
+type StoredSelection = {
+  revision_id: number; group: string; custom: { score_units: number; part_scores: number[] } | null
+}
+export type ExactDraftPayload = {
+  exact_composition_version: 1
+  draft: {
+    title: string; previous_id: string | null; settings: PaperSettings
+    mode: ExactPaperMode; items: StoredSelection[]
+  }
+}
 type FixedPaper = {
   header: PaperHeader
   mode: ExactPaperMode
-  items: Array<{ selection: {
-    revision_id: number; custom: { score_units: number; part_scores: number[] } | null
-  } }>
+  settings: PaperSettings
+  items: Array<{ selection: StoredSelection }>
 }
+
+const newToken = () => ({ id: crypto.randomUUID(), sequence: 0 })
+const defaultSettings = () => ({ ...blankDraft().settings, groups: ['试题'] })
+const fromStored = (item: StoredSelection): Selection => ({
+  revisionId: item.revision_id, group: item.group,
+  score: item.custom ? formatScoreUnits(item.custom.score_units) : '',
+  partScores: item.custom?.part_scores.map(formatScoreUnits).join(' / ') ?? '',
+})
+const newItem = (revisionId: number, group: string): Selection => ({ revisionId, group, score: '', partScores: '' })
+const groupItems = (items: Selection[], groups: string[]) =>
+  groups.flatMap((group) => items.filter((item) => item.group === group))
 
 const modes: Record<ExactPaperMode, string> = {
   original: '原卷计分', custom: '自定义计分', practice: '无计分练习',
 }
 
-export function ExactComposition({ queued, consume, reportGuard }: {
+export function ExactComposition({ queued, consume, reportGuard, recovered }: {
   queued: readonly number[]
   consume: () => void
   reportGuard: ReportGuard
+  recovered?: { token: DraftToken; payload: ExactDraftPayload }
 }) {
-  const [title, setTitle] = useState('')
-  const [mode, setMode] = useState<ExactPaperMode>('original')
-  const [selection, setSelection] = useState<Selection[]>([])
+  const initial = recovered?.payload.draft
+  const [identity, setIdentity] = useState(recovered?.token ?? newToken)
+  const [title, setTitle] = useState(initial?.title ?? '')
+  const [mode, setMode] = useState<ExactPaperMode>(initial?.mode ?? 'original')
+  const [settings, setSettings] = useState(initial?.settings ?? defaultSettings)
+  const [selection, setSelection] = useState<Selection[]>(() => initial?.items.map(fromStored) ?? [])
+  const [groupName, setGroupName] = useState('')
   const [revision, setRevision] = useState('')
   const [papers, setPapers] = useState<PaperHeader[]>([])
   const [saved, setSaved] = useState<FixedPaper | null>(null)
-  const [previousId, setPreviousId] = useState<string | null>(null)
+  const [previousId, setPreviousId] = useState<string | null>(initial?.previous_id ?? null)
   const [preview, setPreview] = useState<PrintPair | null>(null)
   const [answers, setAnswers] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const [warnings, setWarnings] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
-  const [dirty, setDirty] = useState(false)
+  const [dirty, setDirty] = useState(Boolean(initial))
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
 
   const reload = async () => setPapers(await invoke<PaperHeader[]>('list_exact_compositions'))
-  useLayoutEffect(() => reportGuard(dirty, busy))
+  const draftState = useMemo(() => {
+    if (!dirty) return { payload: null, error: '' }
+    try {
+      const items = selection.map((item) => ({
+        revision_id: item.revisionId, group: item.group,
+        custom: mode === 'custom' && (item.score.trim() || item.partScores.trim()) ? {
+          score_units: parseScoreUnits(item.score),
+          part_scores: item.partScores.trim() ? item.partScores.split('/').map(parseScoreUnits) : [],
+        } : null,
+      }))
+      const payload: ExactDraftPayload = {
+        exact_composition_version: 1, draft: { title, previous_id: previousId, settings, mode, items },
+      }
+      return { payload: {
+        object_type: 'composition' as const, object_id: identity.id, base_revision: null,
+        payload, attachments: [],
+      }, error: '' }
+    } catch (cause) {
+      return { payload: null, error: describeError(cause) }
+    }
+  }, [dirty, identity.id, title, mode, previousId, selection, settings])
+  const autosave = useAutosave(identity, draftState.payload, dirty)
+  useLayoutEffect(() => reportGuard(dirty, busy, {
+    discard: autosave.discard,
+    flush: async () => {
+      try { await autosave.flush() }
+      catch (cause) {
+        if (!autosave.hasSaved() || (cause as { kind?: string }).kind !== 'invalid_content') throw cause
+      }
+    },
+  }))
   useEffect(() => { void reload().catch((cause) => setError(describeError(cause))) }, [])
   useEffect(() => {
     if (!queued.length) return
     setSelection((selected) => {
       const current = new Set(selected.map((item) => item.revisionId))
-      return [...selected, ...queued.filter((id) => !current.has(id)).map((revisionId) => ({
-        revisionId, score: '', partScores: '',
-      }))]
+      const group = settings.groups[settings.groups.length - 1]
+      return [...selected, ...queued.filter((id) => !current.has(id)).map((id) => newItem(id, group))]
     })
     setDirty(true)
     consume()
-  }, [queued, consume])
+  }, [queued, consume, settings.groups])
 
   function change(action: () => void) {
     action()
@@ -83,13 +139,15 @@ export function ExactComposition({ queued, consume, reportGuard }: {
       setError('此修订已在组卷中。')
       return
     }
-    change(() => setSelection([...selection, { revisionId: id, score: '', partScores: '' }]))
+    change(() => setSelection([...selection, newItem(id, settings.groups[settings.groups.length - 1])]))
     setRevision('')
     setError('')
   }
 
   function setItem(index: number, patch: Partial<Selection>) {
-    change(() => setSelection(selection.map((item, i) => i === index ? { ...item, ...patch } : item)))
+    change(() => setSelection(groupItems(
+      selection.map((item, i) => i === index ? { ...item, ...patch } : item), settings.groups,
+    )))
   }
 
   function move(index: number, offset: number) {
@@ -103,12 +161,10 @@ export function ExactComposition({ queued, consume, reportGuard }: {
     setSaved(paper)
     setTitle(paper.header.title)
     setMode(paper.mode)
+    setSettings(paper.settings)
     setPreviousId(paper.header.id)
-    setSelection(paper.items.map(({ selection: item }) => ({
-      revisionId: item.revision_id,
-      score: item.custom ? formatScoreUnits(item.custom.score_units) : '',
-      partScores: item.custom?.part_scores.map(formatScoreUnits).join(' / ') ?? '',
-    })))
+    setSelection(paper.items.map(({ selection: item }) => fromStored(item)))
+    setIdentity(newToken())
     setDirty(false)
     setPreview(null)
     setConfirmed(false)
@@ -117,19 +173,34 @@ export function ExactComposition({ queued, consume, reportGuard }: {
   }
 
   async function save() {
-    const group = '试题'
-    const items = selection.map((item) => ({
-      revision_id: item.revisionId,
-      group,
-      ...(mode === 'custom' ? { custom: {
-        score_units: parseScoreUnits(item.score),
-        part_scores: item.partScores.trim() ? item.partScores.split('/').map(parseScoreUnits) : [],
-      } } : {}),
-    }))
-    await show(await invoke<FixedPaper>('save_exact_composition', { draft: {
-      title, previous_id: previousId, settings: { ...blankDraft().settings, groups: [group] }, mode, items,
-    } }))
+    const draft = draftState.payload?.payload.draft
+    if (!draft || (draft.mode === 'custom' && draft.items.some((item) => !item.custom))) {
+      throw new Error('请填写每道题的有效自定义分值。')
+    }
+    await autosave.flush()
+    const draftToken = autosave.token()
+    if (!draftToken) throw new Error('请先保存精确组卷草稿。')
+    await show(await invoke<FixedPaper>('save_exact_composition', { draft, draftToken }))
     await reload()
+  }
+
+  function reset() {
+    setIdentity(newToken())
+    setTitle('')
+    setMode('original')
+    setSettings(defaultSettings())
+    setSelection([])
+    setSaved(null)
+    setPreviousId(null)
+    setPreview(null)
+    setDirty(false)
+  }
+
+  function updateGroups(groups: string[]) {
+    change(() => {
+      setSettings({ ...settings, groups })
+      setSelection(groupItems(selection, groups))
+    })
   }
 
   async function exportPair() {
@@ -151,10 +222,41 @@ export function ExactComposition({ queued, consume, reportGuard }: {
     <h1>精确组卷</h1>
     <fieldset disabled={busy}>
       <legend>固定修订与计分方式</legend>
-      <label>试卷标题 <input value={title} onChange={(event) => change(() => setTitle(event.target.value))} /></label>
+      <label>试卷标题 <input value={title} maxLength={160} onChange={(event) => change(() => setTitle(event.target.value))} /></label>
+      <label>学科或范围 <input value={settings.scope} maxLength={160}
+        onChange={(event) => change(() => setSettings({ ...settings, scope: event.target.value }))} /></label>
+      {([
+        ['duration_minutes', '考试时长（分钟）', 1, 1440],
+        ['gap_mm', '题目间距（mm）', 0, 20],
+        ['answer_space_mm', '每题作答空间（mm）', 0, 60],
+      ] as const).map(([field, label, min, max]) => <label key={field}>{label} <input
+        type="number" min={min} max={max} value={settings[field] ?? ''}
+        onChange={(event) => {
+          const value = event.target.value
+          change(() => setSettings({ ...settings, [field]: !value && field === 'duration_minutes'
+            ? null : Math.max(min, Math.min(max, Math.trunc(Number(value)))) }))
+        }} /></label>)}
+      <label>纸张 <output>A4</output></label>
       <label>计分方式 <select value={mode} onChange={(event) => change(() => setMode(event.target.value as ExactPaperMode))}>
         {Object.entries(modes).map(([id, name]) => <option value={id} key={id}>{name}</option>)}
       </select></label>
+      <fieldset>
+        <legend>分组</legend>
+        {settings.groups.map((group, index) => <div className="actions" key={group}>
+          <span>{group}</span>
+          <button type="button" disabled={index === 0} onClick={() => {
+            const reordered = [...settings.groups]
+            reordered.splice(index, 1)
+            reordered.splice(index - 1, 0, group)
+            updateGroups(reordered)
+          }}>上移分组</button>
+          <button type="button" disabled={settings.groups.length === 1 || selection.some((item) => item.group === group)}
+            onClick={() => updateGroups(settings.groups.filter((name) => name !== group))}>删除分组</button>
+        </div>)}
+        <label>新分组名称 <input value={groupName} maxLength={40} onChange={(event) => setGroupName(event.target.value)} /></label>
+        <button type="button" disabled={!groupName.trim() || settings.groups.includes(groupName.trim()) || settings.groups.length >= 50}
+          onClick={() => { updateGroups([...settings.groups, groupName.trim()]); setGroupName('') }}>添加分组</button>
+      </fieldset>
       <div className="actions">
         <label>固定修订 ID <input inputMode="numeric" value={revision} onChange={(event) => setRevision(event.target.value)} /></label>
         <button type="button" onClick={add}>添加固定修订</button>
@@ -163,27 +265,24 @@ export function ExactComposition({ queued, consume, reportGuard }: {
         {selection.map((item, index) => <li key={item.revisionId}>
           <div className="actions">
             <span>修订 #{item.revisionId}</span>
+            <label>分组 <select value={item.group} onChange={(event) => setItem(index, { group: event.target.value })}>
+              {settings.groups.map((group) => <option key={group}>{group}</option>)}
+            </select></label>
             {mode === 'custom' && <>
               <label>自定义整题分 <input inputMode="decimal" value={item.score} onChange={(event) => setItem(index, { score: event.target.value })} /></label>
               <label>自定义小问分（可选，用 / 分隔） <input value={item.partScores} onChange={(event) => setItem(index, { partScores: event.target.value })} /></label>
             </>}
-            <button disabled={index === 0} onClick={() => move(index, -1)}>上移</button>
-            <button disabled={index === selection.length - 1} onClick={() => move(index, 1)}>下移</button>
+            <button disabled={selection[index - 1]?.group !== item.group} onClick={() => move(index, -1)}>上移</button>
+            <button disabled={selection[index + 1]?.group !== item.group} onClick={() => move(index, 1)}>下移</button>
             <button onClick={() => change(() => setSelection(selection.filter((_, i) => i !== index)))}>移除</button>
           </div>
         </li>)}
       </ol>
-      <button disabled={!selection.length || !title.trim() || !dirty} onClick={() => void perform(save)}>
+      <button disabled={!selection.length || !title.trim() || !draftState.payload} onClick={() => void perform(save)}>
         {previousId ? '保存为新版精确组卷' : '保存精确组卷'}
       </button>
-      <button disabled={dirty} onClick={() => {
-        setTitle('')
-        setMode('original')
-        setSelection([])
-        setSaved(null)
-        setPreviousId(null)
-        setPreview(null)
-      }}>新建空白精确组卷</button>
+      <button disabled={dirty} onClick={reset}>新建空白精确组卷</button>
+      {dirty && <button onClick={() => void perform(async () => { await autosave.discard(); reset() })}>放弃精确组卷草稿</button>}
       <label>已保存精确组卷 <select value={saved?.header.id ?? ''} disabled={dirty} onChange={(event) => {
         const id = event.target.value
         if (id) void perform(async () => show(await invoke<FixedPaper>('read_exact_composition', { id })))
@@ -194,6 +293,8 @@ export function ExactComposition({ queued, consume, reportGuard }: {
     </fieldset>
     {busy && <p role="status">正在处理精确组卷…</p>}
     {error && <p role="alert">{error}</p>}
+    {draftState.error && <p role="alert">{draftState.error}。草稿保留最近有效内容。</p>}
+    {dirty && autosave.status && <p role="status">{autosave.status}</p>}
     {status && <p role="status">{status}</p>}
     {preview && !dirty && <section>
       <div className="actions">

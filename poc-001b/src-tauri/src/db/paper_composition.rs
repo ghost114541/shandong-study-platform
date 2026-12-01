@@ -287,7 +287,7 @@ impl Database {
         }
         let saved = load_paper(&tx, id)?;
         if let Some(token) = token {
-            super::drafts::close_draft(&tx, token, "composition", &token.id)?;
+            super::drafts::close_legacy_composition_draft(&tx, token)?;
         }
         tx.commit()?;
         Ok(saved)

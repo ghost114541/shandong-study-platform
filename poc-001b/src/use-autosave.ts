@@ -12,7 +12,7 @@ export interface DraftProtection {
   discard: () => Promise<void>
 }
 
-export function useAutosave(identity: DraftToken, content: DraftContent | null) {
+export function useAutosave(identity: DraftToken, content: DraftContent | null, retainLast = false) {
   const current = useRef({ id: identity.id, sequence: identity.sequence, durable: identity.sequence })
   const latest = useRef<Update | null>(null)
   const pending = useRef<Promise<void>>(Promise.resolve())
@@ -73,6 +73,7 @@ export function useAutosave(identity: DraftToken, content: DraftContent | null) 
       setStatus('')
     }
     if (!content) {
+      if (retainLast) return
       clearTimers()
       latest.current = null
       setStatus('')
@@ -84,7 +85,7 @@ export function useAutosave(identity: DraftToken, content: DraftContent | null) 
     window.clearTimeout(quiet.current)
     quiet.current = window.setTimeout(run, QUIET_MS)
     deadline.current ??= window.setTimeout(run, MAX_WAIT_MS)
-  }, [identity, content])
+  }, [identity, content, retainLast])
 
   useLayoutEffect(() => () => { void flush().catch(() => {}) }, [])
 
@@ -93,5 +94,6 @@ export function useAutosave(identity: DraftToken, content: DraftContent | null) 
     flush,
     discard,
     token: () => latest.current?.token,
+    hasSaved: () => current.current.durable > 0,
   }
 }

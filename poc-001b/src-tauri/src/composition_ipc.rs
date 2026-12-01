@@ -37,8 +37,10 @@ pub async fn save_composition(
 }
 
 #[tauri::command]
-pub async fn save_exact_composition(app: AppHandle, draft: ExactPaperDraft) -> Result<SavedExactPaper> {
-    database(app, move |db| db.save_exact_paper(draft)).await
+pub async fn save_exact_composition(
+    app: AppHandle, draft: ExactPaperDraft, draft_token: Option<shandong_poc_001b::db::DraftToken>,
+) -> Result<SavedExactPaper> {
+    database(app, move |db| db.save_exact_paper(draft, draft_token.as_ref())).await
 }
 
 #[tauri::command]

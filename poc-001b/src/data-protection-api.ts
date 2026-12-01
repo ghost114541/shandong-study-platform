@@ -18,6 +18,7 @@ export interface DraftRecord extends DraftToken {
   base_revision: number | null
   saved_at: string
   conflict: boolean
+  exact_composition_version?: number
 }
 
 export interface DraftContent {

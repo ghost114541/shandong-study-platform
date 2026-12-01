@@ -261,7 +261,7 @@ export async function verifyExactRevision({ click, invoke, call, evaluate, until
   })
   assert.equal((await call('read_exact_revision', { revisionId: zero.id })).content.original_score.state, 'known_zero')
   await verifyExactComposition({ call, invoke, file, location, evidence, zero,
-    legacyRevision, legacyTable: table, outputDir, libraryDir })
+    legacyRevision, legacyTable: table, outputDir, libraryDir, click, evaluate, until, start, stop, requestClose })
   const pointId = 'score-v4-knowledge'
   await call('create_knowledge', { id: pointId, subjectId: 'math', title: 'Synthetic score knowledge', sortOrder: 0 })
   const folders = await call('favorite_collections')
