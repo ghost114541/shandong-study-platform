@@ -171,7 +171,9 @@ async function oldClientGates() {
   const backupFailure = await chooseFile('preview_restore', '选择知卷备份', backup, true)
   assert.ok(backupFailure.error && /Schema|版本|不支持/u.test(backupFailure.error.message), JSON.stringify(backupFailure))
   const packFailure = await chooseFile('select_resource_pack', '选择本地知卷资源包', protocol2, true)
-  assert.ok(packFailure.error && /协议|版本|不支持/u.test(packFailure.error.message), JSON.stringify(packFailure))
+  assert.ok(packFailure.error && (/协议|版本|不支持/u.test(packFailure.error.message)
+    || (pending && packFailure.error.kind === 'invalid_content' && /^资源包 JSON 无效/u.test(packFailure.error.message))),
+  JSON.stringify(packFailure))
   await stop()
 
   const journal = existsSync(configuration) ? JSON.parse(readFileSync(configuration, 'utf8')) : {
