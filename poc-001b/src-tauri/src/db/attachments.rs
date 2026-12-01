@@ -122,7 +122,7 @@ impl AttachmentStore {
         })
     }
 
-    fn verified(&self, item: &Attachment) -> Result<Vec<u8>> {
+    pub(super) fn verified(&self, item: &Attachment) -> Result<Vec<u8>> {
         let bytes = self
             .shard(&item.sha256, false)
             .and_then(|dir| read_blob(&dir, &item.sha256))

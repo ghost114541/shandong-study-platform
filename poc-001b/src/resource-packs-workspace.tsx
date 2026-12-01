@@ -27,9 +27,11 @@ const states: Record<string, string> = {
 }
 const sizes = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const mib = (bytes: number) => sizes.format(bytes / 1024 ** 2) + ' MiB'
-type Busy = 'select' | 'install' | 'recover' | null
+type Busy = 'select' | 'install' | 'recover' | 'export' | null
 
-export function ResourcePacksWorkspace({ reportGuard, onInstalled }: { reportGuard: ReportGuard; onInstalled: () => void }) {
+export function ResourcePacksWorkspace({ reportGuard, onInstalled, exactAvailable }: {
+  reportGuard: ReportGuard; onInstalled: () => void; exactAvailable: boolean
+}) {
   const [busy, setBusy] = useState<Busy>(null)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
@@ -38,6 +40,7 @@ export function ResourcePacksWorkspace({ reportGuard, onInstalled }: { reportGua
   const [history, setHistory] = useState<History>()
   const [confirming, setConfirming] = useState(false)
   const [ready, setReady] = useState(false)
+  const [publication, setPublication] = useState<File>()
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -120,7 +123,9 @@ export function ResourcePacksWorkspace({ reportGuard, onInstalled }: { reportGua
 
   const latestFailure = history?.operations.find((item) => item.error)
   const progressText = progress ? phases[progress.phase] : (
-    busy === 'select' ? '请选择本地 .studyzip 文件。' : busy === 'recover' ? '正在恢复安装记录并校验文件…' : '正在准备安装…'
+    busy === 'select' ? '请选择本地 .studyzip 文件。' :
+      busy === 'recover' ? '正在恢复安装记录并校验文件…' :
+      busy === 'export' ? '正在校验并保存精确公共资源包…' : '正在准备安装…'
   )
   return <main className="resource-workspace">
     <header className="resource-intro">
@@ -144,6 +149,18 @@ export function ResourcePacksWorkspace({ reportGuard, onInstalled }: { reportGua
     {status && <p className="resource-status" role="status">{status}</p>}
     {error && <p className="resource-error" role="alert">{error}</p>}
     {preview && <Preview pack={preview} disabled={!!busy} confirm={() => setConfirming(true)} />}
+    {exactAvailable && <section className="resource-panel">
+      <h2>生成精确公共资源包</h2>
+      <div className="actions">
+        <label>发布清单（JSON） <input type="file" accept=".json,application/json" disabled={!!busy}
+          onChange={(event) => setPublication(event.target.files?.[0])} /></label>
+        <button disabled={!!busy || !publication} onClick={() => publication && void run('export', async () => {
+          if (publication.size > 64 * 1024 ** 2) throw new Error('发布清单超过 64 MiB。')
+          const path = await packApi.createExact(JSON.parse(await publication.text()))
+          if (path) setStatus('精确公共资源包已保存到 ' + path)
+        })}>生成精确公共资源包</button>
+      </div>
+    </section>}
     {latestFailure && <p className="resource-error">上次失败或中断 · {latestFailure.error}</p>}
     <section className="resource-panel" aria-labelledby="installed-resource-packs">
       <h2 id="installed-resource-packs">已安装资源包</h2>
@@ -153,6 +170,11 @@ export function ResourcePacksWorkspace({ reportGuard, onInstalled }: { reportGua
           <div>
             <strong>{item.integrity_error ? '文件异常' : item.is_current ? '当前版本' : '历史版本'}</strong>
             <p>{item.integrity_error ?? item.installed_at + ' UTC'}</p>
+            {exactAvailable && item.protocol_version === 2 && !item.integrity_error &&
+              <button disabled={!!busy} onClick={() => void run('export', async () => {
+                const path = await packApi.reexportExact(item.pack_id, item.version)
+                if (path) setStatus('精确公共资源包已保存到 ' + path)
+              })}>重新导出公共版本</button>}
           </div>
         </li>)}
       </ul> : <p>{history ? '尚未安装资源包。' : '正在读取安装记录…'}</p>}

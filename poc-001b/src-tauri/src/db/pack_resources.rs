@@ -1,6 +1,6 @@
 use super::{
     attachments::{hash, AttachmentStore},
-    pack_format::{invalid, Counts, ValidatedPack},
+    pack_format::{invalid, Counts, QuestionContent, ValidatedPack},
     paper_files::save_regions,
     questions::{insert_question, insert_revision},
     DbError, ErrorKind, RegionLink, Result, Scope,
@@ -80,7 +80,7 @@ pub(super) fn conflict(message: impl Into<String>) -> DbError {
 }
 
 impl<'a> Plan<'a> {
-    pub(super) fn build(db: &Connection, pack: &'a ValidatedPack) -> Result<Self> {
+    pub(super) fn build(db: &Connection, store: &AttachmentStore, pack: &'a ValidatedPack) -> Result<Self> {
         let owner = &pack.manifest.pack_id;
         let mut plan = Self {
             diff: PackDiff::default(),
@@ -150,14 +150,13 @@ impl<'a> Plan<'a> {
             return Err(invalid("资源包知识点层级存在循环。"));
         }
 
+        let mut logical_ids = BTreeSet::new();
         for (id, q) in &pack.questions {
             check_subject(&q.subject_id)?;
             let exists = logical_owner(db, "question", id, &q.subject_id, owner)?;
             for point in &q.knowledge {
                 check_knowledge(db, pack, point, &q.subject_id)?;
             }
-            let content = q.content.to_json()?;
-            let as_stored = |old: &str| super::RevisionContent::from_json(old)?.to_json();
             let current = db.query_row(
                 "SELECT id,content_json FROM question_revision WHERE question_id=?1 AND scope='public' ORDER BY id DESC LIMIT 1",
                 [id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
@@ -167,20 +166,48 @@ impl<'a> Plan<'a> {
                  WHERE q.question_id=?1 AND q.revision_key=?2 LIMIT 1", params![id, q.revision],
                 |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
             ).optional()?;
-            if let Some((known, old)) = key {
-                if as_stored(&old)? != content {
-                    return Err(conflict(format!(
-                        "试题 {id} 的公共修订标识已绑定其他内容。"
-                    )));
+            let current_id = current.as_ref().map(|row| row.0);
+            let mismatch = || conflict(format!("试题 {id} 的公共修订标识已绑定其他内容。"));
+            let (content, reuse) = match &q.content {
+                QuestionContent::Legacy(legacy) => {
+                    let content = legacy.to_json()?;
+                    let as_stored = |old: &str| super::RevisionContent::from_json(old)?.to_json();
+                    if let Some((_, old)) = &key {
+                        if as_stored(old)? != content {
+                            return Err(mismatch());
+                        }
+                    }
+                    let reuse = match &current {
+                        Some((revision, old)) if as_stored(old)? == content => Some(*revision),
+                        _ => None,
+                    };
+                    (content, reuse)
                 }
-                if Some(known) != current.as_ref().map(|row| row.0) {
-                    return Err(conflict(format!("试题 {id} 的公共修订不能退回历史版本。")));
+                QuestionContent::Exact(exact) => {
+                    let logical: String = db.query_row(
+                        "SELECT logical_id FROM question_identity WHERE original_id=?1",
+                        [id], |row| row.get(0),
+                    ).optional()?.unwrap_or_else(|| id.clone());
+                    if !logical_ids.insert(logical) {
+                        return Err(conflict("精确资源包含重复逻辑试题。"));
+                    }
+                    let content = json(exact)?;
+                    if let Some((revision, _)) = &key {
+                        let version: u32 = db.query_row(
+                            "SELECT content_version FROM question_revision WHERE id=?1", [revision], |row| row.get(0),
+                        )?;
+                        if version != super::EXACT_CONTENT_VERSION
+                            || super::exact_pack::ExactPublicContent::portable_json(db, store, *revision)? != content
+                        {
+                            return Err(mismatch());
+                        }
+                    }
+                    (content, key.as_ref().map(|row| row.0))
                 }
-            }
-            let reuse = match &current {
-                Some((revision, old)) if as_stored(old)? == content => Some(*revision),
-                _ => None,
             };
+            if key.as_ref().is_some_and(|row| Some(row.0) != current_id) {
+                return Err(conflict(format!("试题 {id} 的公共修订不能退回历史版本。")));
+            }
             let latest = db.query_row(
                 "SELECT version_id, rights_id FROM pack_question_version WHERE question_id=?1 ORDER BY version_id DESC LIMIT 1",
                 [id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
@@ -320,28 +347,6 @@ impl<'a> Plan<'a> {
                     params![id, owner],
                 )?;
             }
-            let revision = match planned.reuse {
-                Some(id) => id,
-                None => insert_revision(
-                    db,
-                    store,
-                    id,
-                    Scope::Public,
-                    planned.previous,
-                    &q.content,
-                    &planned.json,
-                )?,
-            };
-            db.execute(
-                "INSERT INTO pack_question_version VALUES (?1,?2,?3,?4,?5)",
-                params![id, version, q.revision, revision, q.rights_id],
-            )?;
-            for point in &q.knowledge {
-                db.execute(
-                    "INSERT INTO pack_question_knowledge VALUES (?1,?2,?3)",
-                    params![id, version, point],
-                )?;
-            }
         }
         for (id, planned) in &self.papers {
             let p = &pack.papers[*id];
@@ -425,6 +430,33 @@ impl<'a> Plan<'a> {
                         false,
                     )?;
                 }
+            }
+        }
+        for (id, planned) in &self.questions {
+            let q = &pack.questions[*id];
+            let revision = match planned.reuse {
+                Some(id) => id,
+                None => match &q.content {
+                    QuestionContent::Legacy(legacy) => insert_revision(
+                        db, store, id, Scope::Public, planned.previous, legacy, &planned.json,
+                    )?,
+                    QuestionContent::Exact(exact) => {
+                        let local = exact.with_local_sources(db, store)?;
+                        super::score_sources::insert_exact_revision(
+                            db, store, id, Scope::Public, planned.previous, &local.revision, &local.source_snapshot,
+                        )?
+                    }
+                },
+            };
+            db.execute(
+                "INSERT INTO pack_question_version VALUES (?1,?2,?3,?4,?5)",
+                params![id, version, q.revision, revision, q.rights_id],
+            )?;
+            for point in &q.knowledge {
+                db.execute(
+                    "INSERT INTO pack_question_knowledge VALUES (?1,?2,?3)",
+                    params![id, version, point],
+                )?;
             }
         }
         Ok(())

@@ -1,6 +1,6 @@
 use crate::editor_ipc::database;
 use shandong_poc_001b::db::{
-    DbError, ErrorKind, PackHistory, PackInstallResult, PackPreview, PackProgress, Result,
+    DbError, ErrorKind, ExactPackAuthoring, PackHistory, PackInstallResult, PackPreview, PackProgress, Result,
     ValidatedPack,
 };
 use std::sync::{
@@ -189,7 +189,13 @@ pub async fn install_resource_pack(
             &mut selection.pack,
             Some(selection.base_version),
             &session.cancel,
-            |progress| session.update(&worker_window, progress),
+            |progress| {
+                let phase = progress.phase;
+                session.update(&worker_window, progress);
+                if phase == "before_commit" {
+                    crate::protection_ipc::checkpoint(&app, "pack-before-commit");
+                }
+            },
         )?;
         #[cfg(all(debug_assertions, feature = "dev009-test-hooks"))]
         if test_profile(&worker_window) {
@@ -200,6 +206,40 @@ pub async fn install_resource_pack(
         Ok(result)
     })
     .await
+}
+
+async fn pack_destination(window: &WebviewWindow) -> Result<Option<std::path::PathBuf>> {
+    let (send, receive) = tokio::sync::oneshot::channel::<Option<FilePath>>();
+    window.dialog().file().set_parent(window)
+        .set_title("保存知卷精确资源包")
+        .add_filter("知卷资源包", &["studyzip"])
+        .set_file_name("KnowPaper.studyzip")
+        .save_file(move |path| { let _ = send.send(path); });
+    receive.await.map_err(|_| error(ErrorKind::FileAccess, "文件选择器提前关闭。"))?
+        .map(|path| path.into_path().map_err(|_| error(ErrorKind::FileAccess, "请选择本地资源包路径。")))
+        .transpose()
+}
+
+#[tauri::command]
+pub async fn create_exact_resource_pack(window: WebviewWindow, authoring: ExactPackAuthoring) -> Result<Option<std::path::PathBuf>> {
+    let session = window.state::<PackSession>();
+    let _active = session.begin(&window)?;
+    let Some(path) = pack_destination(&window).await? else { return Ok(None) };
+    database(window.app_handle().clone(), move |db| {
+        db.write_exact_resource_pack(&path, authoring)?;
+        Ok(Some(path))
+    }).await
+}
+
+#[tauri::command]
+pub async fn reexport_exact_resource_pack(window: WebviewWindow, pack_id: String, version: semver::Version) -> Result<Option<std::path::PathBuf>> {
+    let session = window.state::<PackSession>();
+    let _active = session.begin(&window)?;
+    let Some(path) = pack_destination(&window).await? else { return Ok(None) };
+    database(window.app_handle().clone(), move |db| {
+        db.reexport_exact_resource_pack(&path, &pack_id, &version)?;
+        Ok(Some(path))
+    }).await
 }
 
 #[tauri::command]

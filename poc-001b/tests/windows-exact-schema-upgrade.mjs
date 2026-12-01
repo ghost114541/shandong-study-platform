@@ -103,8 +103,8 @@ async function stop(force = false, close = requestClose) {
   }, 'WebView target closed')
 }
 
-async function chooseFile(command, title, filename, reject = false) {
-  const request = reject ? invoke(command) : call(command)
+async function chooseFile(command, title, filename, reject = false, args) {
+  const request = reject ? invoke(command, args) : call(command, args)
   const [, result] = await Promise.all([
     execute('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tests/windows-pdf-dialog.ps1',
       '-AppProcess', String(processHandle.pid), '-Title', title, '-Filename', filename], { windowsHide: true, timeout: 30000 }),
@@ -365,6 +365,13 @@ try {
       assert.ok((await invoke('upgrade_exact_schema')).error, 'Schema 10 cannot be upgraded again')
       let exactBackup
       let persisted
+      if (process.env.KNOWPAPER_TEST_EXACT_PACK === '1') {
+        const { verifyExactPack } = await import('./windows-exact-pack.mjs')
+        await verifyExactPack({ call, invoke, chooseFile, start, stop, until, outputDir, attachment,
+          marker: join(profile, 'dev010-test-ready'),
+        })
+        process.exitCode = 0
+      } else {
       if (process.env.KNOWPAPER_TEST_EXACT_V3 === '1') {
         const { verifyExactRevision } = await import('./windows-exact-revision.mjs')
         await verifyExactRevision({ click, invoke, call, evaluate, until, start, stop,
@@ -422,6 +429,7 @@ try {
         console.log('PASS Windows Schema 10 backup/restore: exact revisions=' + persisted.exact.length
           + ' fixed papers=' + persisted.papers.length + ' open drafts=' + persisted.drafts.length
           + ' copied and verified after 9→10→9→10, with integrity and foreign-key checks')
+      }
       }
 
     }

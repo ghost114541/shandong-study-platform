@@ -251,7 +251,7 @@ function App() {
     {workspace.name === 'data' && <DataManagement panel={workspace.panel} reportGuard={reportGuard}
       prepare={async () => { if (composition.dirty) await composition.autosave.flush() }}
       onPending={() => setStoragePending(true)} onRestoreDraft={recoverDraft} onLibraryChanged={libraryChanged} />}
-    {workspace.name === 'resources' && <ResourcePacksWorkspace reportGuard={reportGuard}
+    {workspace.name === 'resources' && <ResourcePacksWorkspace reportGuard={reportGuard} exactAvailable={exactAvailable}
       onInstalled={() => { setResourceEpoch((epoch) => epoch + 1); refreshFavorites() }} />}
     {visitedFavorites && <div hidden={workspace.name !== 'favorites'}>
       <FavoritesWorkspace active={workspace.name === 'favorites'} onAdd={(id) => void composition.add(id)} onAddExact={exactAvailable ? addExact : undefined}

@@ -177,6 +177,8 @@ fn main() {
             paper_reader_ipc::open_region_question,
             paper_reader_ipc::show_source_print_dialog,
             resource_pack_ipc::select_resource_pack,
+            resource_pack_ipc::create_exact_resource_pack,
+            resource_pack_ipc::reexport_exact_resource_pack,
             resource_pack_ipc::install_resource_pack,
             resource_pack_ipc::cancel_resource_pack,
             resource_pack_ipc::discard_resource_pack,

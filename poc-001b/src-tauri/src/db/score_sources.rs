@@ -218,43 +218,9 @@ impl Database {
         let subject_id = tx.query_row("SELECT subject_id FROM question WHERE id=?1", [question], |row| row.get(0))?;
         validate_historical_scores(&tx, question, expected_current, content)?;
         let source_snapshot = bind_sources(&tx, &self.attachment_store, question, content)?;
-        for attachment in &content.attachments {
-            self.attachment_store.verify_declaration(&tx, attachment)?;
-        }
-        for part in &content.parts {
-            tx.execute(
-                "INSERT INTO question_part (question_id,id) VALUES (?1,?2)
-                ON CONFLICT(question_id,id) DO NOTHING",
-                params![question, part.id],
-            )?;
-        }
-        let json_error = |error: serde_json::Error| invalid(error.to_string());
-        let mut payload = serde_json::to_value(content).map_err(json_error)?;
-        payload["source_snapshot"] = serde_json::to_value(&source_snapshot).map_err(json_error)?;
-        let payload = serde_json::to_string(&payload).map_err(json_error)?;
-        if payload.len() > 32 * 1024 * 1024 {
-            return Err(invalid("题目修订超过 32 MiB。"));
-        }
-        tx.execute(
-            "INSERT INTO question_revision(question_id,scope,base_revision_id,content_version,content_json)
-             VALUES (?1,'user',?2,?3,?4)", params![question, expected_current, EXACT_CONTENT_VERSION, payload],
+        let id = insert_exact_revision(
+            &tx, &self.attachment_store, question, Scope::User, expected_current, content, &source_snapshot,
         )?;
-        let id = tx.last_insert_rowid();
-        let text = table_search_documents(
-            std::iter::once(&content.stem).chain(content.parts.iter().map(|part| &part.prompt)),
-        );
-        if !text.is_empty() {
-            tx.execute(
-                "UPDATE revision_search_text SET text=text || ?1 WHERE revision_id=?2",
-                params![text, id],
-            )?;
-        }
-        for attachment in &content.attachments {
-            tx.execute(
-                "INSERT INTO revision_attachment(revision_id,attachment_id) VALUES (?1,?2)",
-                params![id, attachment.id],
-            )?;
-        }
         if let Some(token) = draft {
             super::drafts::close_exact_question_draft(
                 &tx, token, question, expected_current, new_subject, source, content,
@@ -298,6 +264,55 @@ impl Database {
         tx.commit()?;
         Ok(revision)
     }
+}
+
+pub(super) fn insert_exact_revision(
+    db: &Connection,
+    store: &AttachmentStore,
+    question: &str,
+    scope: Scope,
+    base: Option<i64>,
+    content: &ExactRevisionContent,
+    source_snapshot: &[BoundSource],
+) -> Result<i64> {
+    for attachment in &content.attachments {
+        store.verify_declaration(db, attachment)?;
+    }
+    for part in &content.parts {
+        db.execute(
+            "INSERT INTO question_part (question_id,id) VALUES (?1,?2)
+            ON CONFLICT(question_id,id) DO NOTHING",
+            params![question, part.id],
+        )?;
+    }
+    let json_error = |error: serde_json::Error| invalid(error.to_string());
+    let mut payload = serde_json::to_value(content).map_err(json_error)?;
+    payload["source_snapshot"] = serde_json::to_value(&source_snapshot).map_err(json_error)?;
+    let payload = serde_json::to_string(&payload).map_err(json_error)?;
+    if payload.len() > 32 * 1024 * 1024 {
+        return Err(invalid("题目修订超过 32 MiB。"));
+    }
+    db.execute(
+        "INSERT INTO question_revision(question_id,scope,base_revision_id,content_version,content_json)
+         VALUES (?1,?2,?3,?4,?5)", params![question, match scope { Scope::User => "user", Scope::Public => "public" }, base, EXACT_CONTENT_VERSION, payload],
+    )?;
+    let id = db.last_insert_rowid();
+    let text = table_search_documents(
+        std::iter::once(&content.stem).chain(content.parts.iter().map(|part| &part.prompt)),
+    );
+    if !text.is_empty() {
+        db.execute(
+            "UPDATE revision_search_text SET text=text || ?1 WHERE revision_id=?2",
+            params![text, id],
+        )?;
+    }
+    for attachment in &content.attachments {
+        db.execute(
+            "INSERT INTO revision_attachment(revision_id,attachment_id) VALUES (?1,?2)",
+            params![id, attachment.id],
+        )?;
+    }
+    Ok(id)
 }
 
 pub(super) fn read_exact_revision(

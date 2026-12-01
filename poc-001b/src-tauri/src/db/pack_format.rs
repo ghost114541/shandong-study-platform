@@ -19,8 +19,8 @@ use std::{
     sync::atomic::AtomicBool,
 };
 
-const MANIFEST: &str = "manifest.json";
-const RIGHTS: &str = "LICENSES/rights-and-attribution.json";
+pub(super) const MANIFEST: &str = "manifest.json";
+pub(super) const RIGHTS: &str = "LICENSES/rights-and-attribution.json";
 const MAX_MANIFEST: u64 = 2 * 1024 * 1024;
 const MAX_RECORD: u64 = 1024 * 1024;
 const MAX_RECORDS: usize = 20_000;
@@ -46,6 +46,16 @@ pub struct Manifest {
     pub counts: Counts,
     pub license_manifest: String,
     pub files: Vec<Member>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exact: Option<ExactProtocol>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExactProtocol {
+    pub units_per_point: u32,
+    pub historical_policy: String,
+    pub upgrades_from: Option<Version>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -125,9 +135,16 @@ pub(super) struct Question {
     pub id: String,
     pub subject_id: String,
     pub revision: String,
-    pub content: RevisionContent,
+    pub content: QuestionContent,
     pub knowledge: Vec<String>,
     pub rights_id: String,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(untagged)]
+pub(super) enum QuestionContent {
+    Legacy(RevisionContent),
+    Exact(super::exact_pack::ExactPublicContent),
 }
 
 #[derive(Deserialize, Serialize)]
@@ -180,6 +197,7 @@ pub struct ValidatedPack {
     pub(super) unpacked_bytes: u64,
     pub(super) timings: PackTimings,
     spool: File,
+    pub(super) exact_members: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize)]
@@ -235,6 +253,16 @@ impl ValidatedPack {
             zip.copy(MANIFEST, MAX_MANIFEST, &mut remaining, &mut bytes, cancel)?;
         let manifest: Manifest = strict_json(&bytes)?;
         validate_manifest(&manifest, &zip)?;
+        let mut exact_members = BTreeMap::new();
+        if manifest.protocol_version == 2 {
+            if zip.files.values().map(|(_, size)| size).sum::<u64>() > super::exact_pack::MAX_EXACT_DATA {
+                return Err(invalid("精确资源包的解包数据超过 240 MiB。"));
+            }
+            exact_members.insert(MANIFEST.into(), String::from_utf8(bytes.clone())
+                .map_err(|_| invalid("精确资源包记录须为 UTF-8。"))?);
+        } else if serde_json::from_slice::<serde_json::Value>(&bytes).map_err(json_error)?.get("exact").is_some() {
+            return Err(invalid("协议 v1 不允许精确计分声明。"));
+        }
         let manifest_ms = started.elapsed().as_millis();
         let started = std::time::Instant::now();
 
@@ -258,6 +286,10 @@ impl ValidatedPack {
                     "文件 {} 的字节数或 SHA-256 不匹配。",
                     member.path
                 )));
+            }
+            if manifest.protocol_version == 2 && member.role.folder().is_none() {
+                exact_members.insert(member.path.clone(), String::from_utf8(bytes.clone())
+                    .map_err(|_| invalid("精确资源包记录须为 UTF-8。"))?);
             }
             match member.role {
                 Role::Knowledge => knowledge = jsonl(&bytes, |item: &Knowledge| &item.id, cancel)?,
@@ -309,6 +341,7 @@ impl ValidatedPack {
                 ..PackTimings::default()
             },
             spool,
+            exact_members,
         };
         pack.validate_contents(cancel)?;
         check_cancel(cancel)?;
@@ -405,14 +438,23 @@ impl ValidatedPack {
             {
                 return Err(invalid(format!("试题 {} 字段或权利关联无效。", item.id)));
             }
-            if item.content.schema_version != self.manifest.content_version {
-                return Err(DbError::new(
-                    ErrorKind::UnsupportedContent,
-                    "资源包内的试题内容版本必须与清单一致，目前资源包仅支持 v1。",
-                ));
-            }
-            item.content.to_json()?;
-            for a in &item.content.attachments {
+            let (attachments, docs) = match &item.content {
+                QuestionContent::Legacy(content) if self.manifest.protocol_version == 1
+                    && content.schema_version == self.manifest.content_version => {
+                    content.to_json()?;
+                    (&content.attachments, documents(&content.stem, &content.answer, &content.analysis,
+                        content.parts.iter().map(|part| (&part.prompt, &part.answer, &part.analysis))))
+                }
+                QuestionContent::Exact(content) if self.manifest.protocol_version == 2 => {
+                    super::exact_pack::validate_public_sources(self, item, content)?;
+                    let content = &content.revision;
+                    (&content.attachments, documents(&content.stem, &content.answer, &content.analysis,
+                        content.parts.iter().map(|part| (&part.prompt, &part.answer, &part.analysis))))
+                }
+                _ => return Err(DbError::new(ErrorKind::UnsupportedContent,
+                    "资源包内试题的内容版本与协议不匹配。")),
+            };
+            for a in attachments {
                 let blob = self.blobs.get(&a.sha256);
                 if a.id != format!("sha256-{}", a.sha256)
                     || !blob.is_some_and(|b| {
@@ -426,16 +468,6 @@ impl ValidatedPack {
                 }
                 used.insert(a.sha256.as_str());
             }
-            let docs = [&item.content.stem]
-                .into_iter()
-                .chain(item.content.answer.iter())
-                .chain(item.content.analysis.iter())
-                .chain(item.content.parts.iter().flat_map(|part| {
-                    [&part.prompt]
-                        .into_iter()
-                        .chain(part.answer.iter())
-                        .chain(part.analysis.iter())
-                }));
             for doc in docs {
                 if doc["content"].as_array().into_iter().flatten().any(|node| {
                     node["type"] == "image"
@@ -516,13 +548,30 @@ impl ValidatedPack {
     }
 }
 
+fn documents<'a>(
+    stem: &'a serde_json::Value,
+    answer: &'a Option<serde_json::Value>,
+    analysis: &'a Option<serde_json::Value>,
+    parts: impl Iterator<Item = (&'a serde_json::Value, &'a Option<serde_json::Value>, &'a Option<serde_json::Value>)>,
+) -> Vec<&'a serde_json::Value> {
+    std::iter::once(stem).chain(answer.iter()).chain(analysis.iter()).chain(
+        parts.flat_map(|(prompt, answer, analysis)| std::iter::once(prompt).chain(answer.iter()).chain(analysis.iter())),
+    ).collect()
+}
+
 fn validate_manifest(manifest: &Manifest, zip: &PackZip) -> Result<()> {
     let app = Version::parse(env!("CARGO_PKG_VERSION")).expect("cargo version");
-    if manifest.format != "shandong-study-resource-pack"
-        || manifest.protocol_version != 1
-        || manifest.db_schema != PACK_SCHEMA
-        || manifest.content_version != CONTENT_VERSION
-        || manifest.min_app_version > app
+    let compatible = match (manifest.protocol_version, manifest.exact.as_ref()) {
+        (1, None) => manifest.db_schema == PACK_SCHEMA && manifest.content_version == CONTENT_VERSION,
+        (2, Some(exact)) => manifest.db_schema == 10 && manifest.content_version == super::EXACT_CONTENT_VERSION
+            && exact.units_per_point == super::exact_score::UNITS_PER_POINT as u32
+            && exact.historical_policy == "excluded"
+            && exact.upgrades_from.as_ref().is_none_or(|version| {
+                version < &manifest.pack_version && version.pre.is_empty() && version.build.is_empty()
+            }),
+        _ => false,
+    };
+    if manifest.format != "shandong-study-resource-pack" || !compatible || manifest.min_app_version > app
     {
         return Err(DbError::new(
             ErrorKind::UnsupportedContent,

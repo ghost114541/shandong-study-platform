@@ -40,6 +40,7 @@ export type History = {
   versions: {
     pack_id: string; version: string; display_name: string; source: string
     installed_at: string; integrity_error: string | null; is_current: boolean
+    protocol_version: number
   }[]
   operations: {
     id: string; pack_id: string; version: string; state: string; started_at: string
@@ -56,4 +57,6 @@ export const packApi = {
   discard: () => invoke<void>('discard_resource_pack'),
   history: () => invoke<History>('resource_pack_history'),
   recover: () => invoke<History>('recover_resource_packs'),
+  createExact: (authoring: unknown) => invoke<string | null>('create_exact_resource_pack', { authoring }),
+  reexportExact: (packId: string, version: string) => invoke<string | null>('reexport_exact_resource_pack', { packId, version }),
 }

@@ -54,6 +54,7 @@ pub struct InstalledPack {
     installed_at: String,
     integrity_error: Option<String>,
     is_current: bool,
+    protocol_version: u32,
 }
 
 #[derive(Serialize)]
@@ -89,6 +90,9 @@ struct BlobRef {
 
 impl Database {
     pub fn preview_pack(&self, pack: &ValidatedPack) -> Result<PackPreview> {
+        if pack.manifest.protocol_version == 2 {
+            self.require_exact_schema()?;
+        }
         let started = Instant::now();
         let base_version_id = current_pack_version(&self.connection, &pack.manifest.pack_id)?;
         let mut conflicts = Vec::new();
@@ -107,7 +111,7 @@ impl Database {
                     }
                 }
             },
-            Ok(false) => match Plan::build(&self.connection, pack) {
+            Ok(false) => match Plan::build(&self.connection, &self.attachment_store, pack) {
                 Ok(plan) => plan.diff,
                 Err(e) if e.kind == ErrorKind::Conflict => {
                     conflicts.push(e.message);
@@ -169,6 +173,9 @@ impl Database {
         cancelled: &AtomicBool,
         mut progress: impl FnMut(PackProgress),
     ) -> Result<PackInstallResult> {
+        if pack.manifest.protocol_version == 2 {
+            self.require_exact_schema()?;
+        }
         let _lock = lock(&self.attachment_store)?;
         let preflight = Instant::now();
         if let Some(expected) = expected_base_version {
@@ -184,7 +191,7 @@ impl Database {
                 timings: pack.timings,
             });
         }
-        Plan::build(&self.connection, pack)?;
+        Plan::build(&self.connection, &self.attachment_store, pack)?;
         if fs2::available_space(self.attachment_store.base_path()).map_err(file_error)?
             < required_space(pack)
         {
@@ -268,7 +275,7 @@ impl Database {
             if installed(&tx, pack)? {
                 return Err(conflict("该资源包在确认后已安装，请重新检查。"));
             }
-            let plan = Plan::build(&tx, pack)?;
+            let plan = Plan::build(&tx, store, pack)?;
             for (index, item) in blobs.iter().enumerate() {
                 publish(store, &op, item)?;
                 report(&mut progress, "publishing", index + 1, false);
@@ -281,7 +288,7 @@ impl Database {
                 "INSERT INTO pack_version(pack_id,version,operation_id,manifest_sha,archive_sha,manifest_json,rights_json,unpacked_bytes)
                  VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
                 params![pack.manifest.pack_id,pack.manifest.pack_version.to_string(),op,pack.manifest_sha,pack.archive_sha,
-                        json(&pack.manifest)?,json(&pack.rights)?,pack.unpacked_bytes as i64],
+                        super::exact_pack::stored_manifest(pack)?,json(&pack.rights)?,pack.unpacked_bytes as i64],
             )?;
             let version = tx.last_insert_rowid();
             for member in &pack.manifest.files {
@@ -350,7 +357,8 @@ impl Database {
     pub fn resource_pack_history(&self) -> Result<PackHistory> {
         let mut stmt = self.connection.prepare(
             "SELECT v.pack_id,v.version,v.manifest_json ->> '$.display_name',v.manifest_json ->> '$.source',
-                v.installed_at,v.integrity_error,v.id=(SELECT max(id) FROM pack_version WHERE pack_id=v.pack_id)
+                v.installed_at,v.integrity_error,v.id=(SELECT max(id) FROM pack_version WHERE pack_id=v.pack_id),
+                v.manifest_json ->> '$.protocol_version'
              FROM pack_version v ORDER BY v.id DESC",
         )?;
         let versions = stmt
@@ -363,6 +371,7 @@ impl Database {
                     installed_at: r.get(4)?,
                     integrity_error: r.get(5)?,
                     is_current: r.get(6)?,
+                    protocol_version: r.get(7)?,
                 })
             })?
             .collect::<rusqlite::Result<_>>()?;
@@ -394,19 +403,25 @@ impl Database {
 fn installed(db: &Connection, pack: &ValidatedPack) -> Result<bool> {
     let manifest = &pack.manifest;
     let latest = db.query_row(
-        "SELECT version,archive_sha,integrity_error FROM pack_version WHERE pack_id=?1 ORDER BY id DESC LIMIT 1",
-        [&manifest.pack_id], |r| Ok((r.get::<_, String>(0)?,r.get::<_, String>(1)?,r.get::<_, Option<String>>(2)?)),
+        "SELECT version,archive_sha,integrity_error,manifest_sha,json_extract(manifest_json,'$.protocol_version') FROM pack_version WHERE pack_id=?1 ORDER BY id DESC LIMIT 1",
+        [&manifest.pack_id], |r| Ok((r.get::<_, String>(0)?,r.get::<_, String>(1)?,r.get::<_, Option<String>>(2)?,r.get::<_, String>(3)?,r.get::<_, u32>(4)?)),
     ).optional()?;
-    let Some((version, sha, damage)) = latest else {
+    let Some((version, sha, damage, manifest_sha, protocol)) = latest else {
         return Ok(false);
     };
     let version = Version::parse(&version)
         .map_err(|_| DbError::new(ErrorKind::Integrity, "已安装版本号无效。"))?;
+    if protocol == 2 && manifest.protocol_version == 1 {
+        return Err(conflict("已安装的精确公共资源不能降级为协议 v1。"));
+    }
     use std::cmp::Ordering::*;
     match manifest.pack_version.cmp(&version) {
         Less => Err(conflict("所选资源包版本低于当前已安装版本，无法降级。")),
+        Greater if manifest.exact.as_ref().is_some_and(|exact| exact.upgrades_from.as_ref() != Some(&version)) => {
+            Err(conflict("精确公共资源包声明的前一版本与已安装版本不一致。"))
+        }
         Greater => Ok(false),
-        Equal if pack.archive_sha != sha => {
+        Equal if pack.archive_sha != sha && !(protocol == 2 && manifest.protocol_version == 2 && pack.manifest_sha == manifest_sha) => {
             Err(conflict("同一资源包版本已经安装，但所选归档的字节不同。"))
         }
         Equal if damage.is_some() => Err(DbError::new(
