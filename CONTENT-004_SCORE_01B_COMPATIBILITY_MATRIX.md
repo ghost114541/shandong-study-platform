@@ -5,6 +5,7 @@ P1-08 与 P1-09 核心修复经网页端独立验收为 **CONDITIONAL PASS**。�
 状态 **PARTIAL**。原 50 项为 **43 PASS、7 PARTIAL、0 NOT TESTED**。部分通过项仍有独立的 BLOCKED 或 NOT TESTED 子项。
 
 - **PARTIAL**。T16、T32–T34、T46–T48。
+- **SCORE-B-P2-03** 为矩阵外证据风险，保留原 50 项编号。本地生成器、原目标集合和逐题来源复核完成，原创夹具正例 1 项及负例 12 类通过。初始 Schema 10 候选时点仅存历史清单，待网页端复验。
 
 | 编号 | 项目 | 状态 | 证据或差额 |
 | --- | --- | --- | --- |
@@ -23,7 +24,7 @@ P1-08 与 P1-09 核心修复经网页端独立验收为 **CONDITIONAL PASS**。�
 | SCORE-B-T13 | 计分权威来源 | PASS | 以实际登记 PDF 字节、评分栏、题号及区域逐题核对 15 道受影响题和历史组卷另外 3 项。通过正式入口冻结证据，8 条旧零值占位登记可读。 |
 | SCORE-B-T14 | 内容 v3 | PASS | Schema 10 的 v3 创建、追加、当前和历史读取、表格与图片、单题 PDF 和正式 v2 公共包交换通过。 |
 | SCORE-B-T15 | Schema 10 | PASS | 从指定 D 备份经实际应用恢复 Schema 9。显式升级生成前置备份，待切换重启后进入独立 Schema 10。迁移事务及迁移校验记录通过。 |
-| SCORE-B-T16 | 迁移失败 | PARTIAL | 新测合成候选数据库损坏、候选资源损坏和无损伤退出三次实际强制终止，重启结果和原库保全通过。既有 12 点通过。物理磁盘耗尽 BLOCKED。 |
+| SCORE-B-T16 | 迁移失败 | PARTIAL | 新测合成候选数据库损坏、候选资源损坏和无损伤退出三次实际强制终止，重启结果和原库保全通过。既有 12 点通过。真实空间不足 BLOCKED。本机无可用独立测试卷或安全配额。 |
 | SCORE-B-T17 | 并发及指针切换 | PASS | Windows 合成 12 点终止矩阵完成，指针提交前后可恢复，原 Schema 9 可读。原并发改写和写入保护回归保留。 |
 | SCORE-B-T18 | 不可变旧修订 | PASS | 765 条历史修订的原始 JSON 字节哈希、ID、版本、作用域及关联全部一致。原修订可通过 Windows 应用读取。 |
 | SCORE-B-T19 | 旧固定组卷 | PASS | 38 条旧固定引用及 12 份历史组卷的快照原样保留。历史错分组卷仍固定旧修订，新版本绑定 4 条已核实的 v3 修订并指回旧卷。 |
@@ -53,10 +54,12 @@ P1-08 与 P1-09 核心修复经网页端独立验收为 **CONDITIONAL PASS**。�
 | SCORE-B-T43 | Schema 10 全库审计 | PASS | 43 张表、历史修订、固定引用、旧与新增草稿及资源经迁移和完整恢复核对。SQLite 完整性及外键通过，备份账本的预期差异有单独证据。 |
 | SCORE-B-T44 | Windows 实际验收 | PASS | Windows x64 实际 WebView2 完成真实库迁移、两类精确草稿、正式与练习双 PDF、旧版分值未知阻断、独立恢复及回退。 |
 | SCORE-B-T45 | 稳定备份 | PASS | 通过应用创建真实 Schema 10 新备份并在第二套隔离标识预检、重启恢复，复验两个库的业务状态和实际资源字节。 |
-| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 新增 Windows 合成系统打印打开、取消及重放拒绝，以及精确编辑异常输入和草稿恢复。既有自动化保留。历史附件及收藏完整原生脚本和实体纸张打印仍有差额。 |
+| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 新增 Windows 合成系统打印打开、取消及重放拒绝，以及精确编辑异常输入和草稿恢复。既有自动化保留。历史附件、原卷关联、截图题、富文本、收藏夹、重点、固定引用及新旧内容已在 Windows 合成库实测，并通过应用备份、恢复及重启。实体纸张打印 BLOCKED。 |
 | SCORE-B-T47 | macOS 兼容 | PARTIAL | 沿用独立验收已接收的 Apple Silicon CI 46714045485 四作业与合成 Schema 10 回程。实体 Mac 交互和系统打印仍未执行。 |
-| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 独立核验已确认上一轮 Windows 21 个及 macOS 10 个登记文件。本轮公开审计脚本及独立构建、备份、日志、PDF 和保护指纹已登记，待网页端复验。 |
+| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 独立核验已确认上一轮 Windows 21 个及 macOS 10 个登记文件。本机已复算三套留存 EXE 与独立标识，核对纯标识配置覆盖，并登记公开脚本 Git 原始与工作区字节指纹。此前未留存各阶段全部驱动版本，新增证据待网页端复验。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 真实恢复、勘误、原卷、导出 PDF 及数据库保留在私人本机隔离范围。Git 仅提交脱敏结果、哈希与通用审计脚本。正式指针及文件复算一致。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 专项分支操作，指定 main 与 D 分支保持登记 SHA，未合并 main，未发布 Release。 |
 
 [本轮测试结果](CONTENT-004_SCORE_01B_TEST_RESULTS.md) · [真实历史备份隔离实施方案](CONTENT-004_SCORE_01B_PRIVATE_MIGRATION_PLAN.md) · [本轮真实隔离证据哈希](poc-001b/output/score-01b-remaining/real-isolated-closeout.json) · [上一轮独立复验证据](poc-001b/output/score-01b-remaining/p1-09-closeout-binding.json)
+
+[最终证据补强](CONTENT-004_SCORE_01B_FINAL_EVIDENCE.md) · [正式活动库升级实施方案](CONTENT-004_SCORE_01B_ACTIVE_LIBRARY_UPGRADE_PLAN.md)

@@ -59,42 +59,49 @@ def stable_state(root, *, schema10_candidate=False, schema10_active=False):
     with closing(sqlite3.connect(readonly_uri(root / 'study.sqlite3'), uri=True)) as db:
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
-        schema = db.execute('PRAGMA user_version').fetchone()[0]
-        projection_rows = None
-        if schema == 10 and (schema10_candidate or schema10_active):
-            projection_rows = check_schema10_candidate(db, active=schema10_active)
-            if schema10_active and (db.execute('PRAGMA integrity_check').fetchone() != ('ok',)
-                                    or db.execute('PRAGMA foreign_key_check').fetchone()):
-                raise ValueError('Schema 10 integrity or foreign-key checks failed')
-        elif schema != 9 or schema10_candidate or schema10_active:
-            raise ValueError('Expected Schema 9 or an explicitly selected Schema 10 database')
-        tables = db.execute("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")
-        business = {}
-        for (table,) in tables:
-            if table.startswith('sqlite_') or table == 'backup_record':
-                continue
-            quoted = '"' + table.replace('"', '""') + '"'
-            rows = sorted(sha256(repr(row).encode('utf-8')).digest() for row in db.execute(f'SELECT * FROM {quoted}'))
-            business[table] = {'rows':len(rows), 'sha256':sha256(b''.join(rows)).hexdigest()}
-        registered = db.execute("""
-            SELECT 'attachments', sha256, byte_size FROM attachment
-            UNION SELECT 'paper-pdfs', sha256, byte_size FROM paper_file
-            UNION SELECT 'attachments', sha256, byte_size FROM pack_file WHERE role='image'
-            UNION SELECT 'paper-pdfs', sha256, byte_size FROM pack_file WHERE role='pdf'
-        """)
-        resources = {}
-        for directory, checksum, size in registered:
-            if not re.fullmatch('[a-f0-9]{64}', checksum):
-                raise ValueError('Invalid registered resource hash')
-            name = f'{directory}/{checksum[:2]}/{checksum}'
-            path = controlled_file(root, name)
-            if path.stat().st_size != size or digest(path) != checksum:
-                raise ValueError('Registered resource bytes differ')
-            resources[name] = {'bytes':size, 'sha256':checksum}
-        legacy = root / 'questions.json'
-        if legacy.exists() or legacy.is_symlink():
-            path = controlled_file(root, legacy.name)
-            resources[legacy.name] = {'bytes':path.stat().st_size, 'sha256':digest(path)}
+        return fingerprint_state(db, root, schema10_candidate=schema10_candidate,
+                                 schema10_active=schema10_active)
+
+
+def fingerprint_state(db, root, *, schema10_candidate=False, schema10_active=False, row_fingerprints=False):
+    schema = db.execute('PRAGMA user_version').fetchone()[0]
+    projection_rows = None
+    if schema == 10 and (schema10_candidate or schema10_active):
+        projection_rows = check_schema10_candidate(db, active=schema10_active)
+        if schema10_active and (db.execute('PRAGMA integrity_check').fetchone() != ('ok',)
+                                or db.execute('PRAGMA foreign_key_check').fetchone()):
+            raise ValueError('Schema 10 integrity or foreign-key checks failed')
+    elif schema != 9 or schema10_candidate or schema10_active:
+        raise ValueError('Expected Schema 9 or an explicitly selected Schema 10 database')
+    tables = db.execute("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")
+    business = {}
+    for (table,) in tables:
+        if table.startswith('sqlite_') or table == 'backup_record':
+            continue
+        quoted = '"' + table.replace('"', '""') + '"'
+        rows = sorted(sha256(repr(row).encode('utf-8')).digest() for row in db.execute(f'SELECT * FROM {quoted}'))
+        business[table] = {'rows':len(rows), 'sha256':sha256(b''.join(rows)).hexdigest()}
+        if row_fingerprints:
+            business[table]['row_sha256'] = [row.hex() for row in rows]
+    registered = db.execute("""
+        SELECT 'attachments', sha256, byte_size FROM attachment
+        UNION SELECT 'paper-pdfs', sha256, byte_size FROM paper_file
+        UNION SELECT 'attachments', sha256, byte_size FROM pack_file WHERE role='image'
+        UNION SELECT 'paper-pdfs', sha256, byte_size FROM pack_file WHERE role='pdf'
+    """)
+    resources = {}
+    for directory, checksum, size in registered:
+        if not re.fullmatch('[a-f0-9]{64}', checksum):
+            raise ValueError('Invalid registered resource hash')
+        name = f'{directory}/{checksum[:2]}/{checksum}'
+        path = controlled_file(root, name)
+        if path.stat().st_size != size or digest(path) != checksum:
+            raise ValueError('Registered resource bytes differ')
+        resources[name] = {'bytes':size, 'sha256':checksum}
+    legacy = root / 'questions.json'
+    if legacy.exists() or legacy.is_symlink():
+        path = controlled_file(root, legacy.name)
+        resources[legacy.name] = {'bytes':path.stat().st_size, 'sha256':digest(path)}
     state = {'schema':schema, 'business':business, 'resources':resources}
     if projection_rows is not None:
         state['historical_score_projection_rows'] = projection_rows
