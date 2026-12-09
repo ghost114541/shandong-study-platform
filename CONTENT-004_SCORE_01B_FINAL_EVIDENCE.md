@@ -1,8 +1,31 @@
 # CONTENT-004-SCORE-01B 最终证据补强
 
-2026-12-09 至 12-10。整体保持 **PARTIAL**。本次补强从授权基线 `c1a1314529dee6c597c30f6c855e20bc8f002f01` 开始，提交限定于 `content/content-004-score-safety`。网页端独立验收已接受上轮真实隔离建设为 **CONDITIONAL PASS**。新增结果为本机执行证据，等待网页端最后复验。
+2026-12-09 至 12-10。整体保持 **PARTIAL**。本次补强从授权基线 `c1a1314529dee6c597c30f6c855e20bc8f002f01` 开始，提交限定于 `content/content-004-score-safety`。网页端独立验收已接受上轮真实隔离建设为 **CONDITIONAL PASS**。下文保留实测细节及 2026-12-10 独立验收结果。
 
 [50 项验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [逐项哈希与脱敏结果](poc-001b/output/score-01b-remaining/final-evidence.json) · [正式活动库升级实施方案](CONTENT-004_SCORE_01B_ACTIVE_LIBRARY_UPGRADE_PLAN.md)
+
+## 2026-12-10 集中开发冻结
+
+网页端独立验收对象为 `3bc52a0817872376d3b8e1b64056d7a243670187`，上轮授权基线为 `c1a1314529dee6c597c30f6c855e20bc8f002f01`。独立复核六份 Git 原始文件，Git blob、原始 SHA-256、Windows 登记字节哈希均匹配 6/6，未解释差异 0。精确分值核心、历史隔离迁移与纠错、P2-03 以及正式升级实施方案均为 **CONDITIONAL PASS**。T46 Windows 附件与收藏实测已接受，T48 的公开源码和登记工作区字节绑定为 **PASS**。集中开发及 P2-03 集中补强结束。
+
+原矩阵 **43 PASS、7 PARTIAL**。纠错前 Schema 10 仅存历史清单，早期私人驱动阶段版本留存不足，逐字节可重现构建未执行。真实低磁盘空间、指定原始旧 EXE、实体打印继续 **BLOCKED**，实体 Mac 为 **NOT TESTED**。
+
+保留已接受的真实隔离成果，包括 750 道逻辑题、765 条原始修订、18 条新增 v3、总计 783 条修订、51 条固定引用、3 份活动草稿、1,378 项资源及 45 套合格试卷。旧 18 分固定组卷及两份失败 PDF 保留，冻结时复算两份失败 PDF 哈希与原保护登记一致，新固定组卷为 25.5 分。冻结时只读复算纠错后备份大小 398,305,188 字节，SHA-256 为 `01d383ca0e7e24ed18563c53d26e1004d4b8903b00beda1995c2e150187e982b`，与登记匹配。冻结过程中未运行真实纠错、恢复或破坏性测试。
+
+正式活动库本轮未打开、修改、升级或切换。上线需完成现场门禁并取得网页端审批和用户明确授权。SCORE-01B、C-P1-SCORE-01 和 CONTENT-004 保持开放。
+
+[上线前门禁](CONTENT-004_SCORE_01B_GO_LIVE_GATE.md)
+
+## GitHub Actions 最终结果
+
+本次核验的 `macOS Preview arm64` 运行已结束，GitHub 状态为 `completed`，结论为 `success`。运行绑定独立验收提交 `3bc52a0817872376d3b8e1b64056d7a243670187`。四个作业均成功。实体 Mac 仍为 **NOT TESTED**。 [运行 48404732751](https://github.com/ghost114541/shandong-study-platform/actions/runs/48404732751)
+
+| 作业 | 结论 | 覆盖 |
+| --- | --- | --- |
+| windows-fixture | success | Windows 合成 Schema 9/10 备份 · [作业](https://github.com/ghost114541/shandong-study-platform/actions/runs/48404732751/job/148663757092) |
+| pdf-probe | success | PDF 探针 · [作业](https://github.com/ghost114541/shandong-study-platform/actions/runs/48404732751/job/148663757662) |
+| build | success | Apple Silicon 构建、DMG、原生应用与 WKWebView 回归 · [作业](https://github.com/ghost114541/shandong-study-platform/actions/runs/48404732751/job/148666437039) |
+| windows-roundtrip | success | 回到 Windows 恢复并比较三份指纹 · [作业](https://github.com/ghost114541/shandong-study-platform/actions/runs/48404732751/job/148682281599) |
 
 ## SCORE-B-P2-03 原始清单与文件绑定
 
@@ -67,4 +90,4 @@
 
 ## 交接状态
 
-原 50 项矩阵保持 43 PASS、7 PARTIAL。P2-03 本地证据补强已执行，既有迁移时点的留存缺口与独立终验待办仍在。SCORE-01B、C-P1-SCORE-01 与 CONTENT-004 保持开放，正式活动库升级仍需网页端独立验收及用户明确授权。
+原 50 项矩阵保持 43 PASS、7 PARTIAL。P2-03 有条件通过，纠错前 Schema 10 的历史清单限制继续保留。SCORE-01B、C-P1-SCORE-01 与 CONTENT-004 保持开放，正式活动库升级仍需网页端独立验收及用户明确授权。

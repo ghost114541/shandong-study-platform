@@ -1,11 +1,11 @@
 # CONTENT-004-SCORE-01B 验收矩阵
 
-P1-08 与 P1-09 核心修复经网页端独立验收为 **CONDITIONAL PASS**。本轮以指定 CONTENT-004-D 历史归档完成 Windows 真实隔离复制、迁移、纠错、复验及回退。
+2026-12-10 网页端独立验收接受精确分值核心和真实历史隔离迁移及纠错为 **CONDITIONAL PASS**。集中开发已冻结。正式活动库升级待上线门禁及用户授权。
 
 状态 **PARTIAL**。原 50 项为 **43 PASS、7 PARTIAL、0 NOT TESTED**。部分通过项仍有独立的 BLOCKED 或 NOT TESTED 子项。
 
 - **PARTIAL**。T16、T32–T34、T46–T48。
-- **SCORE-B-P2-03** 为矩阵外证据风险，保留原 50 项编号。本地生成器、原目标集合和逐题来源复核完成，原创夹具正例 1 项及负例 12 类通过。初始 Schema 10 候选时点仅存历史清单，待网页端复验。
+- **SCORE-B-P2-03** 为矩阵外证据风险，保留原 50 项编号。本地生成器、原目标集合和逐题来源复核完成，原创夹具正例 1 项及负例 12 类通过。网页端独立验收为 **CONDITIONAL PASS**，集中补强结束。纠错前 Schema 10 候选时点仅存历史清单。
 
 | 编号 | 项目 | 状态 | 证据或差额 |
 | --- | --- | --- | --- |
@@ -54,12 +54,12 @@ P1-08 与 P1-09 核心修复经网页端独立验收为 **CONDITIONAL PASS**。�
 | SCORE-B-T43 | Schema 10 全库审计 | PASS | 43 张表、历史修订、固定引用、旧与新增草稿及资源经迁移和完整恢复核对。SQLite 完整性及外键通过，备份账本的预期差异有单独证据。 |
 | SCORE-B-T44 | Windows 实际验收 | PASS | Windows x64 实际 WebView2 完成真实库迁移、两类精确草稿、正式与练习双 PDF、旧版分值未知阻断、独立恢复及回退。 |
 | SCORE-B-T45 | 稳定备份 | PASS | 通过应用创建真实 Schema 10 新备份并在第二套隔离标识预检、重启恢复，复验两个库的业务状态和实际资源字节。 |
-| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 新增 Windows 合成系统打印打开、取消及重放拒绝，以及精确编辑异常输入和草稿恢复。既有自动化保留。历史附件、原卷关联、截图题、富文本、收藏夹、重点、固定引用及新旧内容已在 Windows 合成库实测，并通过应用备份、恢复及重启。实体纸张打印 BLOCKED。 |
-| SCORE-B-T47 | macOS 兼容 | PARTIAL | 沿用独立验收已接收的 Apple Silicon CI 46714045485 四作业与合成 Schema 10 回程。实体 Mac 交互和系统打印仍未执行。 |
-| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 独立核验已确认上一轮 Windows 21 个及 macOS 10 个登记文件。本机已复算三套留存 EXE 与独立标识，核对纯标识配置覆盖，并登记公开脚本 Git 原始与工作区字节指纹。此前未留存各阶段全部驱动版本，新增证据待网页端复验。 |
+| SCORE-B-T46 | 自动化及历史回归 | PARTIAL | 新增 Windows 合成系统打印打开、取消及重放拒绝，以及精确编辑异常输入和草稿恢复。既有自动化保留。历史附件、原卷关联、截图题、富文本、收藏夹、重点、固定引用及新旧内容已在 Windows 合成库实测，并通过应用备份、恢复及重启。网页端已接受 Windows 原生实测。实体纸张打印 BLOCKED。 |
+| SCORE-B-T47 | macOS 兼容 | PARTIAL | 沿用独立验收已接收的 Apple Silicon CI 46714045485 四作业与合成 Schema 10 回程。最新 CI 四作业成功。实体 Mac 交互和系统打印 **NOT TESTED**。 [运行 48404732751](https://github.com/ghost114541/shandong-study-platform/actions/runs/48404732751) |
+| SCORE-B-T48 | 源码及二进制绑定 | PARTIAL | 独立核验已确认上一轮 Windows 21 个及 macOS 10 个登记文件。本机已复算三套留存 EXE 与独立标识，核对纯标识配置覆盖，并登记公开脚本 Git 原始与工作区字节指纹。网页端公开源码与登记工作区字节绑定子项 **PASS**，六份材料的 Git blob、原始 SHA-256、Windows 字节复现均为 6/6。早期私人驱动缺少逐阶段版本，逐字节可重现构建未执行。 |
 | SCORE-B-T49 | 私人资料保护 | PASS | 真实恢复、勘误、原卷、导出 PDF 及数据库保留在私人本机隔离范围。Git 仅提交脱敏结果、哈希与通用审计脚本。正式指针及文件复算一致。 |
 | SCORE-B-T50 | main 及 Release 保护 | PASS | 专项分支操作，指定 main 与 D 分支保持登记 SHA，未合并 main，未发布 Release。 |
 
 [本轮测试结果](CONTENT-004_SCORE_01B_TEST_RESULTS.md) · [真实历史备份隔离实施方案](CONTENT-004_SCORE_01B_PRIVATE_MIGRATION_PLAN.md) · [本轮真实隔离证据哈希](poc-001b/output/score-01b-remaining/real-isolated-closeout.json) · [上一轮独立复验证据](poc-001b/output/score-01b-remaining/p1-09-closeout-binding.json)
 
-[最终证据补强](CONTENT-004_SCORE_01B_FINAL_EVIDENCE.md) · [正式活动库升级实施方案](CONTENT-004_SCORE_01B_ACTIVE_LIBRARY_UPGRADE_PLAN.md)
+[最终证据补强](CONTENT-004_SCORE_01B_FINAL_EVIDENCE.md) · [正式活动库升级实施方案](CONTENT-004_SCORE_01B_ACTIVE_LIBRARY_UPGRADE_PLAN.md) · [上线前门禁](CONTENT-004_SCORE_01B_GO_LIVE_GATE.md)

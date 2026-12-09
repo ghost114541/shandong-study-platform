@@ -1,5 +1,11 @@
 # CONTENT-004-SCORE-01B 部分交付
 
+## 2026-12-10 集中开发冻结
+
+集中开发及历史纠错补强已结束，整体保持 **PARTIAL**。网页端独立接受真实历史隔离成果，正式库升级等待现场门禁、网页端审批和用户授权。
+
+[集中开发冻结记录](CONTENT-004_SCORE_01B_FINAL_EVIDENCE.md) · [上线前门禁](CONTENT-004_SCORE_01B_GO_LIVE_GATE.md)
+
 ## 2026-12-02 真实副本交接
 
 **PARTIAL，等待网页端独立最终验收。** 50 项为 43 PASS、7 PARTIAL。Windows 应用构建自 `25aba4d5df9948c0ff2b573cfe20de6599c01faa`。指定 D 最终备份经正式恢复和重启后进入 Schema 9，随后经正式升级入口生成前置备份及独立候选。指针在重启前为 pending，重启后进入 Schema 10。

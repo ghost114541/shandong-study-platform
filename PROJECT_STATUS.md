@@ -1,5 +1,15 @@
 # CONTENT-004-SCORE-01B 精确分值
 
+## 2026-12-10 集中开发冻结与正式上线前门禁
+
+**集中功能开发已结束，整体 PARTIAL，43 PASS、7 PARTIAL。** 网页端独立验收已接受精确分值核心、真实历史隔离迁移与纠错、SCORE-B-P2-03 及正式升级实施方案为 **CONDITIONAL PASS**，接受 T46 Windows 附件与收藏实测，T48 公开源码与登记工作区字节绑定为 **PASS**。纠错前 Schema 10 仅存历史清单，部分早期私人驱动版本缺失，逐字节可重现构建未执行。
+
+正式活动库尚未升级，本次保持关闭。旧程序隔离仍缺少已验证条件。正式上线待 G01–G10 现场核验、网页端审批及用户明确授权。SCORE-01B、C-P1-SCORE-01 和 CONTENT-004 保持开放。
+
+GitHub Actions `macOS Preview arm64` 已完成，结论为 `success`，四个作业全部通过。 [运行 48404732751](https://github.com/ghost114541/shandong-study-platform/actions/runs/48404732751)
+
+[集中开发冻结记录](CONTENT-004_SCORE_01B_FINAL_EVIDENCE.md) · [50 项验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [上线前门禁](CONTENT-004_SCORE_01B_GO_LIVE_GATE.md)
+
 ## 2026-12-02 真实历史备份隔离验收
 
 **PARTIAL，43 PASS、7 PARTIAL。** Windows 实际应用恢复指定 D 备份并完成隔离 Schema 9→10。保全 750 道逻辑题、765 条旧修订、38 条旧固定引用、1,378 项资源和旧草稿。15 道受影响题全部纠错，历史组卷另有 3 条依据原卷核对的新修订。新库共 783 条修订，正式人工审核为 0。

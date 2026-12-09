@@ -1,6 +1,6 @@
 # CONTENT-004-SCORE-01B 正式活动库升级实施方案
 
-状态为待网页端独立验收及用户明确授权。本次交接只提交方案和隔离证据。正式实施对象是授权窗口开始时的最新活动库，以现场采集的指针和清单为准。D 备份与本轮纠错后的隔离库只供对照。
+网页端对本实施方案给出 **CONDITIONAL PASS**。正式实施待现场门禁、网页端审批和用户明确授权。正式实施对象是授权窗口开始时的最新活动库，以现场采集的指针和清单为准。D 备份与本轮纠错后的隔离库只供对照。
 
 ## 1. 停写并取得正式库最新备份
 
@@ -37,4 +37,4 @@
 3. Schema 9 活动视图没有表示 v3 精确分值与精确组卷的完整能力。恢复写入前明确是否接受只在 Schema 10 副本继续工作。若业务确需暂回 Schema 9，只开放审批范围内的操作并登记新增写入。恢复到 Schema 10 时以已保留的新库及其备份为起点，单独处理回退期间的并行变化，通过正式业务接口及逐项确认合并。发现分叉或表示能力不足时保留双方快照，停止自动合并并等待业务决策。
 4. 回退与再次激活分别留存源库、目标库、归档、业务增量、确认人、时间及哈希。正式升级和后续回退各有单独决策记录。
 
-[验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [历史副本迁移报告](CONTENT-004_SCORE_01B_MIGRATION_REPORT.md) · [历史副本回退报告](CONTENT-004_SCORE_01B_ROLLBACK_REPORT.md)
+[验收矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md) · [历史副本迁移报告](CONTENT-004_SCORE_01B_MIGRATION_REPORT.md) · [历史副本回退报告](CONTENT-004_SCORE_01B_ROLLBACK_REPORT.md) · [上线前门禁](CONTENT-004_SCORE_01B_GO_LIVE_GATE.md)
