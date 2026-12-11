@@ -1,0 +1,32 @@
+﻿{
+    "windows_build":  "26300.9457",
+    "edition":  "EnterpriseEval",
+    "host_model":  "VirtualBox",
+    "vcpu":  3,
+    "guest_ram_mib":  4077,
+    "secure_boot":  "unavailable: 无法设置正确的权限。访问被拒绝。",
+    "tpm_present":  "",
+    "guest_up_physical_adapters":  0,
+    "guest_default_routes":  0,
+    "mapped_smb_shares":  0,
+    "host_marker_visible":  false,
+    "vboxsvr_reachable":  false,
+    "manifest_files_verified":  17,
+    "manifest_hash_mismatches":  [
+
+                                 ],
+    "webview2_version":  "152.0.4191.66",
+    "fault_disk":  {
+                       "Number":  1,
+                       "FriendlyName":  "VBOX HARDDISK",
+                       "Size":  2147483648,
+                       "PartitionStyle":  "RAW",
+                       "IsBoot":  false,
+                       "IsSystem":  false
+                   },
+    "fault_volume":  {
+
+                     },
+    "elevation":  false,
+    "integrity_high":  false
+}

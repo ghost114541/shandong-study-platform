@@ -1,0 +1,7 @@
+{
+  "label": "SCORE-01A",
+  "scenario": "T32",
+  "executableSha256": "c25cb478126e28427744e121f2d1952f7f6687fd320484b19bd1d21d0a35b60b",
+  "status": "PARTIAL",
+  "error": "Command failed: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\kpvmtest\\kptools\\windows-pdf-dialog-vm.ps1 -AppProcess 4520 -Title 选择本地知卷资源包 -Filename E:\\resource-v1.studyzip\nNative dialog '选择本地知卷资源包' or its file controls did not become available for process 4520\r\n所在位置 C:\\Users\\kpvmtest\\kptools\\windows-pdf-dialog-vm.ps1:100 字符: 1\r\n+ throw \"Native dialog '$Title' or its file controls did not become ava ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (Native dialog '...or process 4520:String) [], RuntimeException\r\n    + FullyQualifiedErrorId : Native dialog '选择本地知卷资源包' or its file controls did not become available for process 4520\r\n \r\n"
+}

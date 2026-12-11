@@ -1,0 +1,12 @@
+{
+  "label": "CONTENT-004",
+  "scenario": "T32",
+  "executableSha256": "53192f8561fcf64124c2d7495b0fed3e3e74a62a93b92cb6de79a4e858753e55",
+  "status": "PASS",
+  "negative": {
+    "error": {
+      "kind": "invalid_content",
+      "message": "资源包 JSON 无效（第 1 行，第 1368 列）。"
+    }
+  }
+}
