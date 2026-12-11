@@ -1,0 +1,4 @@
+00:00:25.542969 NEM: WHvCapabilityCodeHypervisorPresent is TRUE, so this might work...
+00:00:28.101257 EFI: debug point DXE_AP
+00:00:28.248908 EFI: debug point DXE_AP
+00:00:42.413597 ERROR [COM]: aRC=E_INVALIDARG (0x80070057) aIID={14fd6676-ee6b-441a-988b-c83025ab693a} aComponent={DisplayWrap} aText={Unsupported resolution for screen shot: 0x0 (screen 0)}, preserve=false aResultDetail=0

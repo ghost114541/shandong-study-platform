@@ -1,0 +1,175 @@
+{
+  "official_sources": {
+    "oracle_sha256": "https://download.virtualbox.org/virtualbox/7.2.22/SHA256SUMS",
+    "microsoft_iso_sha256": "https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/09/verify-the-authenticity-of-a-windows-11-enterprise-evaluation-iso-file",
+    "broadcom_download_guide": "https://knowledge.broadcom.com/external/article/368667/download-and-license-vmware-desktop-hypervisor.html",
+    "oracle_firmware_issue": "https://github.com/VirtualBox/virtualbox/issues/799"
+  },
+  "vmware_official_anonymous_download_http": 403,
+  "oracle": {
+    "version": "7.2.22r175245",
+    "installer_bytes": 178101352,
+    "installer_sha256": "afd0ff1656cbe04ed88ce619594ae021419d97cce89fa9bdc443e9a963f1713f",
+    "authenticode": "Valid",
+    "signer": "Oracle America, Inc.",
+    "install_exit_code": 0,
+    "install_features": [
+      "VBoxApplication"
+    ]
+  },
+  "windows_media": {
+    "description": "Windows 11 Enterprise Evaluation 26H2 x64 zh-CN",
+    "iso_bytes": 8548628480,
+    "iso_sha256": "b37a06d5121eee017826c0b133250bbd21bec694c2d607c60edd29090e667a84",
+    "signature_basis": "Microsoft-published SHA-256"
+  },
+  "host_feature": {
+    "windows_hypervisor_platform_enable_exit_code": 3010,
+    "runtime_windows_hypervisor_api_observed": true,
+    "host_reboot_performed": false
+  },
+  "vm": {
+    "name": "KnowPaper-Test-VM",
+    "initial_vcpu": 2,
+    "setup_vcpu": 4,
+    "ram_mib": 4096,
+    "firmware": "EFI64",
+    "secure_boot": true,
+    "virtual_tpm": "2.0",
+    "system_disk_mib": 81920,
+    "fault_disk_mib": 2048,
+    "disk_format": "dynamically allocated VDI",
+    "network_at_setup": "none",
+    "shared_folders": 0,
+    "shared_clipboard": false,
+    "drag_and_drop": false,
+    "usb_controllers": 0,
+    "last_vcpu": 3,
+    "last_graphics_controller": "VBoxVGA",
+    "last_paravirtualization_provider": "none"
+  },
+  "attempted_boots": [
+    {
+      "vcpu": 2,
+      "boot_target": "empty firmware",
+      "engine_started": true,
+      "guest_windows_booted": false
+    },
+    {
+      "vcpu": 2,
+      "boot_target": "official guest ISO",
+      "result": "firmware stall at DXE_AP and framebuffer 0x0"
+    },
+    {
+      "vcpu": 4,
+      "boot_target": "official guest ISO",
+      "result": "EFI DVD prompt reached; then booted Windows Setup after keypress"
+    },
+    {
+      "vcpu": 4,
+      "boot_target": "Windows 11 Enterprise Evaluation installer",
+      "result": "installer wrote 17619086848 bytes to virtual system disk; black screen and unchanged I/O counters after pause/resume"
+    },
+    {
+      "vcpu": 3,
+      "boot_target": "partly configured Windows Enterprise Evaluation installed disk",
+      "result": "installed disk read and written; VBoxVGA and no guest paravirtualization later showed 94% installation and reached first-start setup"
+    },
+    {
+      "vcpu": 3,
+      "boot_target": "Windows first-start recovery",
+      "result": "host memory pressure; VM state saved and process stopped"
+    }
+  ],
+  "test_phase": "Windows first-start configuration reached; guest state saved when host memory pressure recurred",
+  "host_samples": [
+    {
+      "stage": "UEFI 2 vCPU black screen",
+      "cpu_percent": 14,
+      "available_memory_mib": 6174,
+      "pages_in_per_second": 11,
+      "disk_read_bytes_per_second": 652050,
+      "disk_write_bytes_per_second": 1320402,
+      "c_free_bytes": 511131693056
+    },
+    {
+      "stage": "Windows Setup license screen",
+      "cpu_percent": 17,
+      "available_memory_mib": 2150,
+      "pages_in_per_second": 63,
+      "disk_read_bytes_per_second": 0,
+      "disk_write_bytes_per_second": 130439
+    },
+    {
+      "phase": "Windows guest installation",
+      "cpu_percent": 17,
+      "available_memory_mib": 2775,
+      "pages_in_per_second": 95,
+      "disk_read_bytes_per_second": 0,
+      "disk_write_bytes_per_second": 1367207,
+      "host_free_bytes": 509921714176,
+      "guest_system_vdi_bytes": 1234173952
+    },
+    {
+      "phase": "Windows guest installation",
+      "cpu_percent": 18,
+      "available_memory_mib": 2663,
+      "pages_in_per_second": 107,
+      "disk_read_bytes_per_second": 392238,
+      "disk_write_bytes_per_second": 228805,
+      "host_free_bytes": 509921714176,
+      "guest_system_vdi_bytes": 1234173952
+    },
+    {
+      "phase": "Windows guest installation",
+      "cpu_percent": 19,
+      "available_memory_mib": 2635,
+      "pages_in_per_second": 0,
+      "disk_read_bytes_per_second": 0,
+      "disk_write_bytes_per_second": 735396,
+      "host_free_bytes": 509919584256,
+      "guest_system_vdi_bytes": 1236271104
+    },
+    {
+      "phase": "Windows guest installation",
+      "cpu_percent": 22,
+      "available_memory_mib": 2631,
+      "pages_in_per_second": 0,
+      "disk_read_bytes_per_second": 0,
+      "disk_write_bytes_per_second": 815710,
+      "host_free_bytes": 509919358976,
+      "guest_system_vdi_bytes": 1236271104
+    }
+  ],
+  "rebuild": {
+    "first_vm_deleted": true,
+    "both_first_vdi_files_deleted": true,
+    "first_oracle_uninstall_exit_code": 0,
+    "first_whp_restore_exit_code": 3010,
+    "first_iso_file_deleted_bytes": 8548628480,
+    "observed_c_free_increase_bytes": 8548630528,
+    "rebuild_iso_sha256_matches": true,
+    "reinstalled_oracle_exit_code": 0,
+    "reenabled_whp_exit_code": 3010,
+    "host_reboot_performed": false
+  },
+  "host_memory_pressure_samples": [
+    {
+      "available_memory_mib": 737,
+      "pages_in_per_second": 0
+    },
+    {
+      "available_memory_mib": 521,
+      "pages_in_per_second": 362
+    },
+    {
+      "available_memory_mib": 384,
+      "pages_in_per_second": 3151
+    },
+    {
+      "available_memory_mib": 4388,
+      "pages_in_per_second": 1398,
+      "guest_saved": true
+    }
+  ]
+}

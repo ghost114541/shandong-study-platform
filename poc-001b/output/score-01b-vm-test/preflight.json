@@ -1,0 +1,113 @@
+{
+  "date_moscow": "2026-12-10",
+  "reviewed_refs": {
+    "content/content-004-score-safety": "c32f4070085d7b1dd1d615867e24614fd8d5c845",
+    "content/content-004-scale-library": "41bae30278733255e91741e2da20961880c4e16f",
+    "main": "ccda8e1fba1120f78959f030fdad490fd31ffff3"
+  },
+  "host": {
+    "model_family": "HP OMEN",
+    "windows": "Windows 11 Home China x64 26H2",
+    "build": "26300.10248",
+    "cpu": "Intel Core i7-14650HX",
+    "physical_cores": 16,
+    "logical_processors": 24,
+    "visible_memory_kib": 16397380,
+    "c_free_bytes_initial": 523720695808,
+    "d_free_bytes_initial": 134765793280,
+    "hypervisor_present": true,
+    "secure_boot_registry_enabled": true,
+    "vbs_running": true,
+    "memory_integrity_running": true,
+    "administrator_token": false,
+    "virtual_machine_platform": "enabled",
+    "windows_hypervisor_platform": "disabled",
+    "windows_subsystem_for_linux": "enabled",
+    "vmware_workstation_detected": false,
+    "oracle_virtualbox_detected": false,
+    "task_directory_present": false,
+    "windows_update_reboot_required": false,
+    "component_servicing_reboot_pending": false,
+    "windows_firewall_domain_private_public_enabled": [true, true, true],
+    "microsoft_defender_antivirus_enabled": false,
+    "microsoft_defender_real_time_protection_enabled": false,
+    "third_party_antivirus_registered": true,
+    "virtual_network_adapters": [
+      {"description": "Hyper-V Virtual Ethernet Adapter", "status": "Up", "ipv4_count": 1, "ipv6_count": 1},
+      {"description": "Hyper-V Virtual Switch Extension Adapter", "status": "Up", "ipv4_count": 0, "ipv6_count": 0}
+    ],
+    "services": [
+      {"name": "hns", "state": "Running", "start_mode": "Manual"},
+      {"name": "vmcompute", "state": "Running", "start_mode": "Manual"},
+      {"name": "WSLService", "state": "Running", "start_mode": "Auto"},
+      {"name": "com.docker.service", "state": "Stopped", "start_mode": "Manual"}
+    ],
+    "virtualization_drivers": [
+      {"name": "vmsmp", "state": "Running", "start_mode": "Manual"},
+      {"name": "VMSNPXY", "state": "Running", "start_mode": "Boot"},
+      {"name": "VMSP", "state": "Running", "start_mode": "Auto"},
+      {"name": "VmsProxy", "state": "Running", "start_mode": "Boot"},
+      {"name": "VMSVSF", "state": "Stopped", "start_mode": "Manual"},
+      {"name": "VMSVSP", "state": "Stopped", "start_mode": "Manual"}
+    ],
+    "vmware_or_virtualbox_startup_items_detected": false,
+    "no_vm_measurements": [
+      {"cpu_percent": 12, "available_memory_mib": 6741, "pages_in_per_second": 0, "disk_read_bytes_per_second": 0, "disk_write_bytes_per_second": 495919, "disk_queue": 0},
+      {"cpu_percent": 10, "available_memory_mib": 6731, "pages_in_per_second": 0, "disk_read_bytes_per_second": 0, "disk_write_bytes_per_second": 224978, "disk_queue": 0},
+      {"cpu_percent": 14, "available_memory_mib": 6723, "pages_in_per_second": 0, "disk_read_bytes_per_second": 0, "disk_write_bytes_per_second": 454398, "disk_queue": 0},
+      {"cpu_percent": 11, "available_memory_mib": 6727, "pages_in_per_second": 0, "disk_read_bytes_per_second": 0, "disk_write_bytes_per_second": 216298, "disk_queue": 0}
+    ]
+  },
+  "designated_clients": {
+    "CONTENT-004": {
+      "source_commit": "2cab3ef9cfddd73b4531ee14edbfe665675327fe",
+      "product_version": "0.2.1",
+      "bytes": 31715840,
+      "sha256": "53192f8561fcf64124c2d7495b0fed3e3e74a62a93b92cb6de79a4e858753e55",
+      "host_launches_by_this_task": 0
+    },
+    "SCORE-01A": {
+      "source_commit": "65c1979090b76da93db779fb6ef95b5c0f014b57",
+      "product_version": "0.2.1",
+      "bytes": 22009856,
+      "sha256": "c25cb478126e28427744e121f2d1952f7f6687fd320484b19bd1d21d0a35b60b",
+      "host_launches_by_this_task": 0
+    }
+  },
+  "read_only_fixture_checks": {
+    "schema10_database": {
+      "bytes": 598016,
+      "sha256": "d87130ff9f1ce722d359a42e76bc47bb7098484790cec0eb2a5e7f6f2f3993b2",
+      "schema": 10,
+      "sqlite_integrity_check": "ok",
+      "foreign_key_violations": 0
+    },
+    "schema10_backup_candidate": {
+      "bytes": 599646,
+      "sha256": "372b0218c5ec12fd0ea194650ce54b3b573ca4af4349d0d3900018162cba1e13",
+      "database_sha256": "d87130ff9f1ce722d359a42e76bc47bb7098484790cec0eb2a5e7f6f2f3993b2",
+      "archive_crc_pass": true,
+      "schema": 10
+    },
+    "schema9_backup_candidate": {
+      "bytes": 4630623,
+      "sha256": "272c668227a0ff0996c1869a7ed640efb9edc8acfff8c0e6f71173d56ee81851",
+      "archive_crc_pass": true,
+      "schema": 9
+    },
+    "resource_pack_v1_candidate": {
+      "bytes": 4891,
+      "sha256": "94f5b77ce3a23be423e0f2edb2bf97922c5f4faef2a63b30674313e47c6cd6b5",
+      "archive_crc_pass": true,
+      "protocol": 1,
+      "schema": 8
+    },
+    "resource_pack_v2": {
+      "bytes": 14757,
+      "sha256": "a6e269eefeb0c854388f2730773761d8244316454d22f8ba952f9f27b636c08a",
+      "archive_crc_pass": true,
+      "protocol": 2,
+      "schema": 10
+    }
+  }
+}
