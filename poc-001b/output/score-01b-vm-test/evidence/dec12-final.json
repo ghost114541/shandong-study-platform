@@ -1,0 +1,17 @@
+{
+  "exe_sha256": [
+    "53192f8561fcf64124c2d7495b0fed3e3e74a62a93b92cb6de79a4e858753e55",
+    "c25cb478126e28427744e121f2d1952f7f6687fd320484b19bd1d21d0a35b60b"
+  ],
+  "local_sha256": {
+    "vm_log": "ab9560a02fac796f249023d60b5d160b7af372b40394c8a35bba41a013019cf7",
+    "score01a_t34_before": "adcd36743f4840267ee50857d5d47007808b112147a4e456397fc8fd34ecbfce",
+    "msi": "1765bae6f5159f67def73413d19a87f229274dcc151aa3c3ca503187dfbb3f66",
+    "dism": "c8f7db8510548124073c79e3abc03de4ba344febe5aeb3d9ad6deaf88eba6c27"
+  },
+  "cold_boot_attempts": 0,
+  "stability": "NOT TESTED",
+  "msi": 0,
+  "dism": 3010,
+  "reboot_pending": true
+}

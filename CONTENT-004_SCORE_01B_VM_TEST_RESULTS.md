@@ -1,5 +1,32 @@
 # SCORE-01B 一次性虚拟机实测结果
 
+## 2026-12-12 最终离线取证
+
+下文保留此前运行记录。本轮开机前多次测得宿主可用内存约 2.2–2.6 GiB，低于来宾 4 GiB 配置。未恢复异常内存状态，冷启动尝试 0 次。15 分钟稳定性、来宾 PowerShell、WebView2 和原生窗口联测均未执行。保留原始两款 EXE 的哈希复核结果，见[脱敏取证](poc-001b/output/score-01b-vm-test/evidence/dec12-final.json)。
+
+- T32 保留 CONTENT-004 通过结果。SCORE-01A 只有上轮窗口等待超时。历史源码 d37202a 的 resource_pack_ipc.rs 中 select_resource_pack 使用 pick_file，标题为“选择本地知卷资源包”。protection_ipc.rs 的 preview_restore 使用“选择知卷备份”。与脚本标题一致，无法确认窗口所属进程、桌面或等待时序。
+- T34 的 CONTENT-004 脚本通过，网页端 CONDITIONAL PASS。SCORE-01A 目录只找到 before.json 和 webview，日志为零字节，缺少拒绝、后置指纹和重启证据。
+- T33 的 CONTENT-004 旧记录仅证明等待无响应及控制连接丢失。无法区分客户端、来宾和工具故障。SCORE-01A 未执行。两者均无安全拒绝及数据保全结论。
+
+### 黑屏诊断
+
+只读解析系统 VDI 与差分链，读到了 NTFS、注册表、两份 EVTX 及测试目录。未做全盘完整性检查。注册表 CurrentBuild 和 CurrentBuildNumber 均为 26300，UBR 9457，DisplayVersion 26H2，BuildLabEx 为 26100.1.amd64fre.ge_release.240331-1435。水印与基础构建字段一致，实际版本按 26300.9457 记录。未验证水印绘制逻辑。
+
+上轮为 3 vCPU、4096 MiB、VMSVGA、3D 关闭、Guest Additions 7.2.22，日志显示 WHP/NEM Snail execution mode，出现心跳延迟。系统日志 6008 发生在启动阶段，应用日志 1000 指向 widgetservice.exe。离线可读的系统和应用记录分别止于 00:27:21 和 00:37:02 UTC。缺少故障全程的来宾分页与进程采样，不能确定根因。WebView2 版本 152.0.4191.66，不能据安装状态推断故障时可用。
+
+### T16 冻结源码 c32f407
+
+src/data-protection-api.ts 对 create_backup、upgrade_exact_schema 和 migrate_storage 均无前端参数。src-tauri/src/protection_ipc.rs 中独立备份由保存框选路径。升级要求 Schema 9、无恢复预览，在配置目录同级的托管目录预检两倍估算库大小加 32 MiB。单独把活动库移至 K 盘不能保证升级写入 K 盘。db/backup.rs 的 prepare_exact_schema_upgrade 创建并核验备份、准备候选库、调用 upgrade_exact_candidate；library_root.rs 的 queue_exact_schema_upgrade 登记 Pending，重启复核身份、指纹和备份哈希后切换。升级准备失败记录 Failed，不能假设自动清除全部候选文件。
+
+| 场景 | 本轮结论 | 证据缺口 |
+| --- | --- | --- |
+| A 预检不足 | BLOCKED | 盘仍为 RAW，未绑定隔离配置到故障卷 |
+| B 备份写满 | BLOCKED | 没有实际写入及失败归档 |
+| C 候选库写满 | BLOCKED | 未触发复制或迁移 |
+| D 释放及重试 | BLOCKED | 无可重试的实测故障状态 |
+
+没有实际卷剩余容量、空间错误、指针差异或恢复结果。未格式化或填盘。仅新增只读准入脚本 windows-vm-t16-preflight.ps1，宿主拒绝路径已验证。它要求独立记录的磁盘序列号、匹配的虚拟机和镜像标识、专用卷、隔离配置及原始合成库哈希。没有可验证的磁盘序列号，不提供写盘或 IPC 驱动。未在来宾验证。G05 仍需正式侧单独授权与审查。
+
 2026-12-12。在断网、无共享、无盘符直通的 Windows 11 企业评估版来宾内，由测试脚本启动两款指定历史 EXE。环境与偏差见 [一次性 VM 专项](CONTENT-004_SCORE_01B_VM_TEST_REPORT.md)。
 
 本文件只登记**实际跑出结果**的用例。未跑完的用例单列，不计入通过。

@@ -1,5 +1,11 @@
 # CONTENT-004-SCORE-01B 精确分值
 
+## 2026-12-12 虚拟机清理与验收边界
+
+[实测及诊断](CONTENT-004_SCORE_01B_VM_TEST_RESULTS.md) · [宿主恢复](CONTENT-004_SCORE_01B_VM_CLEANUP_REPORT.md) · [50 项矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)
+
+虚拟机和专用目录已删除，VirtualBox 已卸载。HypervisorPlatform 禁用请求已成功，DISM 3010 待重启复核。43 PASS、7 PARTIAL。网页端对 CONTENT-004 的 T34 给出 CONDITIONAL PASS。G05 BLOCKED。SCORE-01B、C-P1-SCORE-01 和 CONTENT-004 保持开放。未访问、修改、升级或切换正式活动库。以下历史记录按各自时间理解。
+
 ## 2026-12-10 集中开发冻结与正式上线前门禁
 
 **集中功能开发已结束，整体 PARTIAL，43 PASS、7 PARTIAL。** 网页端独立验收已接受精确分值核心、真实历史隔离迁移与纠错、SCORE-B-P2-03 及正式升级实施方案为 **CONDITIONAL PASS**，接受 T46 Windows 附件与收藏实测，T48 公开源码与登记工作区字节绑定为 **PASS**。纠错前 Schema 10 仅存历史清单，部分早期私人驱动版本缺失，逐字节可重现构建未执行。
