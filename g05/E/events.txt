@@ -1,0 +1,605 @@
+before local 7 2A16B88F242C00572DE1E6C46CE2AC9F1A788AA9BACD5B21F8BC0953B76AB856
+before tasks 300 9129C8D602F238581B980CD14AEF7571887FCC4966043E21A7EB0995A3D10160
+before policy 5 CCF1833296A04B962F9DE555BD5D394DD6A2B8B1C84198802F7B1D1948B618A4
+before services 345 8EF7611CCFE61BD5A67ECDEAB2563A2342A0DDFF6F624B677BC8A0A3E53EE168
+before startup 4 7456F901C03C991F400A6CF48D7963C0B1B40D0448C914182A8772414C713235
+initial vault 0000000000000000001e0000000ced0f - O:BAG:BAD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)
+initial vault\active 000000000000000000100000000d4f65 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+initial vault\backup 000000000000000000200000000d5022 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+initial vault\candidate 000000000000000000210000000d5029 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+initial vault\config 000000000000000000500000000d502b - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+initial vault\retained 000000000000000000200000000d5038 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+initial vault\active\paper.pdf 000000000000000000220000000ceb23 82C65A0A3942177AEDAD421582027C597C6E9BCBDC4DDCEA57183C9BFFB36EDA O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\active\questions.json 000000000000000000200000000d5009 1D900F0F1ABBD9C5047CA376CC6A31047F58009C7DAFAD7BF0D570736FC637C1 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\active\sample.png 000000000000000000300000000d5010 26760D25CD0AEC37FD4DEBAF2964BD223377CFEB6241E0B669BD47722E01D88E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\active\study.sqlite3 0000000000000000001e0000000d5013 F6332F397D07CB2F77AB5195418D537C15AFA0F4DAFF9817E749B58378966CDF O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\active\study.sqlite3-journal 000000000000000000210000000d5006 0CE35B09FC6F1169D4D3B8D183CEE7A0AAFA073A33D7F470690B73C644096B5E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\active\study.sqlite3-shm 0000000000000000003c0000000d501b 1362928284E002B86D7ACAD5D0722A52C5AFDB5FF7A89DFE607A2DE01B721253 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\active\study.sqlite3-wal 000000000000000000200000000d501d 3C44A155E84D61C8D3CB1D25A916F30FFC1E43B4936C4559B19554D25DEB09D2 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\backup\copy.db 000000000000000000240000000d5025 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\candidate\copy.db 000000000000000000240000000d500f 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\config\profile.lock 000000000000000000200000000d502f E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\config\root.json 000000000000000000200000000d5032 46483E100C796F85847E7445852A7120842F0DDD3CB95E54FB56B960201562C3 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+initial vault\retained\copy.db 0000000000000000003b0000000d502a 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+N created standard
+baseline N exit=0
+N match=True admin=False users=True groups=10
+control OK
+baseline 5
+O created standard
+baseline O exit=0
+O match=True admin=False users=True groups=10
+control OK
+baseline 5
+first N exit=0
+N match=True admin=False users=True groups=10
+control OK
+enum OK
+archiveRead 5
+archiveRun 5
+renamedRun 5
+shortcut 5
+parentDeleteChild 5
+vaultDelete OK
+new OK
+recover OK
+DEC27 OK
+crud OK
+active/list OK
+active/deleteChild 5
+active/create OK
+active/delete OK
+config/list OK
+config/deleteChild 5
+config/create OK
+config/delete OK
+candidate/list OK
+candidate/deleteChild 5
+candidate/create OK
+candidate/delete OK
+retained/list OK
+retained/deleteChild 5
+retained/create OK
+retained/delete OK
+backup/list OK
+backup/deleteChild 5
+backup/create OK
+backup/delete OK
+restored/list OK
+restored/deleteChild 5
+restored/create OK
+restored/delete OK
+fresh/list OK
+fresh/deleteChild 5
+fresh/create OK
+fresh/delete OK
+active/paper.pdf/read OK
+active/paper.pdf/write OK
+active/paper.pdf/delete OK
+active/questions.json/read OK
+active/questions.json/write OK
+active/questions.json/delete OK
+active/sample.png/read OK
+active/sample.png/write OK
+active/sample.png/delete OK
+active/study.sqlite3/read OK
+active/study.sqlite3/write OK
+active/study.sqlite3/delete OK
+active/study.sqlite3-journal/read OK
+active/study.sqlite3-journal/write OK
+active/study.sqlite3-journal/delete OK
+active/study.sqlite3-shm/read OK
+active/study.sqlite3-shm/write OK
+active/study.sqlite3-shm/delete OK
+active/study.sqlite3-wal/read OK
+active/study.sqlite3-wal/write OK
+active/study.sqlite3-wal/delete OK
+backup/copy.db/read OK
+backup/copy.db/write OK
+backup/copy.db/delete OK
+candidate/copy.db/read OK
+candidate/copy.db/write OK
+candidate/copy.db/delete OK
+config/profile.lock/read OK
+config/profile.lock/write OK
+config/profile.lock/delete OK
+config/root.json/read OK
+config/root.json/write OK
+config/root.json/delete OK
+retained/copy.db/read OK
+retained/copy.db/write OK
+retained/copy.db/delete OK
+restored/db/read OK
+restored/db/write OK
+restored/db/delete OK
+fresh/test/read OK
+fresh/test/write OK
+fresh/test/delete OK
+granted vault 0000000000000000001e0000000ced0f - O:BAG:BAD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;ROLE_N)
+granted vault\active 000000000000000000100000000d4f65 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+granted vault\backup 000000000000000000200000000d5022 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+granted vault\candidate 000000000000000000210000000d5029 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+granted vault\config 000000000000000000500000000d502b - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+granted vault\fresh 00000000000000000060000000028850 - O:ROLE_NG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+granted vault\restored 0000000000000000001c0000000d5120 - O:ROLE_NG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+granted vault\retained 000000000000000000200000000d5038 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+granted vault\active\paper.pdf 000000000000000000220000000ceb23 82C65A0A3942177AEDAD421582027C597C6E9BCBDC4DDCEA57183C9BFFB36EDA O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\active\questions.json 000000000000000000200000000d5009 1D900F0F1ABBD9C5047CA376CC6A31047F58009C7DAFAD7BF0D570736FC637C1 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\active\sample.png 000000000000000000300000000d5010 26760D25CD0AEC37FD4DEBAF2964BD223377CFEB6241E0B669BD47722E01D88E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\active\study.sqlite3 0000000000000000001e0000000d5013 F6332F397D07CB2F77AB5195418D537C15AFA0F4DAFF9817E749B58378966CDF O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\active\study.sqlite3-journal 000000000000000000210000000d5006 0CE35B09FC6F1169D4D3B8D183CEE7A0AAFA073A33D7F470690B73C644096B5E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\active\study.sqlite3-shm 0000000000000000003c0000000d501b 1362928284E002B86D7ACAD5D0722A52C5AFDB5FF7A89DFE607A2DE01B721253 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\active\study.sqlite3-wal 000000000000000000200000000d501d 3C44A155E84D61C8D3CB1D25A916F30FFC1E43B4936C4559B19554D25DEB09D2 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\backup\copy.db 000000000000000000240000000d5025 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\candidate\copy.db 000000000000000000240000000d500f 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\config\profile.lock 000000000000000000200000000d502f E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\config\root.json 000000000000000000200000000d5032 46483E100C796F85847E7445852A7120842F0DDD3CB95E54FB56B960201562C3 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\fresh\test 000000000000000000200000000d5053 8189FB78515A46AF1D1A45A5593763A986FF6D28F876E5DB8F07A757009EC062 O:ROLE_NG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\restored\db 000000000000000000250000000d5145 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:ROLE_NG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+granted vault\retained\copy.db 0000000000000000003b0000000d502a 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+first O exit=0
+O match=True admin=False users=True groups=10
+control OK
+enum 5
+archiveRead 5
+archiveRun 5
+renamedRun 5
+shortcut 5
+parentDeleteChild 5
+vaultDelete 5
+active/list 5
+active/deleteChild 5
+active/create 5
+active/delete 5
+config/list 5
+config/deleteChild 5
+config/create 5
+config/delete 5
+candidate/list 5
+candidate/deleteChild 5
+candidate/create 5
+candidate/delete 5
+retained/list 5
+retained/deleteChild 5
+retained/create 5
+retained/delete 5
+backup/list 5
+backup/deleteChild 5
+backup/create 5
+backup/delete 5
+restored/list 5
+restored/deleteChild 5
+restored/create 5
+restored/delete 5
+fresh/list 5
+fresh/deleteChild 5
+fresh/create 5
+fresh/delete 5
+active/paper.pdf/read 5
+active/paper.pdf/write 5
+active/paper.pdf/delete 5
+active/paper.pdf/rename 5
+active/paper.pdf/remove 5
+active/paper.pdf/replace 5
+active/paper.pdf/create 5
+active/questions.json/read 5
+active/questions.json/write 5
+active/questions.json/delete 5
+active/questions.json/rename 5
+active/questions.json/remove 5
+active/questions.json/replace 5
+active/questions.json/create 5
+active/sample.png/read 5
+active/sample.png/write 5
+active/sample.png/delete 5
+active/sample.png/rename 5
+active/sample.png/remove 5
+active/sample.png/replace 5
+active/sample.png/create 5
+active/study.sqlite3/read 5
+active/study.sqlite3/write 5
+active/study.sqlite3/delete 5
+active/study.sqlite3/rename 5
+active/study.sqlite3/remove 5
+active/study.sqlite3/replace 5
+active/study.sqlite3/create 5
+active/study.sqlite3-journal/read 5
+active/study.sqlite3-journal/write 5
+active/study.sqlite3-journal/delete 5
+active/study.sqlite3-journal/rename 5
+active/study.sqlite3-journal/remove 5
+active/study.sqlite3-journal/replace 5
+active/study.sqlite3-journal/create 5
+active/study.sqlite3-shm/read 5
+active/study.sqlite3-shm/write 5
+active/study.sqlite3-shm/delete 5
+active/study.sqlite3-shm/rename 5
+active/study.sqlite3-shm/remove 5
+active/study.sqlite3-shm/replace 5
+active/study.sqlite3-shm/create 5
+active/study.sqlite3-wal/read 5
+active/study.sqlite3-wal/write 5
+active/study.sqlite3-wal/delete 5
+active/study.sqlite3-wal/rename 5
+active/study.sqlite3-wal/remove 5
+active/study.sqlite3-wal/replace 5
+active/study.sqlite3-wal/create 5
+backup/copy.db/read 5
+backup/copy.db/write 5
+backup/copy.db/delete 5
+backup/copy.db/rename 5
+backup/copy.db/remove 5
+backup/copy.db/replace 5
+backup/copy.db/create 5
+candidate/copy.db/read 5
+candidate/copy.db/write 5
+candidate/copy.db/delete 5
+candidate/copy.db/rename 5
+candidate/copy.db/remove 5
+candidate/copy.db/replace 5
+candidate/copy.db/create 5
+config/profile.lock/read 5
+config/profile.lock/write 5
+config/profile.lock/delete 5
+config/profile.lock/rename 5
+config/profile.lock/remove 5
+config/profile.lock/replace 5
+config/profile.lock/create 5
+config/root.json/read 5
+config/root.json/write 5
+config/root.json/delete 5
+config/root.json/rename 5
+config/root.json/remove 5
+config/root.json/replace 5
+config/root.json/create 5
+retained/copy.db/read 5
+retained/copy.db/write 5
+retained/copy.db/delete 5
+retained/copy.db/rename 5
+retained/copy.db/remove 5
+retained/copy.db/replace 5
+retained/copy.db/create 5
+restored/db/read 5
+restored/db/write 5
+restored/db/delete 5
+restored/db/rename 5
+restored/db/remove 5
+restored/db/replace 5
+restored/db/create 5
+fresh/test/read 5
+fresh/test/write 5
+fresh/test/delete 5
+fresh/test/rename 5
+fresh/test/remove 5
+fresh/test/replace 5
+fresh/test/create 5
+readyD
+second N exit=0
+N match=True admin=False users=True groups=10
+control OK
+enum OK
+archiveRead 5
+archiveRun 5
+renamedRun 5
+shortcut 5
+parentDeleteChild 5
+vaultDelete OK
+new OK
+recover OK
+DEC27 OK
+crud OK
+active/list OK
+active/deleteChild 5
+active/create OK
+active/delete OK
+config/list OK
+config/deleteChild 5
+config/create OK
+config/delete OK
+candidate/list OK
+candidate/deleteChild 5
+candidate/create OK
+candidate/delete OK
+retained/list OK
+retained/deleteChild 5
+retained/create OK
+retained/delete OK
+backup/list OK
+backup/deleteChild 5
+backup/create OK
+backup/delete OK
+restored/list OK
+restored/deleteChild 5
+restored/create OK
+restored/delete OK
+fresh/list OK
+fresh/deleteChild 5
+fresh/create OK
+fresh/delete OK
+active/paper.pdf/read OK
+active/paper.pdf/write OK
+active/paper.pdf/delete OK
+active/questions.json/read OK
+active/questions.json/write OK
+active/questions.json/delete OK
+active/sample.png/read OK
+active/sample.png/write OK
+active/sample.png/delete OK
+active/study.sqlite3/read OK
+active/study.sqlite3/write OK
+active/study.sqlite3/delete OK
+active/study.sqlite3-journal/read OK
+active/study.sqlite3-journal/write OK
+active/study.sqlite3-journal/delete OK
+active/study.sqlite3-shm/read OK
+active/study.sqlite3-shm/write OK
+active/study.sqlite3-shm/delete OK
+active/study.sqlite3-wal/read OK
+active/study.sqlite3-wal/write OK
+active/study.sqlite3-wal/delete OK
+backup/copy.db/read OK
+backup/copy.db/write OK
+backup/copy.db/delete OK
+candidate/copy.db/read OK
+candidate/copy.db/write OK
+candidate/copy.db/delete OK
+config/profile.lock/read OK
+config/profile.lock/write OK
+config/profile.lock/delete OK
+config/root.json/read OK
+config/root.json/write OK
+config/root.json/delete OK
+retained/copy.db/read OK
+retained/copy.db/write OK
+retained/copy.db/delete OK
+restored/db/read OK
+restored/db/write OK
+restored/db/delete OK
+fresh/test/read OK
+fresh/test/write OK
+fresh/test/delete OK
+second O exit=0
+O match=True admin=False users=True groups=10
+control OK
+enum 5
+archiveRead 5
+archiveRun 5
+renamedRun 5
+shortcut 5
+parentDeleteChild 5
+vaultDelete 5
+active/list 5
+active/deleteChild 5
+active/create 5
+active/delete 5
+config/list 5
+config/deleteChild 5
+config/create 5
+config/delete 5
+candidate/list 5
+candidate/deleteChild 5
+candidate/create 5
+candidate/delete 5
+retained/list 5
+retained/deleteChild 5
+retained/create 5
+retained/delete 5
+backup/list 5
+backup/deleteChild 5
+backup/create 5
+backup/delete 5
+restored/list 5
+restored/deleteChild 5
+restored/create 5
+restored/delete 5
+fresh/list 5
+fresh/deleteChild 5
+fresh/create 5
+fresh/delete 5
+active/paper.pdf/read 5
+active/paper.pdf/write 5
+active/paper.pdf/delete 5
+active/paper.pdf/rename 5
+active/paper.pdf/remove 5
+active/paper.pdf/replace 5
+active/paper.pdf/create 5
+active/questions.json/read 5
+active/questions.json/write 5
+active/questions.json/delete 5
+active/questions.json/rename 5
+active/questions.json/remove 5
+active/questions.json/replace 5
+active/questions.json/create 5
+active/sample.png/read 5
+active/sample.png/write 5
+active/sample.png/delete 5
+active/sample.png/rename 5
+active/sample.png/remove 5
+active/sample.png/replace 5
+active/sample.png/create 5
+active/study.sqlite3/read 5
+active/study.sqlite3/write 5
+active/study.sqlite3/delete 5
+active/study.sqlite3/rename 5
+active/study.sqlite3/remove 5
+active/study.sqlite3/replace 5
+active/study.sqlite3/create 5
+active/study.sqlite3-journal/read 5
+active/study.sqlite3-journal/write 5
+active/study.sqlite3-journal/delete 5
+active/study.sqlite3-journal/rename 5
+active/study.sqlite3-journal/remove 5
+active/study.sqlite3-journal/replace 5
+active/study.sqlite3-journal/create 5
+active/study.sqlite3-shm/read 5
+active/study.sqlite3-shm/write 5
+active/study.sqlite3-shm/delete 5
+active/study.sqlite3-shm/rename 5
+active/study.sqlite3-shm/remove 5
+active/study.sqlite3-shm/replace 5
+active/study.sqlite3-shm/create 5
+active/study.sqlite3-wal/read 5
+active/study.sqlite3-wal/write 5
+active/study.sqlite3-wal/delete 5
+active/study.sqlite3-wal/rename 5
+active/study.sqlite3-wal/remove 5
+active/study.sqlite3-wal/replace 5
+active/study.sqlite3-wal/create 5
+backup/copy.db/read 5
+backup/copy.db/write 5
+backup/copy.db/delete 5
+backup/copy.db/rename 5
+backup/copy.db/remove 5
+backup/copy.db/replace 5
+backup/copy.db/create 5
+candidate/copy.db/read 5
+candidate/copy.db/write 5
+candidate/copy.db/delete 5
+candidate/copy.db/rename 5
+candidate/copy.db/remove 5
+candidate/copy.db/replace 5
+candidate/copy.db/create 5
+config/profile.lock/read 5
+config/profile.lock/write 5
+config/profile.lock/delete 5
+config/profile.lock/rename 5
+config/profile.lock/remove 5
+config/profile.lock/replace 5
+config/profile.lock/create 5
+config/root.json/read 5
+config/root.json/write 5
+config/root.json/delete 5
+config/root.json/rename 5
+config/root.json/remove 5
+config/root.json/replace 5
+config/root.json/create 5
+retained/copy.db/read 5
+retained/copy.db/write 5
+retained/copy.db/delete 5
+retained/copy.db/rename 5
+retained/copy.db/remove 5
+retained/copy.db/replace 5
+retained/copy.db/create 5
+restored/db/read 5
+restored/db/write 5
+restored/db/delete 5
+restored/db/rename 5
+restored/db/remove 5
+restored/db/replace 5
+restored/db/create 5
+fresh/test/read 5
+fresh/test/write 5
+fresh/test/delete 5
+fresh/test/rename 5
+fresh/test/remove 5
+fresh/test/replace 5
+fresh/test/create 5
+APP installed 0.2.1 bdf9553f56c80fa960792a7b386e98841a01f32f209f2018f4d22028219e4ab4
+APP schema 9
+APP picker select_resource_pack
+APP selected select_resource_pack
+APP v1 installed
+APP Stopped Windows Tauri PID=36660 forced=false result=[0,null]
+APP schema 10
+APP image OK
+APP Stopped Windows Tauri PID=42588 forced=false result=[0,null]
+APP installed 0.2.2 bdf9553f56c80fa960792a7b386e98841a01f32f209f2018f4d22028219e4ab4
+APP schema 10
+APP after upgrade image OK
+APP picker import_paper_pdf
+APP selected import_paper_pdf
+APP picker create_exact_resource_pack
+APP selected create_exact_resource_pack
+APP picker select_resource_pack
+APP ERROR Error - [ 'business.mjs:39' ] CDP Runtime.evaluate
+APP close error
+APP exit=1
+APP stderr
+ART Local\G05Synthetic\g05-synthetic.exe BDF9553F56C80FA960792A7B386E98841A01F32F209F2018F4D22028219E4AB4
+ART Roaming\org.example.g05poc01.synthetic\study.sqlite3 484F618FF7C5810828C77FBB91AB4261CCB5FD81212AF5F624E2AAC4D3AB32AC
+ART Roaming\org.example.g05poc01.synthetic\data-protection\profile.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+ART Roaming\org.example.g05poc01.synthetic\data-protection\root.json 542BECFB09DA8E47B6517C20476E7B0B1F583C73D16320943CCFBBEE10E2294F
+ART Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy-schema9.knowbackup E3C49E1B88A5975D7831AB5893938B32872005E13557A16161F89CEAA3B2AA1A
+ART Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy\study.sqlite3 EED356EC0766336F335BBD34CF6E352193C3884DA3E8619108EA5A3575967949
+app O exit=0
+O match=True admin=False users=True groups=10
+app/Local\G05Synthetic\g05-synthetic.exe/read 5
+app/Local\G05Synthetic\g05-synthetic.exe/write 5
+app/Local\G05Synthetic\g05-synthetic.exe/delete 5
+app/Roaming\org.example.g05poc01.synthetic\study.sqlite3/read 5
+app/Roaming\org.example.g05poc01.synthetic\study.sqlite3/write 5
+app/Roaming\org.example.g05poc01.synthetic\study.sqlite3/delete 5
+app/Roaming\org.example.g05poc01.synthetic\data-protection\profile.lock/read 5
+app/Roaming\org.example.g05poc01.synthetic\data-protection\profile.lock/write 5
+app/Roaming\org.example.g05poc01.synthetic\data-protection\profile.lock/delete 5
+app/Roaming\org.example.g05poc01.synthetic\data-protection\root.json/read 5
+app/Roaming\org.example.g05poc01.synthetic\data-protection\root.json/write 5
+app/Roaming\org.example.g05poc01.synthetic\data-protection\root.json/delete 5
+app/Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy-schema9.knowbackup/read 5
+app/Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy-schema9.knowbackup/write 5
+app/Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy-schema9.knowbackup/delete 5
+app/Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy\study.sqlite3/read 5
+app/Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy\study.sqlite3/write 5
+app/Roaming\org.example.g05poc01.synthetic.knowpaper-libraries\KnowPaper-library-drYFTy\study.sqlite3/delete 5
+end vault 0000000000000000001e0000000ced0f - O:BAG:BAD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;ROLE_N)
+end vault\active 000000000000000000100000000d4f65 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+end vault\backup 000000000000000000200000000d5022 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+end vault\candidate 000000000000000000210000000d5029 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+end vault\config 000000000000000000500000000d502b - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+end vault\fresh 00000000000000000060000000028850 - O:ROLE_NG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+end vault\restored 0000000000000000001c0000000d5120 - O:ROLE_NG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+end vault\retained 000000000000000000200000000d5038 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1301bf;;;ROLE_N)
+end vault\active\paper.pdf 000000000000000000220000000ceb23 82C65A0A3942177AEDAD421582027C597C6E9BCBDC4DDCEA57183C9BFFB36EDA O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\active\questions.json 000000000000000000200000000d5009 1D900F0F1ABBD9C5047CA376CC6A31047F58009C7DAFAD7BF0D570736FC637C1 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\active\sample.png 000000000000000000300000000d5010 26760D25CD0AEC37FD4DEBAF2964BD223377CFEB6241E0B669BD47722E01D88E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\active\study.sqlite3 0000000000000000001e0000000d5013 F6332F397D07CB2F77AB5195418D537C15AFA0F4DAFF9817E749B58378966CDF O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\active\study.sqlite3-journal 000000000000000000210000000d5006 0CE35B09FC6F1169D4D3B8D183CEE7A0AAFA073A33D7F470690B73C644096B5E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\active\study.sqlite3-shm 0000000000000000003c0000000d501b 1362928284E002B86D7ACAD5D0722A52C5AFDB5FF7A89DFE607A2DE01B721253 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\active\study.sqlite3-wal 000000000000000000200000000d501d 3C44A155E84D61C8D3CB1D25A916F30FFC1E43B4936C4559B19554D25DEB09D2 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\backup\copy.db 000000000000000000240000000d5025 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\candidate\copy.db 000000000000000000240000000d500f 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\config\profile.lock 000000000000000000200000000d502f E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\config\root.json 000000000000000000200000000d5032 46483E100C796F85847E7445852A7120842F0DDD3CB95E54FB56B960201562C3 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\fresh\test 000000000000000000200000000d5053 8189FB78515A46AF1D1A45A5593763A986FF6D28F876E5DB8F07A757009EC062 O:ROLE_NG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\restored\db 000000000000000000250000000d5145 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:ROLE_NG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+end vault\retained\copy.db 0000000000000000003b0000000d502a 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1301bf;;;ROLE_N)
+rollback vault 0000000000000000001e0000000ced0f - O:BAG:BAD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)
+rollback vault\active 000000000000000000100000000d4f65 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+rollback vault\backup 000000000000000000200000000d5022 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+rollback vault\candidate 000000000000000000210000000d5029 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+rollback vault\config 000000000000000000500000000d502b - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+rollback vault\fresh 00000000000000000060000000028850 - O:ROLE_NG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+rollback vault\restored 0000000000000000001c0000000d5120 - O:ROLE_NG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+rollback vault\retained 000000000000000000200000000d5038 - O:BAG:LOCALD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)
+rollback vault\active\paper.pdf 000000000000000000220000000ceb23 82C65A0A3942177AEDAD421582027C597C6E9BCBDC4DDCEA57183C9BFFB36EDA O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\active\questions.json 000000000000000000200000000d5009 1D900F0F1ABBD9C5047CA376CC6A31047F58009C7DAFAD7BF0D570736FC637C1 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\active\sample.png 000000000000000000300000000d5010 26760D25CD0AEC37FD4DEBAF2964BD223377CFEB6241E0B669BD47722E01D88E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\active\study.sqlite3 0000000000000000001e0000000d5013 F6332F397D07CB2F77AB5195418D537C15AFA0F4DAFF9817E749B58378966CDF O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\active\study.sqlite3-journal 000000000000000000210000000d5006 0CE35B09FC6F1169D4D3B8D183CEE7A0AAFA073A33D7F470690B73C644096B5E O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\active\study.sqlite3-shm 0000000000000000003c0000000d501b 1362928284E002B86D7ACAD5D0722A52C5AFDB5FF7A89DFE607A2DE01B721253 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\active\study.sqlite3-wal 000000000000000000200000000d501d 3C44A155E84D61C8D3CB1D25A916F30FFC1E43B4936C4559B19554D25DEB09D2 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\backup\copy.db 000000000000000000240000000d5025 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\candidate\copy.db 000000000000000000240000000d500f 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\config\profile.lock 000000000000000000200000000d502f E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\config\root.json 000000000000000000200000000d5032 46483E100C796F85847E7445852A7120842F0DDD3CB95E54FB56B960201562C3 O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\fresh\test 000000000000000000200000000d5053 8189FB78515A46AF1D1A45A5593763A986FF6D28F876E5DB8F07A757009EC062 O:ROLE_NG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\restored\db 000000000000000000250000000d5145 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:ROLE_NG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+rollback vault\retained\copy.db 0000000000000000003b0000000d502a 6D024D2D7104750DD5AEF1D98ED9AB640AE98A4080D6806EACE368706482712A O:BAG:LOCALD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)
+baseline N exit=0
+N match=True admin=False users=True groups=10
+control OK
+baseline 5
+baseline O exit=0
+O match=True admin=False users=True groups=10
+control OK
+baseline 5
+N profiles=1
+N removed
+O profiles=0
+O removed
+after local 7 2A16B88F242C00572DE1E6C46CE2AC9F1A788AA9BACD5B21F8BC0953B76AB856
+after tasks 300 9129C8D602F238581B980CD14AEF7571887FCC4966043E21A7EB0995A3D10160
+after policy 5 CCF1833296A04B962F9DE555BD5D394DD6A2B8B1C84198802F7B1D1948B618A4
+after services 345 8EF7611CCFE61BD5A67ECDEAB2563A2342A0DDFF6F624B677BC8A0A3E53EE168
+after startup 4 7456F901C03C991F400A6CF48D7963C0B1B40D0448C914182A8772414C713235
+finished

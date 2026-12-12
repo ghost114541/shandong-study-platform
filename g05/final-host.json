@@ -1,0 +1,20 @@
+{
+    "testAccounts":  0,
+    "loadedProfiles":  0,
+    "profiles":  3,
+    "loaded":  0,
+    "testProcesses":  [
+
+                      ],
+    "sidProcesses":  [
+
+                     ],
+    "count":  5,
+    "extra":  0,
+    "syntheticStartup":  0,
+    "kinds":  [
+
+              ],
+    "hash":  "A04F011257F8438008D7D98466EDC3B8B7EBDA1D4D70DDBE264C58AA27DC08E0",
+    "excludingTest":  "A04F011257F8438008D7D98466EDC3B8B7EBDA1D4D70DDBE264C58AA27DC08E0"
+}

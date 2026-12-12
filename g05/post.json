@@ -1,0 +1,19 @@
+{
+    "profiles":  3,
+    "loaded":  0,
+    "testProcesses":  [
+
+                      ],
+    "sidProcesses":  [
+
+                     ],
+    "count":  6,
+    "extra":  2,
+    "syntheticStartup":  0,
+    "kinds":  [
+                  "OneDrive",
+                  "other"
+              ],
+    "hash":  "A5212417F97391D9534500AFE67EB733C0D81F5FC09FF69DE1A6ED49DA0F6579",
+    "excludingTest":  "7456F901C03C991F400A6CF48D7963C0B1B40D0448C914182A8772414C713235"
+}
