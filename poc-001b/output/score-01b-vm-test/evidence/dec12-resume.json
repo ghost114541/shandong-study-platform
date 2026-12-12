@@ -1,0 +1,37 @@
+{
+  "windows_build": "26300.9457",
+  "guest_up_physical_adapters": 0,
+  "guest_default_routes": 0,
+  "mapped_smb_shares": 0,
+  "host_marker_visible": false,
+  "vboxsvr_reachable": false,
+  "manifest_files_verified": 17,
+  "manifest_hash_mismatches": [],
+  "fault_disk": {
+    "Number": 1,
+    "FriendlyName": "VBOX HARDDISK",
+    "Size": 2147483648,
+    "PartitionStyle": "RAW",
+    "IsBoot": false,
+    "IsSystem": false
+  },
+  "case": {
+    "label": "CONTENT-004",
+    "scenario": "T34",
+    "executableSha256": "53192f8561fcf64124c2d7495b0fed3e3e74a62a93b92cb6de79a4e858753e55",
+    "status": "PASS",
+    "negative": {
+      "error": {
+        "kind": "invalid_content",
+        "message": "不支持此备份格式或 Schema 版本。请使用兼容的知卷版本。"
+      }
+    }
+  },
+  "sha256": {
+    "dec12-CONTENT-004-T34-after.json": "f872f44164632fd4ba4aecae61aedef5f7dd637850ffe206224895263cba4376",
+    "dec12-CONTENT-004-T34-before.json": "f872f44164632fd4ba4aecae61aedef5f7dd637850ffe206224895263cba4376",
+    "dec12-CONTENT-004-T34-result.json": "2ac67bfc617fcabf5a638494a49ad350badcbcc5d3ad7144fe8802824dc7abb7",
+    "iso12.json": "6ff9f22fa3930660c224da89998f9d5d9a9d8fe7423ad7068f349500f2dad2dd"
+  },
+  "SCORE-01A-T34": "PARTIAL: no result retrieved, guest session start timed out twice"
+}
