@@ -1,6 +1,14 @@
 # SCORE-01B 一次性虚拟机清理报告
 
-## 2026-12-12 最终清理记录
+## 2026-12-12 重启后只读复核
+
+**宿主机恢复 PASS。** Windows 在 DISM 返回 3010 后已重启。HypervisorPlatform 已禁用，VirtualMachinePlatform 仍启用。CBS 的 RebootPending、PackagesPending、Windows Update 的 RebootRequired 和 pending.xml 均未检出。VBS、内存完整性和三类防火墙保持运行。
+
+未检出 VirtualBox 进程、服务、驱动、驱动包或网卡。专用目录及两块虚拟磁盘均不存在。采样时可用物理内存 4.37 GiB，C 盘可用 501.41 GiB。
+
+按原清单重算 46 个不同文件的 SHA-256，全部匹配。另与上次提交的四项哈希交叉核对，全部一致。[脱敏复核记录](poc-001b/output/score-01b-vm-test/evidence/dec12-post-reboot.json)仅支持宿主恢复结论。原始证据保存仍为 CONDITIONAL PASS。本轮未启动虚拟机或访问正式活动库。
+
+## 2026-12-12 重启前清理记录
 
 以下较早的保留清单已失效。虚拟机清理 PASS，宿主恢复 PARTIAL，待重启复核。
 

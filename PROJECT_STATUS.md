@@ -4,7 +4,7 @@
 
 [实测及诊断](CONTENT-004_SCORE_01B_VM_TEST_RESULTS.md) · [宿主恢复](CONTENT-004_SCORE_01B_VM_CLEANUP_REPORT.md) · [50 项矩阵](CONTENT-004_SCORE_01B_COMPATIBILITY_MATRIX.md)
 
-虚拟机和专用目录已删除，VirtualBox 已卸载。HypervisorPlatform 禁用请求已成功，DISM 3010 待重启复核。43 PASS、7 PARTIAL。网页端对 CONTENT-004 的 T34 给出 CONDITIONAL PASS。G05 BLOCKED。SCORE-01B、C-P1-SCORE-01 和 CONTENT-004 保持开放。未访问、修改、升级或切换正式活动库。以下历史记录按各自时间理解。
+虚拟机和专用目录已删除，VirtualBox 已卸载。重启后宿主恢复复核 PASS，HypervisorPlatform 已禁用，46 份原始证据哈希全部匹配。原始证据保存和 T16 只读准入脚本维持 CONDITIONAL PASS，T16 真实磁盘不足 BLOCKED。本地虚拟机专项已停止。43 PASS、7 PARTIAL。网页端对 CONTENT-004 的 T34 给出 CONDITIONAL PASS。G05 BLOCKED。SCORE-01B、C-P1-SCORE-01 和 CONTENT-004 保持开放。未访问、修改、升级或切换正式活动库。以下历史记录按各自时间理解。
 
 ## 2026-12-10 集中开发冻结与正式上线前门禁
 

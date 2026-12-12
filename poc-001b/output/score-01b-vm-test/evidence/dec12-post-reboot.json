@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-12",
+  "baseline": "68267b0707fb1d4a4b66008b43d6d4ee5469df53",
+  "host_recovery": "PASS",
+  "boot_after_dism_log": true,
+  "optional_feature_install_state": {
+    "HypervisorPlatform": 2,
+    "VirtualMachinePlatform": 1
+  },
+  "pending_markers_found": [],
+  "vbs_status": 2,
+  "memory_integrity_running": true,
+  "firewall_enabled": [
+    "Domain",
+    "Private",
+    "Public"
+  ],
+  "virtualbox_matches": {
+    "processes": 0,
+    "services": 0,
+    "drivers": 0,
+    "driver_packages": 0,
+    "network_adapters": 0
+  },
+  "vm_directory_exists": false,
+  "remaining_test_disks": 0,
+  "available_physical_kib": 4584912,
+  "free_disk_bytes": 538382909440,
+  "manifest_sha256": "10EE84AA652F0E13D9595FF293E88EA6F92A2BE8AF207FBD2BF3428BA26726CC",
+  "unique_files": 46,
+  "sha256_matches": 46,
+  "prior_summary_matches": 4
+}
