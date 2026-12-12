@@ -1,3 +1,9 @@
+## 2026-12-13 [PREP-A.2 第二检查点](CONTENT-005_PREP_A_2_REPORT.md)
+
+旧版保全通过，后续仅追加独立登记。 [测试与保全矩阵](CONTENT-005_PREP_A_2_REGRESSION_MATRIX.md)
+
+以下为历史登记。
+
 # PREP-A.1 第一检查点复核
 
 2026-12-12 · content/content-005-prep-a · 父提交 `746d0f70b9beded3772bd1d2f9a22a77e3a2b4b9`。原网页端结论 CONDITIONAL PASS。桌面收尾达成 AI 覆盖目标，内容正确性与版次仍 PARTIAL，等待独立复验。

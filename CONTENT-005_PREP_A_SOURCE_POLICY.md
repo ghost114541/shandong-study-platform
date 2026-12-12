@@ -1,3 +1,9 @@
+## 2026-12-13 [PREP-A.2 第二检查点](CONTENT-005_PREP_A_2_REPORT.md)
+
+新增山东六科、外省两卷与全国卷，英语缺完整授权音轨，只计阅读。第三方材料仍为 PERSONAL_ONLY。 [测试与保全矩阵](CONTENT-005_PREP_A_2_REGRESSION_MATRIX.md)
+
+以下为历史登记。
+
 ## 2026-12-12 [PREP-A.1 收尾](CONTENT-005_PREP_A_1_REPORT.md)
 
 五套均为待核候选。其他整理版只作线索，版次冲突不移植分值。额外材料与复核快照沿用 PERSONAL_ONLY。

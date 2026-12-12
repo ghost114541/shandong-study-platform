@@ -44,6 +44,22 @@ def span(pages, bounds):
     return ''.join(pages[a-1:b])
 
 
+def old_options(raw, part):
+    # The frozen format has four labels. Keep PDF extraction order, including math symbols.
+    fields = list(part['options'].items())
+    check([k for k, v in fields] == list('ABCD'), 'label order')
+    start = raw.index(part['stem']) + len(part['stem'])
+    tail = raw[start:].strip()
+    if all(v.strip() == '原卷第2页顶部曲线图 ' + k for k, v in fields):
+        check(part['number'] == 3 and re.fullmatch(r'A\.B\.C\.D\.', norm(tail)), 'figure labels')
+        return
+    for label, value in fields:
+        m = re.match(label + r'(?:[.．]| )', tail)
+        check(m and tail[m.end():].lstrip().startswith(value.strip()), 'option binding')
+        tail = tail[m.end():].lstrip()[len(value.strip()):].strip()
+    check(not tail, 'unbound text')
+
+
 def score_check(score, parts, pdf, evidence):
     state, units, mode = score['state'], score['units'], score['mode']
     check(type(score['partUnits']) is list, 'part units')
@@ -64,7 +80,12 @@ def score_check(score, parts, pdf, evidence):
         check(item['kind'] == 'question' and positive(item['number'])
               and item['number'] == p['number'], 'rubric')
         m = re.search(r'共(\d+)小题,每小题(\d+(?:\.\d{1,2})?)分', norm(quote))
-        check(m and p['number'] <= int(m[1]), 'section')
+        headers = list(re.finditer(r'共(\d+)小题,每小题(\d+(?:\.\d{1,2})?)分',
+                                   norm(''.join(pdf))))
+        check(m and headers, 'section')
+        prior = norm(''.join(pdf[:page-1])) + norm(pdf[page-1]).split(norm(quote), 1)[0]
+        first = 1 + sum(int(h[1]) for h in headers if h.end() <= len(prior))
+        check(first <= p['number'] < first + int(m[1]), 'section')
         values.append(int(Decimal(m[2]) * 100))
     check(score['page'] == evidence[0]['page'] and score['evidence'] == evidence[0]['quote'], 'locator')
     if mode == 'DerivedFromParts':
@@ -173,6 +194,7 @@ def audit(root, pin):
                   and re.match(str(n) + r'[.．]', p['stem']), 'stem')
             check(set(p['options']) == set('ABCD') and all(norm(t) for t in p['options'].values())
                   and re.fullmatch('[ABCD]+', ans) and ans == ''.join(sorted(set(ans))), 'options')
+            old_options(b['raw'], p)
             check(ev['type'] in ('single', 'multiple') and (ev['type'] != 'single' or len(ans) == 1), 'type')
         analysis = b['analysis']
         check(norm(analysis) in norm(atext) and len(norm(analysis)) >= 25

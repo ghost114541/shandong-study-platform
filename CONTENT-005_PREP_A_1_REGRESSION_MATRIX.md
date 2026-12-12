@@ -1,3 +1,9 @@
+## 2026-12-13 [PREP-A.2 第二检查点](CONTENT-005_PREP_A_2_REPORT.md)
+
+以下源码指纹仅对应 A.1，当前版请查新矩阵。 [测试与保全矩阵](CONTENT-005_PREP_A_2_REGRESSION_MATRIX.md)
+
+以下为历史登记。
+
 # PREP-A.1 回归与外部冻结依据
 
 Windows Python 3.12.0，PyMuPDF 2.2（MuPDF 1.28.6）。在依赖可用的独立 Python 环境中，从仓库根执行。用 Git 中 LF 字节计算 SHA-256。私人目录变量指向新快照，PDF 位于其父目录。
