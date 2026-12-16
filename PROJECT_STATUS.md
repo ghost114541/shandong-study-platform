@@ -1,3 +1,9 @@
+# FINAL-001 知卷产品盘点 · 2026-12-16
+
+以个人长期离线学习为主。先完成核心学习体验与九科基础资源，再评估冻结稳定客户端和通过兼容包日常更新的条件。[产品盘点](FINAL-001_PRODUCT_AUDIT.md) · [30 项矩阵](FINAL-001_FEATURE_MATRIX.md) · [学习流程](FINAL-001_LEARNING_WORKFLOW.md) · [资源更新](FINAL-001_PACK_READINESS.md) · [内容基线](FINAL-001_CONTENT_BASELINE.md) · [缺口](FINAL-001_GAP_REGISTER.md) · [建议顺序](FINAL-001_NEXT_PLAN.md)
+
+本轮只盘点，等待网页端独立验收。SCORE-01B 维持 43 PASS、7 PARTIAL。G05 BLOCKED，保留 DEC-042 和 G08。G05-POC-01.1、账户切换、强隔离、VM、历史 EXE 补测及 PREP-A.2.1 和后续内容扩建 PAUSED，均未转为通过。保留历史资料，未迁移正式库，候选不并入正式统计，未启动 FINAL-002。
+
 # CONTENT-004-SCORE-01B 精确分值
 
 ## 2026-12-12 虚拟机清理与验收边界
