@@ -1,3 +1,7 @@
+# FINAL-002-B · 设计检查点待网页端独立审查
+
+FINAL-002-A 网页端 PARTIAL，历史 Rust 78/79 保留。[前置核查](FINAL-002_B_PREFLIGHT.md) · [Schema 11 及未执行 SQL](FINAL-002_B_KNOWLEDGE_SCHEMA_DESIGN.md) · [六科原型](FINAL-002_B_KNOWLEDGE_WORKFLOW.md) · [矩阵](FINAL-002_B_REGRESSION_MATRIX.md)。浏览器内存自测 PASS 44，客户端持久化 BLOCKED。生产仍为 Schema 10，协议、旧验收和部署门禁不变。停止待审。
+
 # FINAL-002-A · 2026-12-18 · 等待独立验收
 
 FINAL-001 网页端结论 CONDITIONAL PASS。当前分支 final/final-002-core-functions。启动与混合读题、全新三包恢复流程 Windows 自测 PASS。整体 PARTIAL，额外 Rust 库测试 78/79，临时 ACL 测试违反本轮执行限制，详见[报告](FINAL-002_A_REPORT.md)和[矩阵](FINAL-002_A_REGRESSION_MATRIX.md)。[讲解设计](FINAL-002_KNOWLEDGE_DESIGN.md)和[复杂题盘点](FINAL-002_QUESTION_STRUCTURE_AUDIT.md)仅供评审。未改协议、Schema、旧验收和部署门禁。G05、PREP-A 暂停范围不变。未进入下一检查点。

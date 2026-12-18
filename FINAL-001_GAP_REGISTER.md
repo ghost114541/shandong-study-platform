@@ -28,3 +28,7 @@
 - A1 / F001-R02 仍开放，已交[讲解设计](FINAL-002_KNOWLEDGE_DESIGN.md)，未迁移或实现。
 - A4 / F001-R05 仍开放。[结构盘点](FINAL-002_QUESTION_STRUCTURE_AUDIT.md)验证已有整题、小问和双卷能力，选项对应、共享材料和依赖仍待审。
 - 新增测试环境记录见[本轮执行偏差](FINAL-002_A_REPORT.md)。锁文件安装不一致、临时 Junction 建立失败和额外测试触及 ACL 分别保留，不据此修改 SCORE-01B。
+
+## FINAL-002-B 增量
+
+A0 延续 A 轮有条件认可，全库 Rust 78/79 不变。A1 P1 仍开放，[六科阅读原型](FINAL-002_B_KNOWLEDGE_WORKFLOW.md)通过浏览器断言，未接客户端。新增修订封存、草稿、审核与备份保全后估计剩余 13–20 人日，等待 [Schema 11 评审](FINAL-002_B_KNOWLEDGE_SCHEMA_DESIGN.md)。正式讲解增量 0，分发留 FINAL-004。

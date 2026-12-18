@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>知卷 · 知识点阅读实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#173b39;font:17px/1.85 system-ui}
+main{max-width:880px;margin:auto;padding:3vh 4vw}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #bacbc3;padding-bottom:14px}
+small,summary{color:#24695f}select,button{font:inherit;border:1px solid #bbcec5;background:white;padding:5px 12px;border-radius:7px;color:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#185950;color:white}nav{margin:18px 0}
+article,aside{background:white;padding:3%;border-radius:14px;height:54vh;overflow:auto}
+h1{font: bold 1.65em serif;margin:0 0 16px}h2{font-size:1.13em;margin-bottom:4px}p{margin:6px 0 16px}
+details{padding:14px;background:#edf5f2;margin:16px 0}summary{cursor:pointer}img{display:block;width:min(100%,360px);margin:auto}
+td,th{padding:6px 18px;border:1px solid #bad2ce}table{border-collapse:collapse} [role=alert]{color:#a63a23}
+</style>
+<main><header><b>知卷　/　知识点讲解</b><small>原创合成 · 仅内存 · 未审核</small></header>
+<section id="reader">
+<nav><label>学科 <select id="subject"></select></label><label>知识点 <select id="point"></select></label></nav>
+<nav id="tabs"></nav><article tabindex="0"></article>
+<nav><button id="direct">直接关联</button><button id="all">含下级查题</button></nav>
+</section>
+<aside hidden tabindex="-1"></aside><output></output></main>
+<script>
+const $=s=>document.querySelector(s)
+const diagram=(alt,body)=>'<img alt="'+alt+'" src="data:image/svg+xml,'+encodeURIComponent(
+ '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" fill="#185950" font-size="15">'+body+'</svg>')+'">'
+const inline=(q,a,why)=>'<details><summary>内嵌例题 · '+q+'</summary><b>答案　'+a+'</b><p>解析　'+why+'</p></details>'
+// Only trusted, authored fixtures enter the markup below.
+const subjects=[
+ ['数学','一次函数','斜率',[
+ ['从图上读变化量','<h2>每向右走一步</h2><p>沿直线从 (0,1) 走到 (2,5)，横坐标增加 2，纵坐标增加 4。<strong>斜率</strong>就是它们的比值。</p><math display="block"><mi>k</mi><mo>=</mo><mfrac><mrow><mn>5</mn><mo>−</mo><mn>1</mn></mrow><mrow><mn>2</mn><mo>−</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mn>2</mn></math>'+
+ diagram('直线 y=2x+1 经过两标记点','<path stroke="#789" d="M40 5V140H305"/><path stroke="#167969" stroke-width="3" d="M40 120L280 0"/><circle cx="40" cy="120" r="4"/><circle cx="200" cy="40" r="4"/><text x="50" y="134">(0,1)</text><text x="210" y="55">(2,5)</text>')+
+ '<h2>易错点</h2><p>图中两轴单位长度不同。用坐标计算，别拿尺量倾角。</p>'+inline('横坐标再加 3，纵坐标增加多少？','6','斜率 2 乘以横坐标变化量 3。')],
+ ['从费用看截距','<p>租灯先付 4 元，每小时另付 2 元。按整小时计费时，费用为 2t + 4。令 t 为零，剩下的就是固定费用。</p>']]],
+ ['物理','匀速运动','速度测量',[['纸带上的等间距','<p>每秒标记一次小车位置。相等时间内位移相等，说明各段平均速度相同。</p>'+
+ diagram('三个采样点等距','<path stroke="gray" d="M40 80H280"/>'+[40,160,280].map((x,i)=>'<circle cx="'+x+'" cy="80" r="6"/><text x="'+x+'" y="110">'+i+' s</text>').join(''))+
+ '<table><tr><th>时间 / s</th><td>0</td><td>1</td><td>2</td></tr><tr><th>位置 / cm</th><td>0</td><td>8</td><td>16</td></tr></table><p>两段均为 8 cm/s。仅凭三个采样点不能排除区间内变速。</p>']]],
+ ['化学','物质的量','系数比',[['从系数到物质的量','<p>完全燃烧时，碳与氧气结合生成二氧化碳。C + O<sub>2</sub> → CO<sub>2</sub></p>'+inline('0.2 mol 碳完全燃烧消耗多少氧气？','0.2 mol','方程式中两种反应物系数之比为 1∶1。')]]],
+ ['生物','细胞结构','细胞核',[['边界与内部','<p>动物细胞的细胞膜调节物质进出。图中深色小圆表示细胞核，它储存细胞中的大部分遗传信息。</p>'+diagram('细胞膜包围细胞质和细胞核','<ellipse cx="145" cy="80" rx="112" ry="68" fill="#e1f3eb" stroke="#185950"/><circle cx="110" cy="80" r="28"/><text x="150" y="85">细胞质</text>')]]],
+ ['语文','细节描写','动作',[['没有说出口的等待','<blockquote>末班车开走了。爷爷把门前那盏灯的灯罩擦了第三遍。</blockquote><p>“第三遍”让擦灯从家务变成反复的等待。车已开走，灯仍亮着，读者从动作中看见不愿放弃的期待。</p>']]],
+ ['英语','条件句','时态',[['把将来留给主句','<p>If the rain stops, we <em>will draw</em> the bridge outside.</p><p>设想未来可能发生的事，if 从句用一般现在时 stops，主句用 will 加动词原形。</p>']]]
+]
+const questions=subjects.flatMap(([s],i)=>[
+ [i,'q'+i,1,0,['y=2x+1，x=1 时 y 是多少？','两秒走了多远？','产物是什么？','哪一结构控制物质进出？','哪处文字表现重复？','找出条件从句。'][i],['3','16 cm','二氧化碳','细胞膜','第三遍','If the rain stops'][i]],
+ [i,'c'+i,1,1,['y=4x 的斜率？','16 cm 用时 2 s，平均速度？','碳与氧气的系数比？','图中深色小圆是什么？','爷爷反复做什么？','stops 是什么时态？'][i],['4','8 cm/s','1∶1','细胞核','擦灯罩','一般现在时'][i]]
+])
+questions.push([0,'q0',2,0,'y=2x+1，x=2 时 y 是多少？','5'])
+const subject=$('#subject'), point=$('#point'), page=$('article'), panel=$('aside')
+subjects.forEach(([s])=>subject.add(new Option(s)))
+function pin(id,rev){
+ const q=questions.find(q=>q[0]===subject.selectedIndex&&q[1]===id&&q[2]===rev)
+ return q?'<details><summary>题库例题 · '+id+' #'+rev+'　'+q[4]+'</summary>答案　'+q[5]+'</details>':'<p role="alert">引用失效，无法读取指定题目修订。</p>'
+}
+function read(index=0){
+ const i=subject.selectedIndex, [s,parent,child,lessons]=subjects[i], empty=point.selectedIndex===1
+ $('#tabs').replaceChildren()
+ if(!empty)lessons.forEach(([title],j)=>{
+ const b=document.createElement('button')
+ b.textContent=title;b.setAttribute('aria-pressed',j===index);b.onclick=()=>read(j);$('#tabs').append(b)
+ })
+ page.innerHTML=(empty?'<h1>'+child+'</h1><p>讲解待补，仍可查找关联试题。</p>':'<h1>'+lessons[index][0]+'</h1>'+lessons[index][1]+pin('q'+i,1))+
+ '<button>相关知识 · '+(empty?parent:child)+'</button>'
+ page.querySelector('button').onclick=()=>{point.selectedIndex=empty?0:1;read()}
+ page.scrollTop=0
+}
+subject.onchange=()=>{
+ point.replaceChildren(...subjects[subject.selectedIndex].slice(1,3).map(n=>new Option(n)))
+ read()
+}
+point.onchange=()=>read()
+subject.onchange()
+function search(deep){
+ const top=page.scrollTop, node=point.selectedIndex, current=new Map()
+ for(const q of questions)if(q[0]===subject.selectedIndex&&(q[3]===node||deep&&!node)&&(!current.has(q[1])||current.get(q[1])[2]<q[2]))current.set(q[1],q)
+ $('#reader').hidden=true;panel.hidden=false
+ panel.innerHTML='<button>← 返回讲解</button><h2>'+point.value+(deep?' · 含下级':' · 直接关联')+' · '+current.size+' 题</h2>'+
+ Array.from(current.values(),q=>pin(q[1],q[2]).replace('题库例题','关联练习')).join('')
+ panel.querySelector('button').onclick=()=>{panel.hidden=true;$('#reader').hidden=false;page.focus();page.scrollTop=top}
+ panel.focus();panel.scrollTop=0
+}
+$('#direct').onclick=()=>search(false)
+$('#all').onclick=()=>search(true)
+</script></html>
