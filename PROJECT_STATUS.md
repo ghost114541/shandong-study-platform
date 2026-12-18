@@ -1,3 +1,7 @@
+# FINAL-002-A · 2026-12-18 · 等待独立验收
+
+FINAL-001 网页端结论 CONDITIONAL PASS。当前分支 final/final-002-core-functions。启动与混合读题、全新三包恢复流程 Windows 自测 PASS。整体 PARTIAL，额外 Rust 库测试 78/79，临时 ACL 测试违反本轮执行限制，详见[报告](FINAL-002_A_REPORT.md)和[矩阵](FINAL-002_A_REGRESSION_MATRIX.md)。[讲解设计](FINAL-002_KNOWLEDGE_DESIGN.md)和[复杂题盘点](FINAL-002_QUESTION_STRUCTURE_AUDIT.md)仅供评审。未改协议、Schema、旧验收和部署门禁。G05、PREP-A 暂停范围不变。未进入下一检查点。
+
 # FINAL-001 知卷产品盘点 · 2026-12-16
 
 以个人长期离线学习为主。先完成核心学习体验与九科基础资源，再评估冻结稳定客户端和通过兼容包日常更新的条件。[产品盘点](FINAL-001_PRODUCT_AUDIT.md) · [30 项矩阵](FINAL-001_FEATURE_MATRIX.md) · [学习流程](FINAL-001_LEARNING_WORKFLOW.md) · [资源更新](FINAL-001_PACK_READINESS.md) · [内容基线](FINAL-001_CONTENT_BASELINE.md) · [缺口](FINAL-001_GAP_REGISTER.md) · [建议顺序](FINAL-001_NEXT_PLAN.md)

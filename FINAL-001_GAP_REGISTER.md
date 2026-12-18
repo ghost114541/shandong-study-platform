@@ -21,3 +21,10 @@
 |D2 P2 延后|强隔离研究和原专项补测不改善当前学习步骤|维持 PAUSED，保留历史资料|本期 0|交接只核对门禁状态，不启动旧任务|
 
 证据入口见[功能矩阵](FINAL-001_FEATURE_MATRIX.md)、[学习流程](FINAL-001_LEARNING_WORKFLOW.md)、[更新验证](FINAL-001_PACK_READINESS.md)。分类指解决问题的主要手段，例如讲解阅读器为 A1，讲解正文为 B2。听力及多点组合筛选的新增范围须先确认。
+
+## FINAL-002-A 跟踪 · 保留上方历史判定
+
+- A0 / F001-R01 已修复，Windows 新建合成库自测通过，待独立审查。[读取、恢复与限制](FINAL-002_A_REGRESSION_MATRIX.md)
+- A1 / F001-R02 仍开放，已交[讲解设计](FINAL-002_KNOWLEDGE_DESIGN.md)，未迁移或实现。
+- A4 / F001-R05 仍开放。[结构盘点](FINAL-002_QUESTION_STRUCTURE_AUDIT.md)验证已有整题、小问和双卷能力，选项对应、共享材料和依赖仍待审。
+- 新增测试环境记录见[本轮执行偏差](FINAL-002_A_REPORT.md)。锁文件安装不一致、临时 Junction 建立失败和额外测试触及 ACL 分别保留，不据此修改 SCORE-01B。

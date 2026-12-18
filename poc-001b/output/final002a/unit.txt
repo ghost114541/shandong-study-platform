@@ -1,0 +1,64 @@
+
+> knowpaper-preview@0.2.1 test
+> node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.ts
+
+✔ TAB-03/05 preserves the full table through JSON and draft parsing (7.0818ms)
+✔ TAB-09 rejects invalid geometry, unsupported blocks and dangerous attributes (4.7948ms)
+✔ TAB-11 single-question paper projection excludes answer and analysis tables (0.3763ms)
+✔ SCORE-B-P1-01 partial above known total (9.7196ms)
+✔ SCORE-B-P1-01 unknown before excessive part (0.4704ms)
+✔ SCORE-B-P1-01 known zero with positive part (0.6397ms)
+✔ SCORE-B-P1-01 partial below known total (0.7101ms)
+✔ SCORE-B-P1-01 complete exact match (0.2953ms)
+✔ SCORE-B-P1-01 complete below known total (0.3239ms)
+✔ SCORE-B-P1-01 derive from complete parts (0.7572ms)
+✔ SCORE-B-P1-01 partial keeps whole unknown (0.2121ms)
+✔ SCORE-B-P1-01 partial above engineering limit (0.3396ms)
+✔ SCORE-B-P1-01 separate detail is not cumulative (0.2599ms)
+✔ SCORE-B-P1-01 separate detail cannot derive total (0.1642ms)
+✔ exact decimal parsing, display and total enforce the new limits (0.8173ms)
+✔ content v3 retains tables and separates original, historical and zero scores (2.1374ms)
+✔ DEV008-T17 changed collection drops a late result and an unmounted read drops a late error (1.1937ms)
+✔ converts POC-001 with the same question and part IDs, scores and source formulae (10.809ms)
+✔ round trip preserves edits, marks, formula sources and bundled/embedded attachments (1.4089ms)
+✔ rejects unsupported versions, duplicate IDs, bad nodes, and remote images (1.905ms)
+✔ paper and answer projection use identical numbering and disjoint content (0.441ms)
+✔ DEV007-T09 crop coordinates round-trip through all right-angle viewport rotations (0.964ms)
+✔ DEV002-T01 中文和缺省可选字段 (4.4035ms)
+✔ DEV002-T01 粗体、斜体、行内公式和换行 (1.054ms)
+✔ DEV002-T01 独立公式和化学方程式 (0.3774ms)
+✔ DEV002-T01 本地内嵌图片与内置图片 (0.7472ms)
+✔ DEV002-T01 有限正数尺寸和空尺寸 (0.2233ms)
+✔ DEV002-T01 零宽度 (0.6128ms)
+✔ DEV002-T01 字符串高度 (0.1973ms)
+✔ DEV002-T01 负高度 (0.1274ms)
+✔ DEV002-T01 绝对本地路径 (0.2595ms)
+✔ DEV002-T01 远程路径 (0.2215ms)
+✔ DEV002-T01 Base64 长度不整除四 (0.2119ms)
+✔ DEV002-T01 Base64 末尾换行 (0.1405ms)
+✔ DEV002-T01 已登记附件（文件未验证） (0.5399ms)
+✔ DEV002-T01 未登记附件 (0.1202ms)
+✔ DEV002-T01 附件大小超过安全整数 (0.161ms)
+✔ DEV002-T01 未知节点 (0.1537ms)
+✔ DEV002-T01 未知段落属性 (0.1604ms)
+✔ DEV002-T01 未知图片属性 (0.0872ms)
+✔ DEV002-T01 未知公式属性 (0.0712ms)
+✔ DEV002-T01 未知标记属性 (0.1082ms)
+✔ DEV002-T01 未知根属性 (0.0693ms)
+✔ DEV002-T01 版本不支持 (0.0624ms)
+✔ DEV002-T01 多小问 (0.4899ms)
+✔ DEV002-T01 小问重复 ID (0.0908ms)
+✔ DEV002-T01 分值不一致 (0.0801ms)
+✔ DEV002-T01 LaTeX 仅空白 (0.0763ms)
+✔ DEV002-T01 答案和解析同样校验 (0.0659ms)
+✔ DEV002-T01 POC 样本保持富文本和小问 ID (3.0171ms)
+✔ SCORE-A02 rejects unsupported decimals and malformed input (0.8459ms)
+✔ SCORE-A02 keeps explicit zero and refuses values beyond the item or part limit (0.1549ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 359.6759

@@ -1,0 +1,114 @@
+(node:18444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+client cacecdc55fd40e5d556b8b4a65c7db6c829833b59f6bd4902060565149d5c877
+6035 startup
+dialog create_backup 保存知卷完整备份
+Syntax Error: No display font for 'Symbol'
+Syntax Error: No display font for 'ArialUnicode'
+PASS Windows v2 original rubric PDF: all seven rendered score rows match their registered regions
+dialog import_paper_pdf 导入试卷 PDF
+dialog import_paper_pdf 导入试卷 PDF
+dialog import_paper_pdf 导入试卷 PDF
+dialog import_paper_pdf 导入试卷 PDF
+dialog create_exact_resource_pack 保存知卷精确资源包
+1.0.0 33017d3d9c0b15c863eba3c083913b4144c4c57e022a17e18bbac99aea1fd937
+dialog create_exact_resource_pack 保存知卷精确资源包
+1.1.0 de94c6903d1d804460d8756bd87d3071a3852da7747b8f29f61c60fd786abccd
+dialog create_exact_resource_pack 保存知卷精确资源包
+1.2.0 3e131bb39af3b738278160e784a2d9d6bd313a2e3fa07f7435ffa951dab1d92f
+dialog preview_restore 选择知卷备份
+{"q":0,"p":0,"files":0,"versions":[]}
+dialog select_resource_pack 选择本地知卷资源包
+{"q":7,"p":1,"files":4,"versions":["1.0.0"]}
+983 base
+legacy probe { kind: 'unsupported_content', message: '不支持的富文本内容版本 3。' }
+3295 first-v3
+restart-v3 74e588a162a6963795e493a8fe7fb7ff723272254dce201f52d7af4f0943f519 74e588a162a6963795e493a8fe7fb7ff723272254dce201f52d7af4f0943f519
+3728 knowledge
+5542 answer
+6444 analysis
+8178 original
+8849 paper-open
+8850 study
+9343 favorites
+10035 favorite-open
+10698 fixed+personal
+11394 pinned
+stale-search 61928a54a8ac824ff985ea65b309a6e17f95efb1e0e4134bcd3a0e0c8fb25764 61928a54a8ac824ff985ea65b309a6e17f95efb1e0e4134bcd3a0e0c8fb25764
+paper 一次方程复习题卷·原卷计分·总分7.5分fixture第1题·数学（7.5分）求解2x=8·练习0Separatedetail·0.5分（未计入小问合计）
+answers 一次方程复习答案解析卷·原卷计分·总分7.5分fixture第1题·数学（7.5分）答案x=4·答案0解析等式两边同时除以2·解析0Separatedetail·0.5分（未计入小问合计）
+16661 pair
+dialog select_resource_pack 选择本地知卷资源包
+rejected unsupported_content
+dialog select_resource_pack 选择本地知卷资源包
+repeat []
+already_installed true
+{"q":7,"p":1,"files":4,"versions":["1.0.0"]}
+dialog select_resource_pack 选择本地知卷资源包
+{"q":8,"p":2,"files":5,"versions":["1.0.0","1.1.0"]}
+dialog select_resource_pack 选择本地知卷资源包
+{"q":8,"p":2,"files":5,"versions":["1.0.0","1.1.0","1.2.0"]}
+21761 versions+preserved
+22264 papers
+22753 packs
+dialog create_backup 保存知卷完整备份
+24059 backup
+dialog preview_restore 选择知卷备份
+backup-restore e6d36f4dd47a26571ef8d67349e1b3c5167dbace100d8b963bf7f8b8f237e629 e6d36f4dd47a26571ef8d67349e1b3c5167dbace100d8b963bf7f8b8f237e629
+{"q":8,"p":2,"files":5,"versions":["1.0.0","1.1.0","1.2.0"]}
+27651 restore+restart
+28073 restored-first
+28897 personal
+29512 original-revision
+29942 restored
+32082 key
+33517 solution
+34948 return
+34948 versions
+35415 print
+35421 print-entry
+35447 trash
+drafts 2
+39634 auto
+39650 auto
+lab paper 实验与选择题卷·原卷计分·总分2.75分fixture第1题·数学（0.25分）Selectevenvalues.A.2B.3C.4第2题·数学（2.5分）LabData:temperatures10and25C（1）1.25分FindRise（2）1.25分DoubleRise
+lab answers 实验与选择答案解析卷·原卷计分·总分2.75分fixture第1题·数学（0.25分）答案ChoiceAC解析Bothdividebytwo.第2题·数学（2.5分）（1）1.25分答案Rise15解析·暂无解析（2）1.25分答案Double30解析·暂无解析
+48055 first-v1
+restart-v1 f04ec591ddda60f738ceb205bd257e38a0d66718fb944d503a9b1036380cdf8a f04ec591ddda60f738ceb205bd257e38a0d66718fb944d503a9b1036380cdf8a
+50357 first-v2
+restart-v2 7fbc594724e6c54246ef39a6b57c699af5e827a20413ec4f0bd0cce6f73d4eaf 7fbc594724e6c54246ef39a6b57c699af5e827a20413ec4f0bd0cce6f73d4eaf
+labels [
+  '数学 · 共享材料：水温记录。A 10℃ B 20℃ · v2 · #12',
+  '数学 · 共享材料：水温记录。A 10℃ B 20℃ · v1 · #11',
+  '数学 · 2025 求解 2x=10 · #9',
+  '数学 · 个人版 2x = 8 · #8',
+  '数学 · LabData: temperatures 10 and 25 C · #7',
+  '数学 · 求解 2x = 8 · 练习 5 · #6',
+  '数学 · 求解 2x = 8 · 练习 4 · #5',
+  '数学 · 求解 2x = 8 · 练习 3 · #4',
+  '数学 · Select even values. A. 2 B. 3 C. 4 · #3',
+  '数学 · Public table and image · #2'
+]
+50813 mixed
+opened 6ad9f797-bc13-4ff9-9841-335da4aee594 12
+opened 76d1e5a6-4b76-4068-9304-792768af68f6 11
+opened public-exact-fixture-q7 9
+52079 read-2
+opened public-exact-fixture-q0 8
+opened public-exact-fixture-q6 7
+53618 read-4
+opened public-exact-fixture-q5 6
+54719 read-5
+opened public-exact-fixture-q4 5
+55808 read-6
+opened public-exact-fixture-q3 4
+opened public-exact-fixture-q2 3
+57356 read-8
+opened public-exact-fixture-q1 2
+recent 7fbc594724e6c54246ef39a6b57c699af5e827a20413ec4f0bd0cce6f73d4eaf 7fbc594724e6c54246ef39a6b57c699af5e827a20413ec4f0bd0cce6f73d4eaf
+58846 unsupported
+59539 recovered
+unsupported+recovery 63a7a33804db260d1e3d7ddba3768553ccdeb316dee7ae0876a47a0f23ed1a1a 63a7a33804db260d1e3d7ddba3768553ccdeb316dee7ae0876a47a0f23ed1a1a
+62507 unsupported-first
+unsupported-startup 63a7a33804db260d1e3d7ddba3768553ccdeb316dee7ae0876a47a0f23ed1a1a 63a7a33804db260d1e3d7ddba3768553ccdeb316dee7ae0876a47a0f23ed1a1a
+END cacecdc55fd40e5d556b8b4a65c7db6c829833b59f6bd4902060565149d5c877
