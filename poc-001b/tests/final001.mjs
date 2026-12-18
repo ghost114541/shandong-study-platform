@@ -421,6 +421,7 @@ try{
     await click('已关联试题（7）')
     await click('打开试题')
     await visible('返回原卷定位')
+    await evaluate("document.querySelector('.paper-sources').scrollIntoView({block:'center'})")
     await screen('paper-open')
   })
   const target={kind:'question',id:id0}
@@ -438,6 +439,11 @@ try{
     await visible('已读取修订 '+publicBefore[0].id)
     await screen('favorite-open')
   }
+  if (routing) {
+    await click('试题检索')
+    await press('[data-search-question-id="'+id0+'"]:enabled')
+    await visible('修订 #'+publicBefore[0].id)
+  }
   const fixed = await call('save_exact_composition', { draft: {
     title: '一次方程复习', settings: { scope: '', duration_minutes: null, gap_mm: 4, answer_space_mm: 0, groups: ['fixture'] },
     mode: 'original', items: [{ revision_id: publicBefore[0].id, group: 'fixture' }],
@@ -447,6 +453,15 @@ try{
   })
 
   mark('fixed+personal')
+  if (routing) {
+    const before = await fingerprint()
+    await click('打开完整试题')
+    await visible('指定历史修订 #'+publicBefore[0].id)
+    await visible('等式两边同时除以')
+    assert.ok(!(await evaluate("document.body.innerText.includes('个人版 2x = 8')")))
+    await screen('pinned')
+    await unchanged(before,'stale-search')
+  }
   const pair=await call('preview_composition',{id:fixed.header.id})
   const paths=await call('export_composition',{id:fixed.header.id,identity:pair.identity,confirmed:false,
     scoring:{mode:'exact_pair',confirmation:{paper_id:fixed.header.id,identity:pair.identity,mode:'original',total_units:750}}})
@@ -512,7 +527,9 @@ try{
   const backup=path('final.knowbackup')
   await chooseFile('create_backup','保存知卷完整备份',backup)
   mark('backup')
+  const backedUp = routing && await fingerprint()
   await restore(backup)
+  if (routing) await unchanged(backedUp,'backup-restore')
   assert.notEqual(await root(),before)
   assert.deepEqual(await check(8,2),final)
   await preserved()
@@ -529,9 +546,11 @@ try{
     await visible('已读取修订 '+user.id)
     await click('阅读当前修订')
     await visible('个人版 2x = 8')
+    await evaluate("document.querySelector('article[aria-label^=修订]').scrollIntoView({block:'center'})")
     await screen('personal')
     await click('阅读公共原版')
     await visible('等式两边同时除以')
+    await evaluate("document.querySelector('article[aria-label^=修订]').scrollIntoView({block:'center'})")
     await screen('original-revision')
     await preserved()
   }
@@ -643,6 +662,13 @@ try{
     await visible('修订 #'+recent[0].current_revision_id+' · 用户版')
     await screen('recovered')
     await unchanged(injected,'unsupported+recovery')
+    await stop()
+    await start()
+    await visible('不支持的富文本内容版本 99')
+    await screen('unsupported-first')
+    await press('[data-question-id="'+id0+'"]:enabled')
+    await visible('已读取修订 '+user.id)
+    await unchanged(injected,'unsupported-startup')
     await preserved()
   }
   assert.deepEqual(partial,[])
