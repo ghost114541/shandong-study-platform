@@ -19,7 +19,7 @@ import { QuestionKnowledge } from './question-knowledge'
 import { QuestionMetadataPanel } from './question-metadata'
 import { PaperLocations } from './paper-locations'
 import type { ReaderTarget, ScreenshotDraft } from './paper-reader-api'
-import { describeError, reviewStatusLabel, sqlite } from './sqlite-api'
+import { describeError, isExact, resolveQuestion, reviewStatusLabel, sqlite } from './sqlite-api'
 import type { QuestionSummary, RevisionDetail, RevisionSummary, Subject } from './sqlite-api'
 
 type Mode = 'paper' | 'answers'
@@ -58,7 +58,9 @@ function activeDocument(content: RevisionContent, field: Field): RichDocument {
   return content.parts[index]?.[key] ?? blank
 }
 
-export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, initialDraft, recovered, returnReader, openReader, onTrashed }: {
+export function SQLiteWorkspace({ startup, openExact, reportGuard, confirmLeave, initialQuestion, initialDraft, recovered, returnReader, openReader, onTrashed }: {
+  startup?: boolean
+  openExact: (question: QuestionSummary) => void
   reportGuard: ReportGuard
   confirmLeave: ConfirmLeave
   initialQuestion?: QuestionSummary
@@ -147,18 +149,18 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
   }
 
   async function load(question: QuestionSummary, view: View, pinned?: number) {
-    let [detail, revisions] = await Promise.all([
-      view === 'current' ? sqlite.current(question.id)
-        : view === 'original' ? sqlite.original(question.id) : sqlite.revision(view),
-      sqlite.revisions(question.id),
-    ])
-    if (pinned !== undefined && view === 'current' && detail?.revision.id !== pinned) {
-      view = pinned
-      detail = await sqlite.revision(pinned)
+    const revisions = await sqlite.revisions(question.id)
+    const id = view === 'original' ? [...revisions].reverse().find(r => r.scope === 'public')?.id
+      : view === 'current' ? pinned : view
+    const detail = view === 'original' && id === undefined ? null
+      : await resolveQuestion({ ...question, current_revision_id: id ?? null })
+    if (detail && isExact(detail)) {
+      openExact({ ...question, current_revision_id: detail.revision.id })
+      return
     }
+    if (pinned !== undefined && view === 'current'
+      && (await sqlite.mixedCurrent(question.id))?.revision.id !== pinned) view = pinned
     if (!detail && view === 'original') throw new Error('这道题没有公共原版。')
-    if (detail && detail.revision.question_id !== question.id) throw new Error('该修订属于另一道试题。')
-    if (!detail && typeof view === 'number') throw new Error('该历史修订不存在。')
     reset({ questionId: question.id, subjectId: question.subject_id, detail, view, fresh: false }, revisions)
   }
 
@@ -166,7 +168,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
     void Promise.all([sqlite.subjects(), sqlite.questions()]).then(async ([allSubjects, allQuestions]) => {
       setSubjects(allSubjects)
       setNewSubject((allSubjects.find((subject) => subject.name === '数学') ?? allSubjects[0])?.id ?? '')
-      const target = initialQuestion ?? allQuestions[0]
+      const target = initialQuestion ?? (startup ? allQuestions[0] : undefined)
       const list = initialQuestion && !allQuestions.some((question) => question.id === initialQuestion.id)
         ? [initialQuestion, ...allQuestions].slice(0, 25) : allQuestions
       setQuestions(list)
@@ -192,7 +194,7 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
         setReturnFromQuestion(questionId)
         reset({ questionId, subjectId: initialDraft.subjectId, detail: null, view: 'current',
           fresh: true, screenshot: initialDraft }, [])
-      } else if (target) await load(target, 'current', initialQuestion?.current_revision_id ?? undefined)
+      } else if (target) await load(target, 'current', target.current_revision_id ?? undefined)
     }).catch((err: unknown) => setError('无法打开 SQLite 工作区：' + describeError(err)))
       .finally(() => setBusy(false))
   }, [])
@@ -340,7 +342,8 @@ export function SQLiteWorkspace({ reportGuard, confirmLeave, initialQuestion, in
           <button disabled={blocked || !newSubject} onClick={newQuestion}>新建试题</button>
           {questions.map((question) => <button key={question.id} title={question.id} data-question-id={question.id}
             disabled={blocked} aria-pressed={selection?.questionId === question.id} onClick={() => open(question)}>
-            <span>{subjectName(question.subject_id)} · {question.id.slice(0, 8)}</span>
+            <span>{subjectName(question.subject_id)} · {question.stem_preview || question.id.slice(-12)}
+              {question.current_revision_id !== null && ' · #' + question.current_revision_id}</span>
           </button>)}
         </aside>
         {selection ? <section className="panel">

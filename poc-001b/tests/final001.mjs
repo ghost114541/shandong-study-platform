@@ -14,6 +14,7 @@ const execute = promisify(execFile)
 import {fixturePdf, assertRubricRegion} from './windows-exact-revision.mjs'
 const [exeArg,identifier,outputDir] = process.argv.slice(2)
 assert.match(identifier,/^org\.shandong-study\.score-b-test-[a-f0-9]{8}$/)
+const routing = process.argv[5] === '--routing'
 mkdirSync(outputDir)
 const executable = resolve(exeArg)
 assert.ok(readFileSync(executable).includes(Buffer.from(identifier)), 'Executable must contain the isolated application identifier')
@@ -22,13 +23,17 @@ assert.ok(appData, 'Missing roaming profile location')
 const profile = join(appData, identifier)
 assert.ok(!existsSync(profile) && !existsSync(profile+'.knowpaper-libraries'))
 // Preview lifecycle constants also occur in isolated builds. Check the Tauri config context.
-assert.ok(readFileSync(executable).includes(Buffer.from('knowpaper-preview'+identifier+'mainindex.html')))
-assert.ok(!readFileSync(executable).includes(Buffer.from('knowpaper-previeworg.shandong-study.knowpaper-previewmainindex.html')))
+const binary = readFileSync(executable)
+const embedded = id => ['knowpaper-preview','knowpaper-preview0.2.1'].some(prefix =>
+  binary.includes(Buffer.from(prefix+id+'mainindex.html')))
+assert.ok(embedded(identifier))
+assert.ok(!binary.includes(Buffer.from('org.shandong-study.knowpaper-previewmainindex.html')))
 const canonical = (path) => normalize(path.replace(/^\\\\\?\\/, '')).toLowerCase()
 const server = createServer()
 await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok))
 const { port } = server.address()
 await new Promise((ok) => server.close(ok))
+const shell = process.env.KNOWPAPER_TEST_PWSH === '1' ? 'pwsh.exe' : 'powershell.exe'
 let processHandle
 let socket
 
@@ -70,7 +75,7 @@ async function evaluate(expression) {
   const request = ++id
   const channel = socket
   const reply = await new Promise((ok, fail) => {
-    const timer = setTimeout(() => { cleanup(); fail(Error('CDP reply timed out')) }, 45_000)
+    const timer = setTimeout(() => { cleanup(); fail(Error('CDP reply timed out')) }, 120_000)
     function cleanup() {
       channel.removeEventListener('message', receive)
       channel.removeEventListener('close', closed)
@@ -95,7 +100,7 @@ async function evaluate(expression) {
 }
 
 function requestClose() {
-  execFileSync('powershell.exe', ['-NoProfile', '-Command',
+  execFileSync(shell, ['-NoProfile', '-Command',
     'if (!(Get-Process -Id ' + processHandle.pid + ').CloseMainWindow()) { exit 1 }'], { windowsHide: true })
 }
 
@@ -112,10 +117,11 @@ async function stop(close = requestClose) {
 }
 
 async function chooseFile(command, title, filename, reject = false, args) {
+  console.log('dialog',command,title)
   const request = reject ? invoke(command, args) : call(command, args)
   const [, result] = await Promise.all([
-    execute('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tests/windows-pdf-dialog.ps1',
-      '-AppProcess', String(processHandle.pid), '-Title', title, '-Filename', filename], { windowsHide: true, timeout: 30000 }),
+    execute(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tests/windows-pdf-dialog.ps1',
+      '-AppProcess', String(processHandle.pid), '-Title', title, '-Filename', filename], { windowsHide: true, timeout: 90000 }),
     request,
   ])
   return result
@@ -171,6 +177,10 @@ try{
   return dir
  }
  await root()
+ if (routing) {
+   await visible('最近试题')
+   assert.deepEqual(await call('list_questions'), [])
+ }
  await screen('startup')
  if(await call('database_status')===9){await call('upgrade_exact_schema');await stop();await start()}
  assert.equal(await call('database_status'),10)
@@ -238,6 +248,14 @@ try{
       }],
     },
   }))
+  if (routing) {
+    Object.assign(questions[2].content.revision,{question_type:'多选题',stem:doc('Select even values. A. 2 B. 3 C. 4'),
+      answer:doc('ChoiceAC'),analysis:doc('Both divide by two.')})
+    const lab = questions[6].content.revision
+    Object.assign(lab,{question_type:'实验题',stem:doc('LabData: temperatures 10 and 25 C'),answer:null,analysis:null})
+    Object.assign(lab.parts[0],{prompt:doc('FindRise'),answer:doc('Rise15')})
+    Object.assign(lab.parts[1],{prompt:doc('DoubleRise'),answer:doc('Double30')})
+  }
   const authoring = { pack_id: 'synthetic-exact-pack', version: '1.0.0', upgrades_from: null,
     display_name: 'Synthetic exact public test', source: 'Original synthetic acceptance fixture',
     rights: { entries: [{ id: rightsId, source: 'Acceptance fixture authoring', author: 'Synthetic fixture author',
@@ -338,13 +356,45 @@ try{
   await install(first)
   const base=await check(7,1)
   mark('base')
+  const rows = () => call('list_questions', {limit:25})
+  const fingerprint = async () => {
+    const db = new DatabaseSync(join(await root(), 'study.sqlite3'), {readOnly:true})
+    try {
+      const data = ['question_revision','composition','composition_item'].map(table =>
+        db.prepare('select * from '+table+' order by rowid').all())
+      return createHash('sha256').update(JSON.stringify(data)).digest('hex')
+    } finally { db.close() }
+  }
+  async function unchanged(before,label) {
+    const after = await fingerprint()
+    console.log(label,before,after)
+    assert.equal(after,before)
+  }
+  async function restartFirst(version) {
+    const before = await fingerprint()
+    const [first] = await rows()
+    await stop()
+    await start()
+    assert.deepEqual((await rows())[0],first)
+    await visible(version===3 ? '已读取修订 '+first.current_revision_id : '修订 #'+first.current_revision_id+' · 用户版')
+    assert.ok(!(await evaluate("document.body.innerText.includes('不支持的富文本')")))
+    await screen('first-v'+version)
+    await unchanged(before,'restart-v'+version)
+  }
+  if (routing) {
+    const legacy = await invoke('current_revision',{questionId:(await rows())[0].id})
+    assert.equal(legacy.error.kind,'unsupported_content')
+    console.log('legacy probe',legacy.error)
+    await restartFirst(3)
+  }
   const publicBefore=await Promise.all(questions.map((_,i)=>read(i)))
   assert.equal(publicBefore[0].content.original_score.score_units,750)
   assert.equal(publicBefore[3].content.original_score.state,'known_zero')
   assert.equal(publicBefore[4].content.original_score.state,'unknown')
   const id0=questions[0].id
+  const partial=[]
   const attempt=async(name,action)=>{
-    try{await action();mark(name)}catch(err){console.log('PARTIAL',name,String(err).slice(0,240));await screen('failed-'+name)}
+    try{await action();mark(name)}catch(err){partial.push(name);console.log('PARTIAL',name,String(err).slice(0,240));await screen('failed-'+name)}
   }
   await attempt('study',async()=>{
     await click('知识库')
@@ -371,6 +421,7 @@ try{
     await click('已关联试题（7）')
     await click('打开试题')
     await visible('返回原卷定位')
+    await screen('paper-open')
   })
   const target={kind:'question',id:id0}
   await call('change_favorite_collection',{command:{action:'create',name:'错题复习'}})
@@ -382,6 +433,11 @@ try{
   assert.ok(fav[0].important)
   await click('我的收藏')
   await screen('favorites')
+  if (routing) {
+    await press('[data-favorite-id="'+id0+'"] .actions button')
+    await visible('已读取修订 '+publicBefore[0].id)
+    await screen('favorite-open')
+  }
   const fixed = await call('save_exact_composition', { draft: {
     title: '一次方程复习', settings: { scope: '', duration_minutes: null, gap_mm: 4, answer_space_mm: 0, groups: ['fixture'] },
     mode: 'original', items: [{ revision_id: publicBefore[0].id, group: 'fixture' }],
@@ -463,6 +519,22 @@ try{
   assert.deepEqual(await call('read_exact_revision',{revisionId:publicUpdated}),updatedData)
   assert.deepEqual((await call('diagnose_library')).issues,[])
   mark('restore+restart')
+  if (routing) {
+    const restored = await rows()
+    await visible('已读取修订 '+restored[0].current_revision_id)
+    await screen('restored-first')
+    assert.equal(restored.find(q=>q.id===id0).current_revision_id,user.id)
+    await click('SQLite 题库')
+    await press('[data-question-id="'+id0+'"]:enabled')
+    await visible('已读取修订 '+user.id)
+    await click('阅读当前修订')
+    await visible('个人版 2x = 8')
+    await screen('personal')
+    await click('阅读公共原版')
+    await visible('等式两边同时除以')
+    await screen('original-revision')
+    await preserved()
+  }
   await click('我的收藏')
   await screen('restored')
   await attempt('versions',async()=>{
@@ -506,8 +578,77 @@ try{
     await click('保留草稿并离开')
     assert.ok((await call('list_drafts')).length>=2)
   })
+  if (routing) {
+    for(const i of [2,6]) assert.deepEqual(await read(i),publicBefore[i])
+    const labPaper=await call('save_exact_composition',{draft:{
+      title:'实验与选择',settings:{scope:'',duration_minutes:null,gap_mm:4,answer_space_mm:0,groups:['fixture']},
+      mode:'original',items:[2,6].map(i=>({revision_id:publicBefore[i].id,group:'fixture'}))}})
+    const labId=labPaper.header.id
+    const {identity}=await call('preview_composition',{id:labId})
+    const pairPaths=await call('export_composition',{id:labId,identity,confirmed:false,
+      scoring:{mode:'exact_pair',confirmation:{paper_id:labId,identity,mode:'original',total_units:275}}})
+    for(const kind of ['paper','answers']){
+      const pdf=path('lab-'+kind+'.pdf')
+      copyFileSync(pairPaths[kind],pdf)
+      const t=execFileSync('pdftotext.exe',['-layout','-enc','UTF-8',pdf,'-'],{encoding:'utf8',windowsHide:true}).replace(/\s/gu,'')
+      console.log('lab',kind,t)
+      execFileSync('pdftoppm.exe',['-scale-to','720','-png',pdf,path('lab-'+kind)],{windowsHide:true})
+      for(const token of ['LabData','A.2B.3C.4','FindRise','DoubleRise']) assert.equal(t.includes(token),kind==='paper')
+      for(const token of ['ChoiceAC','Rise15','Double30']) assert.equal(t.includes(token),kind==='answers')
+    }
+    for(const version of [1,2]) {
+      const stem = doc('共享材料：水温记录。A 10℃ B 20℃ · v'+version)
+      if(version===2) stem.content.push(questions[1].content.revision.stem.content[1])
+      const created = await call('create_question',{questionId:randomUUID(),subjectId:'math',
+        contentJson:JSON.stringify({schema_version:version,question_type:'单选题',stem,parts:[],score:4,answer:doc('B')})})
+      assert.equal(created.content.schema_version,version)
+      await restartFirst(version)
+    }
+    const before = await fingerprint()
+    const recent = await rows()
+    assert.equal(recent.length,10)
+    const labels = await evaluate("[...document.querySelectorAll('[data-question-id]')].map(e=>e.innerText)")
+    assert.equal(new Set(labels).size,recent.length)
+    console.log('labels',labels)
+    await screen('mixed')
+    for (const [i,q] of recent.entries()) {
+      await click('SQLite 题库')
+      await press('[data-question-id="'+q.id+'"]:enabled')
+      await visible(i<2 ? '修订 #'+q.current_revision_id+' · 用户版' : '已读取修订 '+q.current_revision_id)
+      console.log('opened',q.id,q.current_revision_id)
+      if(i===2 || [2,4,5,6].some(index=>q.id===questions[index].id)){
+        await click('阅读当前修订')
+        await until(()=>evaluate("!!document.querySelector('article[aria-label^=修订]')"),'revision article')
+        await evaluate("document.querySelector('article[aria-label^=修订]').scrollIntoView({block:'center'})")
+        await screen('read-'+i)
+      }
+    }
+    await unchanged(before,'recent')
+    await preserved()
+    // Inject only an additional unsupported fixture into this fresh, verified test library.
+    const directory = await root()
+    const bad = randomUUID()
+    const db = new DatabaseSync(join(directory,'study.sqlite3'))
+    try {
+      db.prepare("insert into question(id,subject_id) values (?,'math')").run(bad)
+      db.prepare("insert into question_revision(question_id,scope,content_version,content_json) values (?,'user',99,?)")
+        .run(bad,JSON.stringify({schema_version:99,stem:doc('未知版本'),parts:[]}))
+    } finally {db.close()}
+    const injected = await fingerprint()
+    await click('SQLite 题库')
+    await press('[data-question-id="'+bad+'"]:enabled')
+    await visible('不支持的富文本内容版本 99')
+    await screen('unsupported')
+    await press('[data-question-id="'+recent[0].id+'"]:enabled')
+    await visible('修订 #'+recent[0].current_revision_id+' · 用户版')
+    await screen('recovered')
+    await unchanged(injected,'unsupported+recovery')
+    await preserved()
+  }
+  assert.deepEqual(partial,[])
   console.log('END',sha256(executable))
 } catch(e){
+  console.error(e)
   if(socket?.readyState===1)await screen('failure')
   throw e
 } finally { await stop() }

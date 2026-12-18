@@ -692,6 +692,7 @@ fn dev002_editor_atomic_create_reopen_and_revision_conflicts() {
             id: "editor-q".into(),
             subject_id: "math".into(),
             current_revision_id: Some(a),
+            stem_preview: Some("请写出推导过程".into()),
         }]
     );
     db.record_review(a, review(Verdict::Passed, "2026-11-16", None))

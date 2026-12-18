@@ -38,6 +38,7 @@ pub struct QuestionSummary {
     pub id: String,
     pub subject_id: String,
     pub current_revision_id: Option<i64>,
+    pub stem_preview: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -127,7 +128,10 @@ impl Database {
 
     pub fn recent_questions(&self, limit: i64) -> Result<Vec<QuestionSummary>> {
         let mut statement = self.connection.prepare(
-            "SELECT q.id, q.subject_id, r.id FROM visible_question q
+            "SELECT q.id, q.subject_id, r.id,
+                    (SELECT substr(atom, 1, 36) FROM json_tree(r.content_json, '$.stem')
+                     WHERE key='text' AND type='text' AND trim(atom)<>'' LIMIT 1)
+             FROM visible_question q
              LEFT JOIN current_question_revision r ON r.question_id = q.id
              ORDER BY r.id DESC, q.id LIMIT ?1",
         )?;
@@ -136,6 +140,7 @@ impl Database {
                 id: row.get(0)?,
                 subject_id: row.get(1)?,
                 current_revision_id: row.get(2)?,
+                stem_preview: row.get(3)?,
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)

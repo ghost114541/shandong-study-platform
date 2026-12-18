@@ -522,6 +522,7 @@ impl Database {
             id,
             subject_id,
             current_revision_id: Some(revision),
+            stem_preview: None,
         })
     }
 }

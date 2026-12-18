@@ -12,6 +12,7 @@ export interface QuestionSummary {
   id: string
   subject_id: string
   current_revision_id: number | null
+  stem_preview?: string | null
 }
 
 export interface RevisionSummary {
@@ -77,17 +78,8 @@ export const sqlite = {
   current: (questionId: string) => read('current_revision', { questionId }),
   original: (questionId: string) => read('public_original', { questionId }),
   revision: (revisionId: number) => read('read_revision', { revisionId }),
-  async mixedRevision(revisionId: number): Promise<RevisionDetail | ExactRevisionDetail | null> {
-    try { return await read('read_revision', { revisionId }) }
-    catch (error) {
-      if ((error as { kind?: string }).kind !== 'unsupported_content') throw error
-      const [revision, review] = await Promise.all([
-        invoke<ExactRevisionDetail['revision']>('read_exact_revision', { revisionId }),
-        sqlite.review(revisionId),
-      ])
-      return { ...review, revision: { ...revision, content: parseExactRevisionContent(revision.content) } }
-    }
-  },
+  mixedRevision: (revisionId: number) => mixedRead({ revisionId }),
+  mixedCurrent: (questionId: string) => mixedRead({ questionId }),
   review: (revisionId: number) => invoke<RevisionReview>('revision_review', { revisionId }),
   async save(questionId: string, subjectId: string, fresh: boolean, expectedCurrent: number | null, draft: RevisionContent, source?: RegionLink, draftToken?: DraftToken): Promise<Revision> {
     const contentJson = JSON.stringify(parseRevisionContent(draft))
@@ -103,4 +95,38 @@ export function describeError(error: unknown): string {
     return error.message
   }
   return String(error)
+}
+
+export function isExact(detail: RevisionDetail | ExactRevisionDetail): detail is ExactRevisionDetail {
+  return detail.revision.content.schema_version === 3
+}
+
+// Only the legacy decoder's version error permits a second decode of the same target.
+async function mixedRead(args: { revisionId: number } | { questionId: string }): Promise<RevisionDetail | ExactRevisionDetail | null> {
+  const pinned = 'revisionId' in args
+  try { return await read(pinned ? 'read_revision' : 'current_revision', args) }
+  catch (error) {
+    if ((error as { kind?: string })?.kind !== 'unsupported_content') throw error
+    let revision
+    try {
+      revision = await invoke<ExactRevisionDetail['revision'] | null>(
+        pinned ? 'read_exact_revision' : 'current_exact_revision', args)
+    } catch (cause) {
+      if ((cause as { kind?: string })?.kind === 'unsupported_content') throw error
+      if ((cause as { kind?: string })?.kind === 'incompatible_database') {
+        throw new Error(describeError(error) + ' ' + describeError(cause))
+      }
+      throw cause
+    }
+    if (!revision || !Number.isSafeInteger(revision.id)) throw new Error('无法定位精确修订。')
+    return { ...await sqlite.review(revision.id), revision: { ...revision, content: parseExactRevisionContent(revision.content) } }
+  }
+}
+
+export async function resolveQuestion(question: QuestionSummary) {
+  const id = question.current_revision_id
+  const detail = id === null ? await sqlite.mixedCurrent(question.id) : await sqlite.mixedRevision(id)
+  if (id !== null && detail?.revision.id !== id) throw new Error('指定修订不存在。')
+  if (detail && detail.revision.question_id !== question.id) throw new Error('该修订属于另一道试题。')
+  return detail
 }

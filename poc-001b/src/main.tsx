@@ -18,7 +18,7 @@ import { DataManagement } from './data-management'
 import { protection } from './data-protection-api'
 import type { DraftRecord } from './data-protection-api'
 import type { DraftProtection } from './use-autosave'
-import { describeError, sqlite } from './sqlite-api'
+import { describeError, isExact, resolveQuestion } from './sqlite-api'
 import type { KnowledgeTarget } from './favorites-workspace'
 import { favoritesSaving, refreshFavorites } from './use-favorites'
 import type { SearchSeed } from './knowledge-api'
@@ -29,7 +29,7 @@ import './style.css'
 
 const PaperLibrary = lazy(() => import('./paper-library').then(({ PaperLibrary }) => ({ default: PaperLibrary })))
 
-type Workspace = { name: 'editor'; question?: QuestionSummary; source?: ReaderTarget; draft?: ScreenshotDraft; recovered?: DraftRecord }
+type Workspace = { name: 'editor'; startup?: boolean; question?: QuestionSummary; source?: ReaderTarget; draft?: ScreenshotDraft; recovered?: DraftRecord }
   | { name: 'exact'; recovered?: DraftRecord; question?: QuestionSummary; source?: ReaderTarget }
   | { name: 'search'; seed?: SearchSeed } | { name: 'papers'; target?: ReaderTarget }
   | { name: 'knowledge'; target?: KnowledgeTarget }
@@ -39,7 +39,7 @@ type Workspace = { name: 'editor'; question?: QuestionSummary; source?: ReaderTa
 
 function App() {
   const questionNavigation = useRef(0)
-  const [workspace, setWorkspace] = useState<Workspace>({ name: 'editor' })
+  const [workspace, setWorkspace] = useState<Workspace>({ name: 'editor', startup: true })
   const composition = useComposition()
   const [exactQueue, setExactQueue] = useState<number[]>([])
   const consumeExactQueue = useCallback(() => setExactQueue([]), [])
@@ -172,20 +172,15 @@ function App() {
 
   async function openQuestion(question: QuestionSummary, source?: ReaderTarget) {
     const request = ++questionNavigation.current
-    let exact = false
-    if (exactAvailable) {
-      try { await sqlite.current(question.id) }
-      catch (error) {
-        if (request !== questionNavigation.current) return
-        if ((error as { kind?: string }).kind !== 'unsupported_content') {
-          setWindowError(describeError(error))
-          return
-        }
-        exact = true
-      }
+    try {
+      const detail = await resolveQuestion(question)
+      if (request !== questionNavigation.current) return
+      setWindowError('')
+      const target = { ...question, current_revision_id: detail?.revision.id ?? null }
+      navigate({ name: detail && isExact(detail) ? 'exact' : 'editor', question: target, source })
+    } catch (error) {
+      if (request === questionNavigation.current) setWindowError(describeError(error))
     }
-    if (request !== questionNavigation.current) return
-    navigate(exact ? { name: 'exact', question, source } : { name: 'editor', question, source })
   }
 
   function navigate(next: Workspace) {
@@ -232,7 +227,9 @@ function App() {
         onClick={() => navigate({ name: 'data', panel: 'drafts' })}>查看可恢复草稿</button>
     </div>}
     {workspace.name === 'legacy' && <LegacyWorkspace reportGuard={reportGuard} />}
-    {workspace.name === 'editor' && <SQLiteWorkspace reportGuard={reportGuard} confirmLeave={confirmLeave}
+    {workspace.name === 'editor' && <SQLiteWorkspace startup={workspace.startup}
+      openExact={(question) => { setWindowError(''); setWorkspace({ name: 'exact', question, source: workspace.question?.id === question.id ? workspace.source : undefined }) }}
+      reportGuard={reportGuard} confirmLeave={confirmLeave}
       initialQuestion={workspace.question} initialDraft={workspace.draft} recovered={workspace.recovered}
       returnReader={workspace.source ?? workspace.draft?.target} onTrashed={libraryChanged}
       openReader={(target) => navigate({ name: 'papers', target })} />}

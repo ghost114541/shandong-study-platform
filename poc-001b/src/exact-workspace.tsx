@@ -5,7 +5,7 @@ import { parseExactDraftContent, parseExactRevisionContent, parseRevisionContent
 import type { ExactRevisionContent, RichDocument } from './model'
 import { displayScore, formatScoreUnits, parseScoreUnits, projectLegacyScore } from './score-units'
 import type { OriginalScore } from './score-units'
-import { describeError, reviewStatusLabel, sqlite } from './sqlite-api'
+import { describeError, isExact, resolveQuestion, reviewStatusLabel, sqlite } from './sqlite-api'
 import type { QuestionSummary, RevisionReview, RevisionSummary } from './sqlite-api'
 import { QuestionKnowledge } from './question-knowledge'
 import { PaperLocations } from './paper-locations'
@@ -109,6 +109,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
   reportGuard: ReportGuard
 }) {
   const [questionId, setQuestionId] = useState(recovered?.object_id ?? initialQuestion?.id ?? crypto.randomUUID())
+  const [historical, setHistorical] = useState<number | null>(null)
   const [lookup, setLookup] = useState(initialQuestion?.id ?? '')
   const [subject, setSubject] = useState('math')
   const [currentSubject, setCurrentSubject] = useState(initialQuestion?.subject_id)
@@ -192,7 +193,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
         setDirty(true)
         setEpoch((value) => value + 1)
       }).catch((cause) => setError(describeError(cause))).finally(endOperation)
-    } else if (initialQuestion) void load(initialQuestion.id)
+    } else if (initialQuestion) void load(initialQuestion.id, initialQuestion.current_revision_id)
   }, [recovered, initialQuestion])
 
   function replaceContent(next: ExactRevisionContent) {
@@ -228,21 +229,17 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
       })
     }
   }
-  async function load(id: string) {
+  async function load(id: string, pinned?: number | null) {
     if (dirty || !beginOperation()) return
     try {
-      let result: EditableRevision
-      try {
-        const current = await invoke<EditableRevision | null>('current_exact_revision', { questionId: id })
-        if (!current) throw new Error('找不到试题')
-        result = { ...current, content: parseExactRevisionContent(current.content) }
-      } catch (cause) {
-        if ((cause as {kind?: string}).kind !== 'unsupported_content') throw cause
-        const legacy = await invoke<{ revision: { id: number; content: unknown } } | null>('current_revision', { questionId: id })
-        if (!legacy) throw new Error('找不到试题')
-        result = { id: legacy.revision.id, question_id: id,
-          content: projectLegacy(parseRevisionContent(legacy.revision.content)) }
+      const detail = await resolveQuestion({ id, subject_id: '', current_revision_id: pinned ?? null })
+      if (!detail) throw new Error('找不到试题')
+      if (pinned != null && (await sqlite.mixedCurrent(id))?.revision.id !== pinned) {
+        setHistorical(pinned)
+        return
       }
+      const result: EditableRevision = isExact(detail) ? detail.revision
+        : { ...detail.revision, content: projectLegacy(detail.revision.content) }
       setQuestionId(result.question_id)
       setBase(result.id)
       setNewSource(undefined)
@@ -308,6 +305,11 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
   }
   const selected = content.parts.find((part) => part.id === slot)
   const document = selected ? (field === 'stem' ? selected.prompt : selected[field]) : content[field]
+  if (historical !== null) return <main className="panel">
+    <h1>指定历史修订 #{historical}</h1>
+    {returnReader && <button onClick={() => openReader(returnReader)}>返回原卷定位</button>}
+    <ExactHistory questionId={questionId} current={null} pinned={historical} reportGuard={setImportActive} />
+  </main>
   const disabled = busy || importing
   return <main className="panel">
     <h1>精确分值编辑</h1>
@@ -447,9 +449,9 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
   </main>
 }
 
-function ExactHistory({ questionId, current, reportGuard }: { questionId: string; current: number; reportGuard: (busy: boolean) => void }) {
+function ExactHistory({ questionId, current, pinned, reportGuard }: { questionId: string; current: number | null; pinned?: number; reportGuard: (busy: boolean) => void }) {
   const [history, setHistory] = useState<RevisionSummary[]>([])
-  const [selected, setSelected] = useState<number | null>(null)
+  const [selected, setSelected] = useState<number | null>(pinned ?? null)
   const [review, setReview] = useState<RevisionReview | null>(null)
   const [record, setRecord] = useState<EditableRevision | null>(null)
   const [error, setError] = useState('')
@@ -462,22 +464,11 @@ function ExactHistory({ questionId, current, reportGuard }: { questionId: string
   useEffect(() => {
     if (selected === null) return
     let active = true
-    const read = async () => {
-      try {
-        const revision = await invoke<EditableRevision>('read_exact_revision', { revisionId: selected })
-        return { ...revision, content: parseExactRevisionContent(revision.content) }
-      } catch (cause) {
-        if ((cause as {kind?: string}).kind !== 'unsupported_content') throw cause
-        const legacy = await sqlite.revision(selected)
-        if (!legacy) throw new Error('修订不存在')
-        return { id: selected, question_id: questionId, content: projectLegacy(legacy.revision.content) }
-      }
-    }
-    void Promise.all([read(), sqlite.review(selected)]).then(([revision, review]) => {
-      if (active) {
-        setRecord(revision)
-        setReview(review)
-      }
+    void resolveQuestion({ id: questionId, subject_id: '', current_revision_id: selected }).then((detail) => {
+      if (!active || !detail) return
+      setRecord(isExact(detail) ? detail.revision
+        : { ...detail.revision, content: projectLegacy(detail.revision.content) })
+      setReview(detail)
     }).catch((cause) => { if (active) setError(describeError(cause)) })
     return () => { active = false }
   }, [selected, questionId])
@@ -488,7 +479,7 @@ function ExactHistory({ questionId, current, reportGuard }: { questionId: string
   return <section aria-label="试题修订阅读">
     <h2>试题修订</h2>
     <div className="actions">
-      <button onClick={() => view(current)}>阅读当前修订</button>
+      {current !== null && <button onClick={() => view(current)}>阅读当前修订</button>}
       {original && <button onClick={() => view(original.id)}>阅读公共原版</button>}
       <label>历史修订 <select value={selected ?? ''} onChange={(event) => {
         if (event.target.value) view(Number(event.target.value))
