@@ -159,6 +159,11 @@ const screen=async name=>{
   mark(name)
 }
 const visible=label=>until(()=>evaluate('document.body.innerText.includes('+JSON.stringify(label)+')'),label)
+async function showRevision(id, text) {
+  const selector = JSON.stringify('article[aria-label="修订 '+id+'"]')
+  await until(()=>evaluate('document.querySelector('+selector+')?.innerText.includes('+JSON.stringify(text)+')'), 'revision '+id+' '+text)
+  await evaluate("document.querySelector("+selector+").scrollIntoView({block:'center'})")
+}
 const press=async selector=>{
   await until(()=>evaluate("!!document.querySelector("+JSON.stringify(selector)+")"),selector)
   await evaluate("document.querySelector("+JSON.stringify(selector)+").click()")
@@ -421,6 +426,7 @@ try{
     await click('已关联试题（7）')
     await click('打开试题')
     await visible('返回原卷定位')
+    await until(()=>evaluate("!!document.querySelector('.paper-sources')"),'paper source link')
     await evaluate("document.querySelector('.paper-sources').scrollIntoView({block:'center'})")
     await screen('paper-open')
   })
@@ -441,6 +447,7 @@ try{
   }
   if (routing) {
     await click('试题检索')
+    await delay(400)
     await press('[data-search-question-id="'+id0+'"]:enabled')
     await visible('修订 #'+publicBefore[0].id)
   }
@@ -545,12 +552,10 @@ try{
     await press('[data-question-id="'+id0+'"]:enabled')
     await visible('已读取修订 '+user.id)
     await click('阅读当前修订')
-    await visible('个人版 2x = 8')
-    await evaluate("document.querySelector('article[aria-label^=修订]').scrollIntoView({block:'center'})")
+    await showRevision(user.id,'个人版 2x = 8')
     await screen('personal')
     await click('阅读公共原版')
-    await visible('等式两边同时除以')
-    await evaluate("document.querySelector('article[aria-label^=修订]').scrollIntoView({block:'center'})")
+    await showRevision(publicBefore[0].id,'等式两边同时除以')
     await screen('original-revision')
     await preserved()
   }
