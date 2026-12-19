@@ -14,6 +14,7 @@ const execute = promisify(execFile)
 import {fixturePdf, assertRubricRegion} from './windows-exact-revision.mjs'
 const [exeArg,identifier,outputDir] = process.argv.slice(2)
 assert.match(identifier,/^org\.shandong-study\.score-b-test-[a-f0-9]{8}$/)
+const fixturesOnly = process.argv[5] === '--b2-fixtures'
 const routing = process.argv[5] === '--routing'
 mkdirSync(outputDir)
 const executable = resolve(exeArg)
@@ -120,7 +121,7 @@ async function chooseFile(command, title, filename, reject = false, args) {
   console.log('dialog',command,title)
   const request = reject ? invoke(command, args) : call(command, args)
   const [, result] = await Promise.all([
-    execute(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tests/windows-pdf-dialog.ps1',
+    execute(shell, ['-NoProfile', ...(fixturesOnly ? [] : ['-ExecutionPolicy', 'Bypass']), '-File', 'tests/windows-pdf-dialog.ps1',
       '-AppProcess', String(processHandle.pid), '-Title', title, '-Filename', filename], { windowsHide: true, timeout: 90000 }),
     request,
   ])
@@ -308,7 +309,7 @@ try{
     }
     return result
   })()
-  execFileSync('python',['tests/windows-exact-pack-fixtures.py',first,resolve(outputDir),'wrong-protocol'],{windowsHide:true})
+  if (!fixturesOnly) execFileSync('python',['tests/windows-exact-pack-fixtures.py',first,resolve(outputDir),'wrong-protocol'],{windowsHide:true})
   const select = (filename, reject = false) => chooseFile('select_resource_pack', selectName, filename, reject)
   const install = async (filename) => {
     const preview = await select(filename)
@@ -401,7 +402,7 @@ try{
   const attempt=async(name,action)=>{
     try{await action();mark(name)}catch(err){partial.push(name);console.log('PARTIAL',name,String(err).slice(0,240));await screen('failed-'+name)}
   }
-  await attempt('study',async()=>{
+  if (!fixturesOnly) await attempt('study',async()=>{
     await click('知识库')
     await screen('knowledge')
     await click('试题检索')
@@ -469,6 +470,7 @@ try{
     await screen('pinned')
     await unchanged(before,'stale-search')
   }
+  if (!fixturesOnly) {
   const pair=await call('preview_composition',{id:fixed.header.id})
   const paths=await call('export_composition',{id:fixed.header.id,identity:pair.identity,confirmed:false,
     scoring:{mode:'exact_pair',confirmation:{paper_id:fixed.header.id,identity:pair.identity,mode:'original',total_units:750}}})
@@ -482,6 +484,7 @@ try{
     execFileSync('pdftoppm.exe',['-scale-to','720','-png',pdf,path(kind)],{windowsHide:true})
   }
   mark('pair')
+  }
   const token={id:randomUUID(),sequence:1}
   const draft={token,object_type:'question',object_id:id0,base_revision:user.id,
     payload:{content:{...user.content,stem:doc('草稿 2x = 8')}},attachments:[]}
@@ -496,6 +499,7 @@ try{
     assert.deepEqual(await call('read_exact_revision',{revisionId:publicBefore[0].id}),publicBefore[0])
   }
   await preserved()
+  if (!fixturesOnly) {
   const prior=await audit()
   const wrong=await select(path('wrong-protocol.studyzip'),true)
   assert.ok(wrong.error)
@@ -507,6 +511,7 @@ try{
   assert.deepEqual(again.conflicts,[])
   console.log('already_installed',again.already_installed)
   assert.deepEqual(await check(7,1),prior)
+  }
   await install(year)
   await check(8,2)
   await preserved()
@@ -534,6 +539,10 @@ try{
   const backup=path('final.knowbackup')
   await chooseFile('create_backup','保存知卷完整备份',backup)
   mark('backup')
+  if (fixturesOnly) {
+    assert.equal((await call('database_status')),10)
+    console.log('B2 baseline',sha256(backup))
+  } else {
   const backedUp = routing && await fingerprint()
   await restore(backup)
   if (routing) await unchanged(backedUp,'backup-restore')
@@ -678,6 +687,7 @@ try{
   }
   assert.deepEqual(partial,[])
   console.log('END',sha256(executable))
+  }
 } catch(e){
   console.error(e)
   if(socket?.readyState===1)await screen('failure')

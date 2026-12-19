@@ -59,7 +59,6 @@ export function prepare(body: Body, final = false) {
         block.type !== 'paragraph' ||
         !!block.content?.some((n) => n.type === 'inlineMath' || (n.type === 'text' && n.text.trim()))
     }
-    if (final && !meaningful) return false
     return meaningful
   }
   for (const b of body.blocks) {
@@ -94,6 +93,7 @@ export function prepare(body: Body, final = false) {
   return result
 }
 function Question({ revision, question }: { revision?: number; question: string }) {
+  const [original, reveal] = useState(false)
   const [data, set] = useState<Awaited<ReturnType<typeof sqlite.mixedRevision>>>()
   const [error, fail] = useState('')
   useEffect(() => {
@@ -134,9 +134,9 @@ function Question({ revision, question }: { revision?: number; question: string 
         ))}
       </details>
       {revision && (
-        <details>
+        <details onToggle={(e) => reveal(e.currentTarget.open)}>
           <summary>查看原题当前版</summary>
-          <Question question={question} />
+          {original && <Question question={question} />}
         </details>
       )}
     </div>
@@ -306,6 +306,8 @@ export function Blocks({
   importing: (v: boolean) => void
 }) {
   const [picker, show] = useState(false)
+  const latest = useRef(body)
+  latest.current = body
   const blocks = body.blocks
   const update = (blocks: Block[]) => change({ ...body, blocks })
   const append = (b: Block) => update([...blocks, b])
@@ -321,7 +323,8 @@ export function Blocks({
       </label>
       {blocks.map((b, i) => {
         function patch(v: object) {
-          update(blocks.map((x) => (x.key === b.key ? { ...x, ...v } : x)))
+          const current = latest.current
+          change({ ...current, blocks: current.blocks.map((x) => (x.key === b.key ? { ...x, ...v } : x)) })
         }
         function move(n: number) {
           const a = [...blocks]

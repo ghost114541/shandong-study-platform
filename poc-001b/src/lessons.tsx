@@ -296,7 +296,7 @@ export function Lessons({ subject, node, points, pick, report, lock }: Props) {
   }
   async function mutate(op: string, args: object, key = id) {
     await lesson(op, args)
-    await loadBin()
+    if (op !== 'choose' && op !== 'position') await loadBin()
     await refresh(key)
   }
   const title = (i: number) => items[i].find((v) => v.scope === 'user')?.title ?? items[i][0]?.title

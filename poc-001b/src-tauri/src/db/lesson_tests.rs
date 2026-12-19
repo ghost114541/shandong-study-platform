@@ -432,8 +432,16 @@ fn workflow() {
     let mut unfinished = start("abandon", None, &bodies[0]);
     unfinished["node"] = json!("topic");
     unfinished["id"] = json!("unused");
+    act(&mut db, unfinished.clone());
+    unfinished.as_object_mut().unwrap().remove("node");
+    unfinished["token"] = json!("second");
     act(&mut db, unfinished);
     act(&mut db, json!({"op":"close","token":"abandon","seq":1}));
+    assert_eq!(
+        act(&mut db, json!({"op":"recover","token":"second"}))["state"],
+        "active"
+    );
+    act(&mut db, json!({"op":"close","token":"second","seq":1}));
     assert!(act(&mut db, json!({"op":"trash"}))[0]["reason"].is_string());
     assert!(db.lesson(commit("abandon")).is_err());
     let probe = json!({"op":"diagnose","token":"probe"});
@@ -449,6 +457,12 @@ fn workflow() {
         db.restore_trash(count(&db.connection, "SELECT max(id) FROM trash_item"))
             .unwrap();
     }
+    act(
+        &mut db,
+        json!({"op":"remove","id":"one","operation":"temporary"}),
+    );
+    assert_eq!(act(&mut db, probe.clone())["status"], "blocked");
+    act(&mut db, json!({"op":"restore","operation":"temporary"}));
     let hash = &pics[0][7..];
     let file = dir.join("attachments").join(&hash[..2]).join(hash);
     let orig = fs::read(&file).unwrap();
@@ -462,6 +476,16 @@ fn workflow() {
     fs::write(&file, orig).unwrap();
     act(&mut db, json!({"op":"close","token":"probe","seq":1}));
     let audit = json!({"op":"review","revision":user,"kind":"human","reviewer":"A","date":"2025-01-03","evidence":"synthetic","verdict":"pass","expires":"2025-01-04"});
+    for (field, date) in [
+        ("date", "2099-12-01"),
+        ("date", "2025-02-29"),
+        ("expires", "2025-02-30"),
+        ("expires", "2024-12-31"),
+    ] {
+        let mut bad = audit.clone();
+        bad[field] = json!(date);
+        assert!(db.lesson(bad).is_err());
+    }
     let prior = act(&mut db, audit.clone());
     assert!(db.lesson(audit.clone()).is_err());
     assert_eq!(

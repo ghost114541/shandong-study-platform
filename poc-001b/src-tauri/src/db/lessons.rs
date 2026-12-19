@@ -185,7 +185,10 @@ fn available(
             .optional()?
             .ok_or_else(|| DbError::new(ErrorKind::Missing, "例题修订不可用"))?;
         if version == 3 {
-            super::score_sources::read_exact_revision(c, store, *r)?;
+            let exact = super::score_sources::read_exact_revision(c, store, *r)?;
+            for item in &exact.content.attachments {
+                store.verify_declaration(c, item)?;
+            }
         } else {
             let content = super::RevisionContent::from_json(&text)?;
             ensure(i64::from(content.schema_version) == version)?;
@@ -770,13 +773,6 @@ impl Database {
                 )?;
                 writable(c, &id)?;
                 scan(c)?;
-                for n in rows(
-                    c,
-                    "SELECT json_quote(revision) FROM lesson_head WHERE lesson=?",
-                    [&id],
-                )? {
-                    revision(c, &id, n.as_i64().ok_or_else(invalid)?, Some(store))?;
-                }
                 Value::Null
             }
             Review {
