@@ -1,3 +1,4 @@
+import { Lessons, type Guard } from './lessons'
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { childrenByParent, choiceLabels, knowledge } from './knowledge-api'
@@ -36,7 +37,8 @@ function Tree({ points, children, selected, expanded, onToggle, onPick }: TreePr
   </ul>
 }
 
-export function KnowledgeWorkspace({ target, openSearch, onTrashed }: { target?: KnowledgeTarget; openSearch: (seed: SearchSeed) => void; onTrashed: () => void }) {
+export function KnowledgeWorkspace({ lessons, reportGuard, target, openSearch, onTrashed }: { lessons:boolean; reportGuard:Guard; target?: KnowledgeTarget; openSearch: (seed: SearchSeed) => void; onTrashed: () => void }) {
+  const [editing,setEditing]=useState(false)
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [subject, setSubject] = useState('')
   const [points, setPoints] = useState<KnowledgePoint[]>([])
@@ -148,13 +150,13 @@ export function KnowledgeWorkspace({ target, openSearch, onTrashed }: { target?:
       {error ? <p role="alert">{error}</p> : <p>{busy ? '正在读取或保存…' : status}</p>}
     </div>
     <div className="workspace">
-      <aside className="sidebar">
+      {!editing && <aside className="sidebar">
         <h2>学科</h2>
         {subjects.map((item) => <button key={item.id} disabled={busy} aria-pressed={subject === item.id}
           onClick={() => openSubject(item.id)}>{item.name}</button>)}
-      </aside>
+      </aside>}
       <div className="knowledge-panels">
-        <section className="panel">
+        {!editing && <section className="panel">
           <h2>{subjects.find((item) => item.id === subject)?.name ?? '学科'}知识点</h2>
           {points.length > 0
             ? <Tree points={tree.get(null) ?? []} children={tree} selected={selected} expanded={expanded} onToggle={toggle} onPick={pick} />
@@ -172,8 +174,9 @@ export function KnowledgeWorkspace({ target, openSearch, onTrashed }: { target?:
               <button type="submit">创建知识点</button>
             </fieldset>
           </form>
-        </section>
-        {current && <section className="panel knowledge-detail">
+        </section>}
+        {lessons && <Lessons key={selected ?? subject} subject={subject} node={current?.enabled ? current.id : undefined} points={points} pick={pick} report={reportGuard} lock={setEditing} />}
+        {current && !editing && <section className="panel knowledge-detail">
           <h2>{current.title}</h2>
           <p>{current.origin === 'standard' ? '公共标准（演示）' : '用户知识点'} · {current.enabled ? '已启用' : '已停用'}</p>
           <p>上级知识点 {parentTitle ?? '无'} · 直接关联 {current.question_count} 道试题</p>

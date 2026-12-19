@@ -189,6 +189,9 @@ fn available(
         } else {
             let content = super::RevisionContent::from_json(&text)?;
             ensure(i64::from(content.schema_version) == version)?;
+            for item in &content.attachments {
+                store.verify_declaration(c, item)?;
+            }
         }
     }
     for (_, target) in &deps.links {
@@ -327,7 +330,8 @@ pub(super) fn scan(c: &Connection) -> Result<()> {
  OR EXISTS(SELECT 1 FROM lesson_review a WHERE a.previous IS NOT
  (SELECT max(b.id) FROM lesson_review b WHERE b.revision=a.revision AND b.kind=a.kind AND b.id<a.id)
  OR a.checked_on<(SELECT checked_on FROM lesson_review WHERE id=a.previous)
- OR date(a.checked_on,'+0 days') IS NOT a.checked_on)
+ OR date(a.checked_on,'+0 days') IS NOT a.checked_on OR a.checked_on>date('now')
+ OR (a.expires IS NOT NULL AND (date(a.expires,'+0 days') IS NOT a.expires OR a.expires<a.checked_on)))
  OR EXISTS(SELECT 1 FROM lesson_trash WHERE restored<removed)",
         [],
         |r| r.get::<_, bool>(0),
@@ -338,7 +342,7 @@ pub(super) fn scan(c: &Connection) -> Result<()> {
                 count(*) FROM lesson_revision x WHERE x.lesson=r.lesson AND x.scope=r.scope AND
                 x.id<=r.id)) OR EXISTS(SELECT 1 FROM lesson l WHERE NOT EXISTS(SELECT 1 FROM
                 lesson_head WHERE lesson=l.id) AND NOT EXISTS(SELECT 1 FROM lesson_draft WHERE
-                lesson=l.id AND state='active'))",
+                lesson=l.id AND state='active') AND NOT EXISTS(SELECT 1 FROM lesson_trash WHERE lesson=l.id AND restored IS NULL))",
         [],
         |r| r.get::<_, bool>(0),
     )?)?;
@@ -372,6 +376,10 @@ enum Request {
         token: String,
     },
     Drafts,
+    Trash,
+    Diagnose {
+        token: String,
+    },
     Close {
         token: String,
         seq: i64,
@@ -425,6 +433,39 @@ fn writable(c: &Connection, id: &str) -> Result<()> {
         [id],
         |r| r.get(0),
     )?)
+}
+fn dependencies(c: &Connection, store: &attachments::AttachmentStore, v: &Value) -> Result<()> {
+    let id = field(v, "id")?;
+    let d = inspect(c, id, &v["body"], true)?;
+    verify_files(c, store, &d)?;
+    available(c, store, &d)?;
+    if let Some(base) = v["base"].as_i64() {
+        revision(c, id, base, Some(store))?;
+    }
+    Ok(())
+}
+fn restorable(c: &Connection, store: &attachments::AttachmentStore, id: &str) -> Result<()> {
+    if !c.query_row("SELECT EXISTS(SELECT 1 FROM lesson l JOIN visible_knowledge k ON k.id=l.node WHERE l.id=? AND k.enabled=1)",[id],|r|r.get::<_,bool>(0))? {
+        return Err(DbError::new(ErrorKind::Missing,"请先恢复并启用知识点"))
+    }
+    let heads = rows(
+        c,
+        "SELECT json_quote(revision) FROM lesson_head WHERE lesson=?",
+        [id],
+    )?;
+    if heads.is_empty()
+        && !c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM lesson_draft WHERE lesson=? AND state='active')",
+            [id],
+            |r| r.get::<_, bool>(0),
+        )?
+    {
+        return Err(DbError::new(ErrorKind::Missing, "已放弃创建，无正式修订"));
+    }
+    for n in heads {
+        revision(c, id, n.as_i64().ok_or_else(invalid)?, Some(store))?;
+    }
+    Ok(())
 }
 fn autosave(
     c: &Connection,
@@ -538,21 +579,56 @@ impl Database {
             Recover { token } => {
                 let v = session(c, &token)?;
                 ensure(v["state"] == "active")?;
-                verify_files(c, store, &inspect(c, field(&v, "id")?, &v["body"], true)?)?;
+                writable(c, field(&v, "id")?)?;
+                dependencies(c, store, &v)?;
                 v
+            }
+            Diagnose { token: t } => {
+                let mut v=rows(c,"SELECT json_object('id',lesson,'node',node,'seq',seq,'title',title,'token',token) FROM lesson_draft JOIN lesson ON lesson=id WHERE state='active' AND scope='user' AND token=?",[&t])?.pop().ok_or_else(invalid)?;
+                let id = field(&v, "id")?;
+                let (status, reason) = if writable(c, id).is_err() {
+                    ("blocked", "讲解或知识点已回收或停用".to_string())
+                } else {
+                    match session(c, &t).and_then(|d| {
+                        dependencies(c, store, &d)?;
+                        Ok(d)
+                    }) {
+                        Err(e) => ("repair", e.message),
+                        Ok(d) => {
+                            if d["conflict"] == true {
+                                ("conflict", String::new())
+                            } else {
+                                ("ready", String::new())
+                            }
+                        }
+                    }
+                };
+                v["status"] = json!(status);
+                v["reason"] = json!(reason);
+                v
+            }
+            Trash => {
+                let mut items=rows(c,"SELECT json_object('id',l.id,'node',l.node,'topic',k.title,'subject',s.name,'operation',operation,'removed',removed,'restored',restored,'title',coalesce((SELECT title FROM lesson_head h JOIN lesson_revision r ON r.id=h.revision LEFT JOIN lesson_choice p ON p.lesson=h.lesson WHERE h.lesson=l.id ORDER BY h.scope=coalesce(p.scope,'user') DESC LIMIT 1),(SELECT title FROM lesson_draft WHERE lesson=l.id ORDER BY saved DESC LIMIT 1))) FROM lesson_trash t JOIN lesson l ON l.id=t.lesson JOIN knowledge_point k ON k.id=l.node JOIN subject s ON s.id=k.subject_id ORDER BY removed DESC",[])?;
+                for item in &mut items {
+                    if item["restored"].is_null() {
+                        item["reason"] = json!(restorable(c, store, field(item, "id")?)
+                            .err()
+                            .map(|e| e.message));
+                    }
+                }
+                json!(items)
             }
             Drafts => {
                 json!(rows(
                     c,
-                    "SELECT json_quote(token) FROM lesson_draft WHERE state='active' ORDER BY saved
+                    "SELECT json_quote(token) FROM lesson_draft WHERE state='active' AND scope='user' ORDER BY saved
                 DESC",
                     []
                 )?)
             }
             Close { token, seq } => {
-                ensure(c.execute("UPDATE lesson_draft SET state='closed',seq=seq+1 WHERE token=? AND seq=? AND
-                scope='user' AND EXISTS(SELECT 1 FROM lesson_head h WHERE
-                h.lesson=lesson_draft.lesson)",params![token,seq])?==1)?;
+                ensure(c.execute("UPDATE lesson_draft SET state='closed',seq=seq+1 WHERE token=? AND seq=? AND scope='user' AND state='active'",params![token,seq])?==1)?;
+                c.execute("INSERT INTO lesson_trash SELECT 'discard-'||lower(hex(randomblob(16))),lesson,CURRENT_TIMESTAMP,NULL FROM lesson_draft d WHERE token=? AND NOT EXISTS(SELECT 1 FROM lesson_head h WHERE h.lesson=d.lesson) AND NOT EXISTS(SELECT 1 FROM lesson_draft a WHERE a.lesson=d.lesson AND state='active') AND NOT EXISTS(SELECT 1 FROM lesson_trash t WHERE t.lesson=d.lesson AND restored IS NULL)",[token])?;
                 Value::Null
             }
             Commit { token, seq } => {
@@ -650,7 +726,7 @@ impl Database {
                 revision=?1 AND id IN(SELECT max(id) FROM lesson_review WHERE revision=?1 GROUP BY
                 kind) ORDER BY kind",[n])?;
                 let reviews=rows(c,"SELECT
-                json_object('id',id,'kind',kind,'date',checked_on,'reviewer',reviewer,'evidence',evidence,'previous',previous,'verdict',verdict,'status',CASE
+                json_object('id',id,'kind',kind,'date',checked_on,'reviewer',reviewer,'evidence',evidence,'expires',expires,'previous',previous,'verdict',verdict,'status',CASE
                 WHEN expires<date('now') AND verdict='pass' THEN 'expired' ELSE verdict END) FROM
                 lesson_review WHERE revision=? ORDER BY id DESC",[n])?;
                 json!({"revision":n,"body":b,"reviews":reviews,"effective":effective})
@@ -687,6 +763,7 @@ impl Database {
                     [&operation],
                     |r| r.get(0),
                 )?;
+                restorable(c, store, &id)?;
                 c.execute(
                     "UPDATE lesson_trash SET restored=CURRENT_TIMESTAMP WHERE operation=?",
                     [operation],

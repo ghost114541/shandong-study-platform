@@ -1,0 +1,66 @@
+.knowledge-panels:has(.lessons) {
+  min-width: 0;
+  grid-column-end: -1;
+}
+.workspace:has(.lessons fieldset) .knowledge-panels {
+  grid-column: 1/-1;
+}
+.lessons,
+.lessons fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lessons fieldset {
+  border: 0;
+}
+.lessons article,
+.lessons dialog {
+  max-width: min(100%, 48rem);
+  margin: auto;
+  line-height: 1.85;
+}
+.lessons article aside,
+.lessons section {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  overflow: auto;
+}
+.lessons article aside {
+  border-left: 3px solid #257a76;
+  background: #f3f8f8;
+}
+.lessons summary {
+  color: #185861;
+  cursor: pointer;
+  padding: 0.5rem 0;
+}
+.lessons button,
+.lessons input,
+.lessons select {
+  margin: 0.25rem;
+  max-width: 100%;
+}
+.lessons img {
+  max-width: 100%;
+  height: auto;
+}
+.lessons table {
+  border-collapse: collapse;
+}
+.lessons td,
+.lessons th {
+  border: 1px solid #97aeb6;
+  padding: 0.25rem 0.6rem;
+}
+.lessons dialog {
+  width: 90vw;
+  max-height: 80vh;
+  border: 0;
+  border-radius: 12px;
+}
+.lessons dialog::backdrop {
+  background: #16334066;
+}
+.lessons [role='alert'] {
+  color: #a12920;
+}

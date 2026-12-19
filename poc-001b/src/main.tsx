@@ -56,6 +56,7 @@ function App() {
   const draftGuard = useRef({ dirty: composition.dirty, busy: composition.busy, draft: composition.autosave })
   draftGuard.current = { dirty: composition.dirty, busy: composition.busy, draft: composition.autosave }
   const [storagePending, setStoragePending] = useState(false)
+  const [lessons,setLessons] = useState(false)
   const [exactAvailable, setExactAvailable] = useState(false)
   const [recoveryNotice, setRecoveryNotice] = useState(false)
   const [startupWarning, setStartupWarning] = useState('')
@@ -78,6 +79,7 @@ function App() {
   useEffect(() => {
     void protection.drafts().then((records) => setRecoveryNotice(records.length > 0)).catch(() => {})
     void protection.status().then((status) => {
+      setLessons(status.schema_version === 11)
       setExactAvailable((status.schema_version ?? 0) >= 10)
       setStartupWarning(status.error ?? status.layout_warning ?? status.pack_warning ?? (status.previous && status.phase === 'complete'
         ? '已打开切换后的资源库。可在数据管理中回退。' : ''))
@@ -241,7 +243,7 @@ function App() {
         openQuestion={(question, source) => void openQuestion(question, source)}
         openDraft={(draft) => navigate({ name: 'editor', draft })} onTrashed={libraryChanged} />
     </Suspense>}
-    {workspace.name === 'knowledge' && <KnowledgeWorkspace target={workspace.target} onTrashed={libraryChanged} openSearch={(seed) => navigate({ name: 'search', seed })} />}
+    {workspace.name === 'knowledge' && <KnowledgeWorkspace lessons={lessons} reportGuard={reportGuard} target={workspace.target} onTrashed={libraryChanged} openSearch={(seed) => navigate({ name: 'search', seed })} />}
     {workspace.name === 'exact-composition' && <ExactComposition key={workspace.recovered?.token.id ?? 'new'}
       queued={exactQueue} consume={consumeExactQueue} reportGuard={reportGuard} recovered={workspace.recovered} />}
     {workspace.name === 'composition' && <CompositionWorkspace state={composition} confirmReplace={confirmReplace} />}

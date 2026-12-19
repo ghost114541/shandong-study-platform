@@ -99,11 +99,24 @@ fn preservation() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
     let a = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../f2run/run5");
+    let generated = std::env::var("B2_GENERATED").ok();
+    let a = if let Some(name) = &generated {
+        assert!(
+            name.starts_with("b2-") && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        );
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(name)
+    } else {
+        a
+    };
     let archive = a.join("final.knowbackup");
-    assert_eq!(
-        digest(&fs::read(&archive).unwrap()),
-        "2b8b064dbceb2b8dde2b25f299266a521202f02bb928b371dac7385bd005e3cf"
-    );
+    if generated.is_none() {
+        assert_eq!(
+            digest(&fs::read(&archive).unwrap()),
+            "2b8b064dbceb2b8dde2b25f299266a521202f02bb928b371dac7385bd005e3cf"
+        );
+    }
     let src = root.join("source");
     fs::create_dir(&src).unwrap();
     let progress = &mut |_: &str, _: u64, _: u64| Ok(());
@@ -262,6 +275,21 @@ fn preservation() {
         4
     );
     new.verify_library().unwrap();
+    if let Ok(name) = std::env::var("B2_OUTPUT") {
+        assert!(
+            name.starts_with("b2-") && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        );
+        let out = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(name);
+        fs::create_dir(&out).unwrap();
+        let mut staged = staged;
+        samples(&mut staged);
+        staged.verify_library().unwrap();
+        staged
+            .create_backup(&out.join("seed.knowbackup"), "seed-b2", progress)
+            .unwrap();
+    }
     println!("PASS fresh 11, 10 backup restore, rollback, migration, all revisions, v1 + v2 x3");
 }
 
@@ -401,15 +429,38 @@ fn workflow() {
         bad["blocks"][1]["answer"] = value;
         assert!(db.lesson(start("invalid", Some(user), &bad)).is_err());
     }
+    let mut unfinished = start("abandon", None, &bodies[0]);
+    unfinished["node"] = json!("topic");
+    unfinished["id"] = json!("unused");
+    act(&mut db, unfinished);
+    act(&mut db, json!({"op":"close","token":"abandon","seq":1}));
+    assert!(act(&mut db, json!({"op":"trash"}))[0]["reason"].is_string());
+    assert!(db.lesson(commit("abandon")).is_err());
+    let probe = json!({"op":"diagnose","token":"probe"});
+    act(&mut db, start("probe", Some(user), &bodies[0]));
+    assert_eq!(act(&mut db, probe.clone())["status"], "ready");
+    for (kind, key, status) in [
+        (TrashKind::Question, "q", "repair"),
+        (TrashKind::Knowledge, "topic", "blocked"),
+    ] {
+        db.move_to_trash(kind, key, key).unwrap();
+        assert_eq!(act(&mut db, probe.clone())["status"], status);
+        assert!(db.lesson(json!({"op":"recover","token":"probe"})).is_err());
+        db.restore_trash(count(&db.connection, "SELECT max(id) FROM trash_item"))
+            .unwrap();
+    }
     let hash = &pics[0][7..];
     let file = dir.join("attachments").join(&hash[..2]).join(hash);
     let orig = fs::read(&file).unwrap();
     fs::rename(&file, dir.join("held")).unwrap();
     let history = json!({"op":"read","id":"one","revision":p});
     assert!(db.lesson(history.clone()).is_err());
+    assert_eq!(act(&mut db, probe.clone())["status"], "repair");
     fs::write(&file, vec![0; orig.len()]).unwrap();
     assert!(db.lesson(history.clone()).is_err());
+    assert_eq!(act(&mut db, probe.clone())["status"], "repair");
     fs::write(&file, orig).unwrap();
+    act(&mut db, json!({"op":"close","token":"probe","seq":1}));
     let audit = json!({"op":"review","revision":user,"kind":"human","reviewer":"A","date":"2025-01-03","evidence":"synthetic","verdict":"pass","expires":"2025-01-04"});
     let prior = act(&mut db, audit.clone());
     assert!(db.lesson(audit.clone()).is_err());
@@ -564,4 +615,145 @@ fn workflow() {
     println!(
         "PASS versions, guards, references, reviews, conflicts, trash, eight images, 11 restore"
     );
+}
+
+fn samples(db: &mut Database) {
+    let doc = |text: &str| json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":text}]}]});
+    for (i, (subject, title, text, stem, answer, analysis)) in [
+        (
+            "math",
+            "从图像读二次函数",
+            "横轴每格取一个单位。横坐标互为相反数时，纵坐标相等。",
+            "当 x = −3 时，函数值是多少？",
+            "9",
+            "把负数放进括号再平方，得到 9。",
+        ),
+        (
+            "math",
+            "平移与顶点",
+            "把抛物线向右平移两格，顶点从原点移到 (2, 0)。",
+            "新图像的对称轴是？",
+            "x = 2",
+            "对称轴通过顶点且平行于纵轴。",
+        ),
+        (
+            "physics",
+            "伏安法测电阻",
+            "图中下方为待测电阻。电流表串联，电压表并联在电阻两端。每次读数后断开开关。",
+            "3 V 时电流为 0.3 A，求电阻。",
+            "10 Ω",
+            "用电压除以对应的电流，3 ÷ 0.3 = 10。",
+        ),
+        (
+            "chemistry",
+            "镁的氧化",
+            "镁燃烧时与氧气化合，生成白色氧化镁。2Mg + O₂ → 2MgO。",
+            "4.8 g 镁完全反应消耗多少氧气？",
+            "3.2 g",
+            "取 Mg 为 24，O 为 16。48 g 镁对应 32 g 氧气，按十分之一折算。",
+        ),
+        (
+            "biology",
+            "细胞核的位置",
+            "外圈表示细胞膜，深色小圆表示细胞核。示意图省略其他细胞器。",
+            "遗传信息主要储存在哪里？",
+            "细胞核",
+            "真核细胞的大部分 DNA 位于细胞核中。",
+        ),
+        (
+            "chinese",
+            "从动作推断心情",
+            "末班车走了。她把手里的票抹平，折好，又抹平。街灯亮了。",
+            "为什么重复写抹平？",
+            "暗示人物心绪不宁。",
+            "重复动作没有改变结果，联系错过末班车的情境，可见她一时不知所措。",
+        ),
+        (
+            "english",
+            "一般过去时的线索",
+            "Mia left at six. She walked home because the last bus was full.",
+            "Why did Mia walk home?",
+            "The last bus was full.",
+            "because 引出原因。walked 与 was 都指过去。",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let node = format!("study-{subject}");
+        if i != 1 {
+            db.create_user_knowledge(&node, subject, None, title, -10)
+                .unwrap();
+        }
+        let mut rich = doc(text);
+        let mut images = vec![];
+        if [0, 2, 4].contains(&i) {
+            let mut im = image::RgbImage::new(321, 201);
+            for (x, y, p) in im.enumerate_pixels_mut() {
+                let (x, y) = (x as i32 - 160, y as i32 - 100);
+                let ink = match i {
+                    0 => x == 0 || y == 80 || (x * x / 40 + y - 80).abs() < 3,
+                    2 => {
+                        ((x.abs() - 110).abs() < 2 && y.abs() < 62)
+                            || ((y.abs() - 60).abs() < 2
+                                && x.abs() < 112
+                                && (y < 0 || x.abs() > 36))
+                            || ((x.abs() - 36).abs() < 2 && (y - 60).abs() < 12)
+                            || ((y - 60).abs() == 12 && x.abs() <= 36)
+                    }
+                    _ => {
+                        (x * x * 4 + y * y * 9 - 57600).abs() < 2300
+                            || (x - 28).pow(2) + y * y < 625
+                    }
+                };
+                *p = image::Rgb(if ink { [15, 96, 123] } else { [244, 249, 250] });
+            }
+            let mut buf = std::io::Cursor::new(Vec::new());
+            im.write_to(&mut buf, image::ImageFormat::Png).unwrap();
+            let a = db.import_attachment(buf.get_ref(), None).unwrap().id;
+            rich["content"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"type":"image","attrs":{"src":format!("attachment:{a}")}}));
+            images.push(a);
+        }
+        if i == 0 {
+            rich["content"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"type":"blockMath","attrs":{"latex":"y=x^2"}}));
+        }
+        if i == 2 {
+            let rows:Vec<_>=[["电压 / V","电流 / A"],["1","0.1"],["2","0.2"]].iter().map(|row|json!({"type":"tableRow","content":row.iter().map(|v|json!({"type":"tableCell","content":doc(v)["content"]})).collect::<Vec<_>>()})).collect();
+            rich["content"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"type":"table","content":rows}));
+        }
+        let mut b = json!({"format":1,"title":title,"images":images,"blocks":[{"kind":"rich","key":"main","doc":rich},{"kind":"inline","key":"practice","stem":doc(stem),"answer":doc(answer),"analysis":doc(analysis)}]});
+        if i == 0 {
+            db.create_user_knowledge("sub", "math", Some(&node), "代入计算", 0)
+                .unwrap();
+            for v in 1..=3 {
+                let(q,r):(String,i64)=db.connection.query_row("SELECT question_id,r.id FROM question_revision r JOIN visible_question q ON q.id=r.question_id WHERE q.subject_id='math' AND content_version=? ORDER BY r.id LIMIT 1",[v],|x|Ok((x.get(0)?,x.get(1)?))).unwrap();
+                db.set_question_knowledge(&q, if v == 2 { "sub" } else { &node }, true)
+                    .unwrap();
+                b["blocks"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"kind":"example","key":format!("ex{v}"),"question":q,"pinned":r}));
+            }
+            b["blocks"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"kind":"link","key":"go","target":"sub"}));
+        }
+        let id = format!("lesson-{i}");
+        db.lesson_action(json!({"op":"start","scope":if i==0{"public"}else{"user"},"id":id,"node":node,"token":id,"body":b}),true).unwrap();
+        db.lesson_action(commit(&id), true).unwrap();
+    }
+    for sub in ["history", "geography", "politics"] {
+        db.create_user_knowledge(&format!("study-{sub}"), sub, None, "自主练习", 0)
+            .unwrap();
+    }
 }
