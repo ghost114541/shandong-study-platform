@@ -1,3 +1,7 @@
+# B.1 实施修订 · 原 B 设计归档于下方
+
+网页独立审查 CONDITIONAL PASS 后，R01–R06 已纳入 [实施说明](FINAL-002_B1_SCHEMA_REVIEW.md) 和 [实际迁移](poc-001b/src-tauri/migrations/0011_lessons.sql)。下方历史 SQL 不作为执行输入。稳定主体不可改删，来源按内部权限确定。草稿新增 scope、expected_head 和图片声明，token 固定、序列递增。头指向同篇同范围封存修订，禁止倒退。回收只恢复一次，人工与自动各自串联前驱，审核不继承。10 是精确能力起点，11 是当前支持上限。[事务及接口](FINAL-002_B1_SOURCE_MAP.md) · [合成保全结果](FINAL-002_B1_MIGRATION_PRESERVATION.md)。
+
 # FINAL-002-B · Schema 11 评审草案
 
 **待批，未执行。** [前案](FINAL-002_KNOWLEDGE_DESIGN.md)及 docs/01-srs.md §2.2 FR-KNW-001～007、CNT-002 要求自由栏目、知识关联与完整审核。docs/08-decisions.md 和 docs/10-approval-2026-11-10.md 只批准 DEC-039～041。以下类比试题的规则和讲解计数均请独立审查。

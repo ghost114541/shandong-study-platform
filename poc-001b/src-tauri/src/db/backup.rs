@@ -169,11 +169,26 @@ impl Database {
         id: &str,
         progress: &mut ProtectionProgress<'_>,
     ) -> Result<PreparedExactUpgrade> {
-        if self.schema_version()? != migrations::EXACT_SCHEMA - 1
+        self.prepare_candidate(archive, candidate, id, progress, false)
+    }
+
+    /// Build a verified candidate only. This never changes the active library pointer.
+    pub fn prepare_lesson_upgrade(
+        &self, archive: &Path, candidate: &Path, id: &str, progress: &mut ProtectionProgress<'_>,
+    ) -> Result<PreparedExactUpgrade> {
+        self.prepare_candidate(archive, candidate, id, progress, true)
+    }
+
+    fn prepare_candidate(
+        &self, archive: &Path, candidate: &Path, id: &str,
+        progress: &mut ProtectionProgress<'_>, lessons: bool,
+    ) -> Result<PreparedExactUpgrade> {
+        let source_schema = if lessons { migrations::EXACT_SCHEMA } else { migrations::EXACT_SCHEMA - 1 };
+        if self.schema_version()? != source_schema
             || crate::system_path::contains(self.attachment_store.base_path(), candidate).map_err(file_error)?
             || crate::system_path::contains(candidate, self.attachment_store.base_path()).map_err(file_error)?
         {
-            return Err(invalid("精确分值升级需要 Schema 9 活动库与独立候选目录。"));
+            return Err(invalid("升级需要匹配的源版本和独立候选目录。"));
         }
         let before = self.upgrade_data_version()?;
         self.verify_library()?;
@@ -186,7 +201,11 @@ impl Database {
         let staged_version = staged.upgrade_data_version()?;
         staged.verify_library()?;
         progress("before-schema-upgrade", written.total_bytes, written.total_bytes)?;
-        migrations::upgrade_exact_candidate(&mut staged.connection)?;
+        if lessons {
+            migrations::verify_snapshot_schema(&staged.connection,migrations::EXACT_SCHEMA)?;
+            migrations::migrate(&mut staged.connection,&migrations::current_migrations())?;
+            migrations::verify_snapshot_schema(&staged.connection,migrations::CURRENT_SCHEMA)?;
+        } else { migrations::upgrade_exact_candidate(&mut staged.connection)?; }
         staged.verify_library()?;
         progress("after-schema-upgrade", written.total_bytes, written.total_bytes)?;
         let state = staged.hold_upgrade_state()?;
@@ -376,6 +395,10 @@ impl Database {
             directory.join(DATABASE_FILENAME),
             OpenFlags::SQLITE_OPEN_READ_ONLY,
         )?;
+        if schema == migrations::CURRENT_SCHEMA {
+            migrations::verify_snapshot_schema(&snapshot, schema)?;
+            check_integrity(&snapshot, true)?;
+        }
         verify_registrations(&snapshot, schema)?;
         let resources = inventory(&snapshot, schema)?;
         let total = resources.values().map(|member| member.bytes).sum();
@@ -580,6 +603,9 @@ pub fn validate_staged_library(
 }
 
 fn verify_registrations(connection: &Connection, schema: i32) -> Result<()> {
+    if schema == migrations::CURRENT_SCHEMA {
+        super::lessons::scan(connection)?;
+    }
     if schema >= 8 && scalar(connection, "
         SELECT count(*) FROM pack_version v JOIN pack_operation o ON o.id=v.operation_id
         WHERE v.pack_id<>o.pack_id OR v.version<>o.version OR v.archive_sha<>o.archive_sha OR o.state<>'installed'
@@ -598,6 +624,8 @@ fn verify_registrations(connection: &Connection, schema: i32) -> Result<()> {
 }
 
 fn inventory(connection: &Connection, schema: i32) -> Result<BTreeMap<String, BackupMember>> {
+    // Include the whole image registry, even rows reachable only from closed
+    // lesson drafts, archived revisions or soft-deleted lessons.
     let queries = [
         (4, "image", "SELECT sha256,byte_size FROM attachment"),
         (6, "pdf", "SELECT sha256,byte_size FROM paper_file"),
@@ -835,7 +863,7 @@ fn read_manifest(zip: &mut ZipArchive<BufReader<File>>) -> Result<BackupManifest
 fn validate_manifest(manifest: &BackupManifest) -> Result<()> {
     if manifest.format != FORMAT
         || manifest.version != VERSION
-        || !(1..=migrations::EXACT_SCHEMA).contains(&manifest.schema_version)
+        || !(1..=migrations::CURRENT_SCHEMA).contains(&manifest.schema_version)
     {
         return Err(invalid(
             "不支持此备份格式或 Schema 版本。请使用兼容的知卷版本。",

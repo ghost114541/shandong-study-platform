@@ -370,7 +370,7 @@ fn only_fields(value: &Value, allowed: &[&str]) -> bool {
         .is_some_and(|object| object.keys().all(|key| allowed.contains(&key.as_str())))
 }
 
-fn validate_documents(
+pub(super) fn validate_documents(
     documents: [Option<&Value>; 3],
     attachments: &HashSet<&str>,
     version: u32,

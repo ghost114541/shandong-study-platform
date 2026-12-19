@@ -1,3 +1,7 @@
+# FINAL-002-B.1 · 讲解持久化基础待独立验收
+
+FINAL-002-B 网页审查 CONDITIONAL PASS。B.1 已实现独立 Schema 11 及合成迁移，42 张业务表 296 行与 9 件资源一致，两个白名单 Rust 用例及编译检查通过。[报告](FINAL-002_B1_REPORT.md) · [保全](FINAL-002_B1_MIGRATION_PRESERVATION.md) · [矩阵](FINAL-002_B1_REGRESSION_MATRIX.md)。未开放活动库自动迁移，完整客户端编辑阅读和正式验收仍待开发。
+
 # FINAL-002-B · 设计检查点待网页端独立审查
 
 FINAL-002-A 网页端 PARTIAL，历史 Rust 78/79 保留。[前置核查](FINAL-002_B_PREFLIGHT.md) · [Schema 11 及未执行 SQL](FINAL-002_B_KNOWLEDGE_SCHEMA_DESIGN.md) · [六科原型](FINAL-002_B_KNOWLEDGE_WORKFLOW.md) · [矩阵](FINAL-002_B_REGRESSION_MATRIX.md)。浏览器内存自测 PASS 44，客户端持久化 BLOCKED。生产仍为 Schema 10，协议、旧验收和部署门禁不变。停止待审。

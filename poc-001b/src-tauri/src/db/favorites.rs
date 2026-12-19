@@ -457,7 +457,7 @@ impl Database {
             PAGE_SIZE + 1,
             i64::from(query.page) * i64::from(PAGE_SIZE),
         ])?;
-        let exact = self.schema_version()? == 10;
+        let exact = self.schema_version()? >= super::migrations::EXACT_SCHEMA;
         let mut items = Vec::new();
         while let Some(row) = rows.next()? {
             if items.len() == PAGE_SIZE as usize {

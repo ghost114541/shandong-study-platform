@@ -63,7 +63,7 @@ impl Database {
         if draft.object_type == "question" {
             if let Some(content) = draft.payload.get("content") {
                 if content.get("schema_version").and_then(Value::as_u64) == Some(3) {
-                    if self.schema_version()? != 10 {
+                    if self.schema_version()? < super::migrations::EXACT_SCHEMA {
                         return Err(DbError::new(ErrorKind::IncompatibleDatabase, "精确分值草稿需要 Schema 10。"));
                     }
                     let exact: super::ExactRevisionContent = serde_json::from_value(content.clone())

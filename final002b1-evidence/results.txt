@@ -1,0 +1,19 @@
+Local log SHA256 work6 ae8e8b6457ba3fad90ef83d293197d164d0b8e124b3796ff5c735ca23fef52e9
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.92s
+running 1 test
+PASS versions, guards, references, reviews, conflicts, trash, eight images, 11 restore
+test db::lesson_tests::workflow ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 0.77s
+Local log SHA256 pres6 91413a06f3c58a687468aca19e37ddd831c2a08b67c4ea077a1f781d6f4b36b0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+running 1 test
+PACK small.studyzip 94f5b77ce3a23be423e0f2edb2bf97922c5f4faef2a63b30674313e47c6cd6b5
+PACK small.studyzip 94f5b77ce3a23be423e0f2edb2bf97922c5f4faef2a63b30674313e47c6cd6b5
+PACK 1.0.0.studyzip 33017d3d9c0b15c863eba3c083913b4144c4c57e022a17e18bbac99aea1fd937
+PACK 1.1.0.studyzip de94c6903d1d804460d8756bd87d3071a3852da7747b8f29f61c60fd786abccd
+PACK 1.2.0.studyzip 3e131bb39af3b738278160e784a2d9d6bd313a2e3fa07f7435ffa951dab1d92f
+PASS fresh 11, 10 backup restore, rollback, migration, all revisions, v1 + v2 x3
+test db::lesson_tests::preservation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 1.85s
+Local log SHA256 check6 97b9fb2511ce966fa7116ada54f1feed886f09022f004d704c2c402508fa7ad2
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.85s

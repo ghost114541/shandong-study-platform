@@ -513,7 +513,7 @@ impl Database {
         ).optional()?.ok_or_else(|| invalid("选中的原卷区域已不存在。"))?;
         let revision = match self.current_revision(&id) {
             Ok(legacy) => legacy.map(|value| value.id),
-            Err(error) if error.kind == ErrorKind::UnsupportedContent && self.schema_version()? == 10 => {
+            Err(error) if error.kind == ErrorKind::UnsupportedContent && self.schema_version()? >= super::migrations::EXACT_SCHEMA => {
                 self.current_exact_revision(&id)?.map(|value| value.id)
             }
             Err(error) => return Err(error),

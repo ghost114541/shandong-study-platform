@@ -78,7 +78,7 @@ function App() {
   useEffect(() => {
     void protection.drafts().then((records) => setRecoveryNotice(records.length > 0)).catch(() => {})
     void protection.status().then((status) => {
-      setExactAvailable(status.schema_version === 10)
+      setExactAvailable((status.schema_version ?? 0) >= 10)
       setStartupWarning(status.error ?? status.layout_warning ?? status.pack_warning ?? (status.previous && status.phase === 'complete'
         ? '已打开切换后的资源库。可在数据管理中回退。' : ''))
     }).catch(() => {})

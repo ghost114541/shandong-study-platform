@@ -8,6 +8,11 @@ use shandong_poc_001b::db::{
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 
+#[tauri::command]
+pub async fn lesson(app: AppHandle, request: serde_json::Value) -> Result<serde_json::Value> {
+    database(app, move |db| db.lesson(request)).await
+}
+
 pub struct DatabaseStartup(pub Result<i32>);
 
 #[tauri::command]

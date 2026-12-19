@@ -12,6 +12,9 @@ mod historical_score_checks;
 mod knowledge;
 mod metadata;
 mod migrations;
+mod lessons;
+#[cfg(test)]
+mod lesson_tests;
 mod pack_format;
 mod pack_zip;
 mod pack_install;
@@ -65,6 +68,17 @@ pub struct Database {
 }
 
 impl Database {
+    /// Explicit creation only; never upgrades an existing file.
+    pub fn create_lesson_library(path: &Path) -> Result<Self> {
+        std::fs::File::create_new(path)
+            .map_err(|e| DbError::new(ErrorKind::FileAccess, e.to_string()))?;
+        let mut c = Connection::open(path)?;
+        c.pragma_update(None, "foreign_keys", true)?;
+        migrations::migrate(&mut c, &migrations::current_migrations())?;
+        drop(c);
+        Self::open(path)
+    }
+
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
             fs::create_dir_all(parent).map_err(|error| {

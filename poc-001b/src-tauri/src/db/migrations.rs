@@ -58,14 +58,24 @@ pub(super) const MIGRATIONS: &[Migration] = &[
     },
 ];
 
-// Startup only recognizes an already-upgraded Schema 10. Only the isolated
-// upgrade workflow applies this migration to an existing Schema 9 database.
+// Startup recognizes completed 10/11 libraries; existing 9/10 upgrades require candidates.
 pub(super) const EXACT_SCHEMA: i32 = 10;
 pub(super) const EXACT_SCORE_MIGRATION: Migration = Migration {
     version: EXACT_SCHEMA,
     name: "exact_scores",
     sql: include_str!("../../migrations/0010_exact_scores.sql"),
 };
+
+pub(super) const CURRENT_SCHEMA: i32 = 11;
+pub(super) fn current_migrations() -> Vec<Migration> {
+    let mut list = exact_migrations();
+    list.push(Migration {
+        version: CURRENT_SCHEMA,
+        name: "lessons",
+        sql: include_str!("../../migrations/0011_lessons.sql"),
+    });
+    list
+}
 
 fn exact_migrations() -> Vec<Migration> {
     let mut migrations: Vec<_> = MIGRATIONS.iter().map(|migration| Migration { ..*migration }).collect();
@@ -76,12 +86,12 @@ fn exact_migrations() -> Vec<Migration> {
 pub(super) fn verify_snapshot_schema(connection: &Connection, expected: i32) -> Result<()> {
     let version: i32 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     let app: i32 = connection.query_row("PRAGMA application_id", [], |row| row.get(0))?;
-    if app != APPLICATION_ID || version != expected || !(1..=EXACT_SCHEMA).contains(&version) {
+    if app != APPLICATION_ID || version != expected || !(1..=CURRENT_SCHEMA).contains(&version) {
         return Err(DbError::new(ErrorKind::IncompatibleDatabase, "备份数据库的应用标识或 Schema 版本不符。"));
     }
     let mut reference = Connection::open_in_memory()?;
     reference.pragma_update(None, "foreign_keys", true)?;
-    let recognized = exact_migrations();
+    let recognized = current_migrations();
     migrate(&mut reference, &recognized[..version as usize])?;
 
     fn schema(db: &Connection) -> Result<Vec<(String, String, String, Option<String>)>> {
@@ -107,8 +117,8 @@ pub(super) fn verify_snapshot_schema(connection: &Connection, expected: i32) -> 
 
 pub(super) fn apply(connection: &mut Connection) -> Result<()> {
     let version = connection.pragma_query_value(None, "user_version", |row| row.get::<_, i32>(0))?;
-    if version == EXACT_SCHEMA {
-        return verify_snapshot_schema(connection, EXACT_SCHEMA);
+    if version >= EXACT_SCHEMA {
+        return verify_snapshot_schema(connection, version);
     }
     migrate(connection, MIGRATIONS)
 }
@@ -218,7 +228,7 @@ pub(super) fn migrate(connection: &mut Connection, migrations: &[Migration]) -> 
         )?;
         tx.pragma_update(None, "user_version", version)?;
     }
-    super::check_integrity(&tx, false)?;
+    super::check_integrity(&tx, true)?;
     tx.commit()?;
     Ok(())
 }

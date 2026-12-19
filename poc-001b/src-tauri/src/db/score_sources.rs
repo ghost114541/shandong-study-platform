@@ -187,7 +187,7 @@ fn bind_sources(
 
 impl Database {
     pub(super) fn require_exact_schema(&self) -> Result<()> {
-        if self.schema_version()? != 10 {
+        if self.schema_version()? < super::migrations::EXACT_SCHEMA {
             return Err(DbError::new(
                 ErrorKind::IncompatibleDatabase,
                 "保存或读取精确试题需要 Schema 10。",

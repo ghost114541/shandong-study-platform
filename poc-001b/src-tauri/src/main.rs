@@ -142,6 +142,7 @@ fn main() {
             editor_ipc::save_user_revision,
             editor_ipc::read_revision,
             editor_ipc::read_exact_revision,
+            editor_ipc::lesson,
             editor_ipc::current_exact_revision,
             editor_ipc::save_exact_question,
             editor_ipc::revision_review,
