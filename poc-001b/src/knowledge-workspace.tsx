@@ -182,7 +182,7 @@ export function KnowledgeWorkspace({ lessons, reportGuard, target, openSearch, o
           <p>上级知识点 {parentTitle ?? '无'} · 直接关联 {current.question_count} 道试题</p>
           <FavoriteControl key={current.id} kind="knowledge" id={current.id} showMark disabled={busy} />
           <button type="button" disabled={!current.enabled || busy}
-            onClick={() => openSearch({ subjectId: subject, knowledgeId: current.id, descendants: false })}>查看关联试题</button>
+            onClick={() => openSearch({ subjectId: subject, knowledgeId: current.id, descendants: false })}>{lessons ? '在试题检索中打开' : '查看关联试题'}</button>
           {current.origin === 'user' && <TrashButton kind="knowledge" id={current.id} disabled={busy}
             onTrashed={() => {
               onTrashed()

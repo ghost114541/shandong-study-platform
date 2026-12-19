@@ -773,8 +773,21 @@ fn samples(db: &mut Database) {
                 .push(json!({"kind":"link","key":"go","target":"sub"}));
         }
         let id = format!("lesson-{i}");
-        db.lesson_action(json!({"op":"start","scope":if i==0{"public"}else{"user"},"id":id,"node":node,"token":id,"body":b}),true).unwrap();
-        db.lesson_action(commit(&id), true).unwrap();
+        db.lesson_action(json!({"op":"start","scope":if i<=1{"public"}else{"user"},"id":id,"node":node,"token":id,"body":b}),true).unwrap();
+        let first = db.lesson_action(commit(&id), true).unwrap();
+        if i == 1 {
+            b["blocks"][0]["heading"] = json!("我的顶点笔记");
+            act(
+                db,
+                json!({"op":"start","scope":"user","id":id,"base":first,"token":"personal","body":b}),
+            );
+            let personal = act(db, commit("personal"));
+            b["title"] = json!("平移与顶点（公共更新）");
+            b["blocks"][0]["heading"] = json!("公共修订示例");
+            db.lesson_action(json!({"op":"start","scope":"public","id":id,"base":first,"expected":first,"token":"updated","body":b}),true).unwrap();
+            db.lesson_action(commit("updated"), true).unwrap();
+            assert_eq!(act(db, json!({"op":"read","id":id}))["revision"], personal);
+        }
     }
     for sub in ["history", "geography", "politics"] {
         db.create_user_knowledge(&format!("study-{sub}"), sub, None, "自主练习", 0)

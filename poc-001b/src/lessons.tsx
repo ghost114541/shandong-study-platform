@@ -315,7 +315,7 @@ export function Lessons({ subject, node, points, pick, report, lock }: Props) {
     )
   return (
     <fieldset className="panel lessons" disabled={busy}>
-      <legend>知识点讲解</legend>
+      <legend>知识点讲解{node && ' · ' + points.find((p) => p.id === node)?.title}</legend>
       {node && (
         <>
           <div className="actions">
