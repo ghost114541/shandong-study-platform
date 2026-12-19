@@ -1,0 +1,26 @@
+Local log SHA256 184ecd5783d1bbf2259b178c9cc3abbf7d7ed2c2af37ee6d12d184fec194db86
+client 41129f6f74e4b9b867466ae41572002a53c9cbf20434c5ea44601aafed60b693
+dialog preview_restore 选择知卷备份
+9107 T01
+14334 T02 T03 T08
+14781 read
+15438 T23 post-update
+15659 T04-T12
+16776 T13-T16
+[ '我的推导', '平方后为非负数\n\n𝑦\n=\n𝑥\n2\ny=x\n2\n\n\n', null ]
+20651 editor
+21296 T17-T20
+24499 review
+26602 T21 T22 T24 T25 T33 T34
+37043 recovery
+37043 T26 T27
+40265 T28-T30
+44442 bin
+44662 T35 T36
+45745 repair
+46473 T31 T32 T37
+dialog create_backup 保存知卷完整备份
+dialog preview_restore 选择知卷备份
+changed [ 'backup_record' ]
+53151 restored
+58568 T38-T40

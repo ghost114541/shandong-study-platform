@@ -1,0 +1,34 @@
+Local log SHA256 cf52dce0a798146ddc712c0349c267b7e2ccaf1c6bc810492bfba767b56f548e
+client 77f601225bd97eeca051b926a82add519c344fbbce71fa829bdbaf8b49f90bbc
+13104 startup
+dialog create_backup 保存知卷完整备份
+Syntax Error: No display font for 'Symbol'
+Syntax Error: No display font for 'ArialUnicode'
+PASS Windows v2 original rubric PDF: all seven rendered score rows match their registered regions
+dialog import_paper_pdf 导入试卷 PDF
+dialog import_paper_pdf 导入试卷 PDF
+dialog import_paper_pdf 导入试卷 PDF
+dialog import_paper_pdf 导入试卷 PDF
+dialog create_exact_resource_pack 保存知卷精确资源包
+1.0.0 c95ecfd0614bc9010c7af446e08cd540a720982a3711b603b613cf3feb1976d2
+dialog create_exact_resource_pack 保存知卷精确资源包
+1.1.0 eff4cb59d3d4ac94dc9640bb5bd07d4089303d088e8081cd8a1b4bd2fd3c1890
+dialog create_exact_resource_pack 保存知卷精确资源包
+1.2.0 5a4bacc6c5cc4e11068a9e8bdfc8e1e0a8405175bad8c8033e216dd2f5f71108
+dialog preview_restore 选择知卷备份
+{"q":0,"p":0,"files":0,"versions":[]}
+dialog select_resource_pack 选择本地知卷资源包
+{"q":7,"p":1,"files":4,"versions":["1.0.0"]}
+1023 base
+1467 favorites
+1479 fixed+personal
+dialog select_resource_pack 选择本地知卷资源包
+{"q":8,"p":2,"files":5,"versions":["1.0.0","1.1.0"]}
+dialog select_resource_pack 选择本地知卷资源包
+{"q":8,"p":2,"files":5,"versions":["1.0.0","1.1.0","1.2.0"]}
+3259 versions+preserved
+3774 papers
+4247 packs
+dialog create_backup 保存知卷完整备份
+5244 backup
+B2 baseline 60f07a07e1f58aca9ca65405eb6d5f2f52a305a983801b1d9ce75c05b699db13

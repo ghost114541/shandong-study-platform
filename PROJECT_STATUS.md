@@ -1,3 +1,7 @@
+# FINAL-002-B.2 · 客户端闭环待独立验收
+
+[客户端交付](FINAL-002_B2_REPORT.md) · [40 项矩阵](FINAL-002_B2_REGRESSION_MATRIX.md)。已在独立 Schema 11 Windows 客户端完成知识点讲解阅读、编辑、草稿冲突、版本、审核、回收、重启及备份恢复回归。正式库未升级，合成样本不计内容目标。等待网页端独立验收。
+
 # FINAL-002-B.1 · 讲解持久化基础待独立验收
 
 FINAL-002-B 网页审查 CONDITIONAL PASS。B.1 已实现独立 Schema 11 及合成迁移，42 张业务表 296 行与 9 件资源一致，两个白名单 Rust 用例及编译检查通过。[报告](FINAL-002_B1_REPORT.md) · [保全](FINAL-002_B1_MIGRATION_PRESERVATION.md) · [矩阵](FINAL-002_B1_REGRESSION_MATRIX.md)。未开放活动库自动迁移，完整客户端编辑阅读和正式验收仍待开发。

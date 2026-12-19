@@ -1,0 +1,11 @@
+Local log SHA256 e5166220de75ad9c709a28113641f28b8b6ed1ef4a69f2941d3614464def4d76
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.40s
+running 1 test
+PACK small.studyzip 94f5b77ce3a23be423e0f2edb2bf97922c5f4faef2a63b30674313e47c6cd6b5
+PACK small.studyzip 94f5b77ce3a23be423e0f2edb2bf97922c5f4faef2a63b30674313e47c6cd6b5
+PACK 1.0.0.studyzip c95ecfd0614bc9010c7af446e08cd540a720982a3711b603b613cf3feb1976d2
+PACK 1.1.0.studyzip eff4cb59d3d4ac94dc9640bb5bd07d4089303d088e8081cd8a1b4bd2fd3c1890
+PACK 1.2.0.studyzip 5a4bacc6c5cc4e11068a9e8bdfc8e1e0a8405175bad8c8033e216dd2f5f71108
+PASS fresh 11, 10 backup restore, rollback, migration, all revisions, v1 + v2 x3
+test db::lesson_tests::preservation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 2.25s

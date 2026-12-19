@@ -1,0 +1,5 @@
+Local log SHA256 1be0302b54ec6a64e10c9688f1303136805a3edbe2289ca5a43c175485c8a33f
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+running 1 test
+test db::lesson_tests::workflow ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 0.97s
