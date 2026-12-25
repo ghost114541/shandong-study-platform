@@ -316,8 +316,48 @@ import { readdirSync, renameSync } from 'node:fs'
 try {
   await start()
   await restore(seed)
-  mark('T01')
+  mark(process.argv[6] === '--b21' ? 'seed restored' : 'T01')
   await home()
+  if (process.argv[6] === '--b21') {
+    const { regression } = await import('./b21.mjs')
+    await regression({
+      evaluate,
+      check,
+      click,
+      press,
+      topic,
+      input,
+      visible,
+      call,
+      invoke,
+      L,
+      mark,
+      shot,
+      inventory,
+      root,
+      sha256,
+      restart,
+      restore,
+      home,
+      chooseFile,
+      outputDir,
+    })
+    assert.equal(sha256(executable), hash)
+  } else await originalRegression()
+} catch (e) {
+  console.error(e)
+  if (socket?.readyState === 1) {
+    console.error((await evaluate('document.body.innerText')).slice(-1100))
+    await screen('failure')
+    if (await evaluate("!!document.querySelector('.lessons .ProseMirror')")) await click('保留草稿')
+    await delay(500)
+  }
+  throw e
+} finally {
+  await stop()
+}
+
+async function originalRegression() {
   for (const [name, key] of Object.entries({
     物理: 'physics',
     生物: 'biology',
@@ -619,15 +659,4 @@ try {
   await article('重启后笔记')
   assert.equal(sha256(executable), hash)
   mark('T38-T40')
-} catch (e) {
-  console.error(e)
-  if (socket?.readyState === 1) {
-    console.error((await evaluate('document.body.innerText')).slice(-1100))
-    await screen('failure')
-    if (await evaluate("!!document.querySelector('.lessons .ProseMirror')")) await click('保留草稿')
-    await delay(500)
-  }
-  throw e
-} finally {
-  await stop()
 }
