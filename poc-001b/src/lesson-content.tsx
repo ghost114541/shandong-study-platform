@@ -1,3 +1,4 @@
+import { ContextCheck } from './context-check'
 import { useEffect, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { Content } from './paper'
@@ -136,6 +137,7 @@ function QuestionRead({ revision, question }: QuestionProps) {
       <small>
         {question} · v{c.schema_version} · 修订 #{r.id}
       </small>
+      <ContextCheck revision={r.id}/>
       <Content data={c.stem} />
       {c.parts.map((p) => (
         <Content key={p.id} data={p.prompt} />

@@ -1,3 +1,4 @@
+import { ContextCheck, confirmContext } from './context-check'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import type { ExactPaperMode, PaperHeader, PaperSettings, PrintPair, PrintScoring } from './composition-api'
@@ -181,7 +182,7 @@ export function ExactComposition({ queued, consume, reportGuard, recovered }: {
     await autosave.flush()
     const draftToken = autosave.token()
     if (!draftToken) throw new Error('请先保存精确组卷草稿。')
-    await show(await invoke<FixedPaper>('save_exact_composition', { draft, draftToken }))
+    await show(await invoke<FixedPaper>('save_exact_composition', { draft, draftToken, confirmation: await confirmContext(draft.items.map(x=>x.revision_id),'exact') }))
     await reload()
   }
 
@@ -223,7 +224,7 @@ export function ExactComposition({ queued, consume, reportGuard, recovered }: {
         mode: saved.mode, paper_id: saved.header.id, identity: preview.identity, total_units: total,
       } }
     }
-    const result = await composition.export(saved.header.id, preview.identity, warnings.length > 0, scoring)
+    const result = await composition.export(saved.header.id, preview.identity, warnings.length > 0, scoring, preview.paper.entries)
     setWarnings(result.warnings)
     if (result.paper && result.answers) setStatus('双 PDF 已导出。题卷 ' + result.paper + ' · 答案卷 ' + result.answers)
   }
@@ -282,6 +283,7 @@ export function ExactComposition({ queued, consume, reportGuard, recovered }: {
       <ol>
         {selection.map((item, index) => <li key={item.revisionId}>
           <div className="actions">
+            <ContextCheck revision={item.revisionId}/>
             <span>修订 #{item.revisionId}</span>
             <label>分组 <select value={item.group} onChange={(event) => setItem(index, { group: event.target.value })}>
               {settings.groups.map((group) => <option key={group}>{group}</option>)}

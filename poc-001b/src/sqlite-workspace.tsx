@@ -1,3 +1,4 @@
+import { ContextCheck, confirmContext } from './context-check'
 import { useEffect, useId, useLayoutEffect, useMemo, useState } from 'react'
 import { protection } from './data-protection-api'
 import type { DraftContent, DraftRecord, DraftToken } from './data-protection-api'
@@ -304,7 +305,7 @@ export function SQLiteWorkspace({ startup, openExact, reportGuard, confirmLeave,
     await Promise.all(Array.from(document.querySelectorAll<HTMLImageElement>('.paper img')).map((img) => img.decode()
       .catch(() => { throw new Error('预览中有图片无法解码，无法导出完整 PDF。') })))
     await document.fonts.ready
-    const path = await invoke<string>('export_pdf', { kind: preview.mode, longSample: false, revisionId, identity: preview.identity })
+    const path = await invoke<string>('export_pdf', { kind: preview.mode, longSample: false, revisionId, confirmation: await confirmContext([revisionId!], 'single/'+preview.identity), identity: preview.identity })
     setMessage('PDF 已保存到 ' + path)
   }
 
@@ -333,7 +334,7 @@ export function SQLiteWorkspace({ startup, openExact, reportGuard, confirmLeave,
           <button disabled={blocked} onClick={() => void perform(acceptNewBase)}>确认使用最新修订作为基线</button>
         </div>}
       </div>
-      {preview ? <CompositionPaper snapshot={preview} /> : <div className="workspace">
+      {preview ? <><ContextCheck revision={revisionId}/><CompositionPaper snapshot={preview} /></> : <div className="workspace">
         <aside className="sidebar">
           <h2>最近试题</h2>
           <label className="select-field">学科<select value={newSubject} disabled={blocked} onChange={(event) => setNewSubject(event.target.value)}>
@@ -373,6 +374,10 @@ export function SQLiteWorkspace({ startup, openExact, reportGuard, confirmLeave,
               returnQuestion: { id: selection.questionId, subject_id: selection.subjectId, current_revision_id: null },
             })} />}
           {readOnly && <p>历史与公共原版视图为只读。可返回当前修订继续编辑。</p>}
+          <ContextCheck revision={revisionId} content={draft} apply={readOnly || blocked ? undefined : patch=>{
+            update(q=>({...q,...patch}))
+            setEditorGeneration(x=>x+1)
+          }}/>
           <fieldset className="question-fields" disabled={blocked || readOnly}>
             <label>题型 <input aria-label="题型" value={draft.question_type} onChange={(event) => {
               const question_type = event.target.value

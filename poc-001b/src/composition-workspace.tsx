@@ -1,3 +1,4 @@
+import { ContextCheck } from './context-check'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AttachmentDeclarations } from './attachment-image'
@@ -200,6 +201,7 @@ export function CompositionWorkspace({ state, confirmReplace }: {
               const group = points.group
               return <li key={revision.id} data-revision-id={revision.id}>
                 <h3>第 {index + 1} 题 · {question.subject} · {revision.content.question_type}</h3>
+                <ContextCheck revision={revision.id}/>
                 <p>{group} · 固定修订 #{revision.id}{question.summary && ' · ' + question.summary}</p>
                 <p>原题存储值 {revision.content.score} 分（原卷待核）
                   {revision.content.parts.length > 0 && ' · 小问 ' + revision.content.parts.map((part) => part.score).join(' / ') + ' 分'}</p>

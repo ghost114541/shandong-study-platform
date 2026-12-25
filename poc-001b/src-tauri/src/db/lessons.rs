@@ -400,6 +400,7 @@ enum Request {
         seq: i64,
     },
     Commit {
+        confirmation: Option<super::context::Confirmation>,
         token: String,
         seq: i64,
     },
@@ -742,7 +743,7 @@ impl Database {
                 c.execute("INSERT INTO lesson_trash SELECT 'discard-'||lower(hex(randomblob(16))),lesson,CURRENT_TIMESTAMP,NULL FROM lesson_draft d WHERE token=? AND NOT EXISTS(SELECT 1 FROM lesson_head h WHERE h.lesson=d.lesson) AND NOT EXISTS(SELECT 1 FROM lesson_draft a WHERE a.lesson=d.lesson AND state='active') AND NOT EXISTS(SELECT 1 FROM lesson_trash t WHERE t.lesson=d.lesson AND restored IS NULL)",[token])?;
                 Value::Null
             }
-            Commit { token, seq } => {
+            Commit { token, seq, confirmation } => {
                 let v = session(c, &token)?;
                 let id = field(&v, "id")?;
                 let scope = field(&v, "scope")?;
@@ -755,6 +756,11 @@ impl Database {
                 let d = inspect(c, id, b, false)?;
                 available(c, store, &d)?;
                 verify_files(c, store, &d)?;
+                if !trusted && !d.examples.is_empty() {
+                    let ids = d.examples.iter().map(|x| x.2).collect::<Vec<_>>();
+                    super::context::verify(c, store, confirmation,
+                        &format!("lesson/{token}/{seq}"), &ids)?;
+                }
                 let next: i64 = c.query_row(
                     "SELECT coalesce(max(seq),0)+1 FROM lesson_revision WHERE lesson=? AND scope=?",
                     params![id, scope],

@@ -364,6 +364,15 @@ impl PrintPair {
 }
 
 impl Database {
+    pub fn verify_output_context(&mut self, snapshot: &CompositionPrintSnapshot, action: &str,
+        confirmation: Option<super::context::Confirmation>) -> Result<()> {
+        let ids = snapshot.entries.iter().map(|x| x.revision_id).collect::<Vec<_>>();
+        let tx = self.connection.unchecked_transaction()?;
+        super::context::verify(&tx, &self.attachment_store, confirmation, action, &ids)?;
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn composition_print_pair(&mut self, id: &str) -> Result<PrintPair> {
         if self.is_exact_paper(id)? {
             return PrintPair::from_exact(&self.load_exact_paper(id)?);

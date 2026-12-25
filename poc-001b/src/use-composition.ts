@@ -148,7 +148,7 @@ export function useComposition() {
     const identity = preview.identity
     return run(async () => {
       setStatus('')
-      const result = await composition.export(id, identity, confirmed, scoring)
+      const result = await composition.export(id, identity, confirmed, scoring, preview!.paper.entries)
       setWarnings(result.warnings)
       setPendingScoring(result.warnings.length ? scoring : null)
       if (result.paper && result.answers) setStatus('双 PDF 导出成功\n题卷 ' + result.paper + '\n答案解析卷 ' + result.answers)

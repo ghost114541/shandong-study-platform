@@ -293,7 +293,25 @@ fn preservation() {
     println!("PASS fresh 11, 10 backup restore, rollback, migration, all revisions, v1 + v2 x3");
 }
 
-fn act(db: &mut Database, v: Value) -> Value {
+fn act(db: &mut Database, mut v: Value) -> Value {
+    // Successful fixture commits use the actual pinned revisions and a one-operation ticket.
+    if v["op"] == "commit" {
+        let session = db
+            .lesson(json!({"op":"recover","token":v["token"]}))
+            .unwrap();
+        let ids: Vec<_> = session["body"]["blocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|b| b["pinned"].as_i64())
+            .collect();
+        if !ids.is_empty() {
+            let action = format!("lesson/{}/{}", v["token"].as_str().unwrap(), v["seq"]);
+            let check = db.context_snapshot(ids, Some(action)).unwrap();
+            v["confirmation"] =
+                json!({"nonce":check["nonce"],"reference":"synthetic lesson fixture"});
+        }
+    }
     db.lesson(v).unwrap()
 }
 fn body(a: &str, r: i64) -> Value {
@@ -793,4 +811,57 @@ fn samples(db: &mut Database) {
         db.create_user_knowledge(&format!("study-{sub}"), sub, None, "自主练习", 0)
             .unwrap();
     }
+}
+
+// Explicit, synthetic-only C1A seed. Never open an existing library.
+#[test]
+fn context_seed() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = fresh(dir.path());
+    let stem = json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"已知圆半径为三，求直径。"}]}]});
+    let v1 = RevisionContent::from_json(
+        &json!({"schema_version":1,"question_type":"计算","score":1,"stem":stem,"answer":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"直径为六。"}]}]},"parts":[]})
+            .to_string(),
+    )
+    .unwrap();
+    db.create_question("circle", "math").unwrap();
+    let r = db
+        .append_revision("circle", Scope::Public, None, &v1)
+        .unwrap();
+    let v2 = RevisionContent::from_json(include_str!("../../../tests/dev013-table.json")).unwrap();
+    db.create_question_with_revision("table", "math", &v2)
+        .unwrap();
+    let v3 = ExactRevisionContent::from_json(&json!({"schema_version":3,"question_type":"计算","original_score":{"state":"unknown"},"parts_cover_total":false,"stem":stem,"parts":[]}).to_string()).unwrap();
+    db.save_exact_question("radius", Some("math"), None, &v3, None, None)
+        .unwrap();
+    db.record_review(
+        r,
+        ReviewInput {
+            reviewer: "fixture".into(),
+            checked_on: "2025-01-01".into(),
+            evidence: "synthetic".into(),
+            verdict: Verdict::Passed,
+            expires_on: None,
+            review_of: None,
+        },
+    )
+    .unwrap();
+    db.save_composition("historical", "历史组卷", &[r]).unwrap();
+    samples(&mut db);
+    db.verify_library().unwrap();
+    db.integrity_check().unwrap();
+    let name = std::env::var("C1_SEED").unwrap_or_else(|_| "c1-local".into());
+    assert!(
+        name.starts_with("c1-") && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    );
+    let out = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("target")
+        .join(name);
+    fs::create_dir(&out).unwrap();
+    db.create_backup(
+        &out.join("seed.knowbackup"),
+        "synthetic-c1",
+        &mut |_, _, _| Ok(()),
+    )
+    .unwrap();
 }

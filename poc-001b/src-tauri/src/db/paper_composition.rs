@@ -195,7 +195,7 @@ impl Database {
         let id: String =
             self.connection
                 .query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?;
-        self.save_paper_with_draft(&id, draft, token)
+        self.save_paper_with_draft(&id, draft, token, None)
     }
 
     pub fn select_paper_question(
@@ -240,11 +240,16 @@ impl Database {
     }
 
     pub fn save_paper(&mut self, id: &str, draft: &PaperDraft) -> Result<SavedPaper> {
-        self.save_paper_with_draft(id, draft, None)
+        self.save_paper_with_draft(id, draft, None, None)
+    }
+
+    pub fn checked_paper(&mut self, draft: &PaperDraft, token: Option<&super::DraftToken>, confirmation: Option<super::context::Confirmation>) -> Result<SavedPaper> {
+        let id: String = self.connection.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?;
+        self.save_paper_with_draft(&id, draft, token, Some(confirmation))
     }
 
     fn save_paper_with_draft(
-        &mut self, id: &str, draft: &PaperDraft, token: Option<&super::DraftToken>,
+        &mut self, id: &str, draft: &PaperDraft, token: Option<&super::DraftToken>, check: Option<Option<super::context::Confirmation>>,
     ) -> Result<SavedPaper> {
         let title = draft.title.trim();
         validate_settings(title, &draft.settings)?;
@@ -255,6 +260,10 @@ impl Database {
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if let Some(confirmation) = check {
+            let ids = draft.items.iter().map(|x| x.revision_id).collect::<Vec<_>>();
+            super::context::verify(&tx, &self.attachment_store, confirmation, "legacy", &ids)?;
+        }
         tx.execute(
             "INSERT INTO composition(id, title, settings_json, previous_id, item_count)
              VALUES (?1, ?2, ?3, ?4, ?5)",

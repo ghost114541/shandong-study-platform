@@ -495,10 +495,22 @@ impl Database {
     }
 
     pub fn save_exact_paper(&mut self, draft: ExactPaperDraft, token: Option<&super::DraftToken>) -> Result<SavedExactPaper> {
+        self.write_exact(None, draft, token)
+    }
+
+    pub fn checked_exact_paper(&mut self, confirmation: Option<super::context::Confirmation>, draft: ExactPaperDraft, token: Option<&super::DraftToken>) -> Result<SavedExactPaper> {
+        self.write_exact(Some(confirmation), draft, token)
+    }
+
+    fn write_exact(&mut self, check: Option<Option<super::context::Confirmation>>, draft: ExactPaperDraft, token: Option<&super::DraftToken>) -> Result<SavedExactPaper> {
         self.require_exact_schema()?;
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if let Some(confirmation) = check {
+            let ids = draft.items.iter().map(|x| x.revision_id).collect::<Vec<_>>();
+            super::context::verify(&tx, &self.attachment_store, confirmation, "exact", &ids)?;
+        }
         let id: String = tx.query_row("SELECT lower(hex(randomblob(16)))", [], |row| row.get(0))?;
         let resources = if let Some(token) = token {
             super::drafts::close_exact_composition_draft(&tx, &self.attachment_store, token, &draft)?

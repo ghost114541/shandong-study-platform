@@ -120,6 +120,7 @@ pub fn composition_print_ready(
 
 #[tauri::command]
 pub async fn export_composition(
+    confirmation: Option<shandong_poc_001b::db::context::Confirmation>,
     window: WebviewWindow,
     id: String,
     identity: String,
@@ -134,7 +135,9 @@ pub async fn export_composition(
     {
         let app = window.app_handle().clone();
         let prepared = database(app.clone(), move |db| {
-            db.prepare_composition_print(&id, &identity, scoring)
+            let prepared = db.prepare_composition_print(&id, &identity, scoring)?;
+            db.verify_output_context(&prepared.snapshot.paper, &format!("pair/{id}/{identity}"), confirmation)?;
+            Ok(prepared)
         })
         .await
         .map_err(|error| error.message)?;
@@ -230,6 +233,7 @@ fn answer_mode(kind: &str) -> Result<bool, String> {
 
 #[tauri::command]
 pub async fn export_pdf(
+    confirmation: Option<shandong_poc_001b::db::context::Confirmation>,
     window: WebviewWindow,
     kind: String,
     long_sample: bool,
@@ -248,7 +252,9 @@ pub async fn export_pdf(
         let (filename, snapshot) = match (revision_id, identity, demo.unwrap_or(false)) {
             (Some(id), Some(identity), false) if id > 0 && !long_sample => {
                 let prepared = database(app.clone(), move |db| {
-                    db.prepare_single_print(id, answers, &identity)
+                    let prepared = db.prepare_single_print(id, answers, &identity)?;
+                    db.verify_output_context(&prepared.snapshot, &format!("single/{identity}"), confirmation)?;
+                    Ok(prepared)
                 })
                 .await
                 .map_err(|error| error.message)?;

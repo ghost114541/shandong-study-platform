@@ -1,3 +1,4 @@
+import { ContextCheck } from './context-check'
 import { useEffect, useState } from 'react'
 import { FavoriteModal, FavoritePicker } from './favorite-controls'
 import { favoriteLabels, favorites } from './favorites-api'
@@ -212,6 +213,7 @@ function FavoriteCard({ item, openPaper, openQuestion, openKnowledge, openSearch
       <time dateTime={item.added_at}>{added}</time>
     </div>
     <h3>{item.title}</h3>
+    {item.kind === 'question' && <ContextCheck revision={revision}/>}
     {item.kind === 'question' && <p className="favorite-meta">{[
       item.question_type, revision !== null && '修订 #' + revision, item.review && '答案审核 · ' + reviewLabels[item.review],
     ].filter(Boolean).join(' · ')}</p>}

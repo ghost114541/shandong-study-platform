@@ -13,6 +13,7 @@ mod knowledge;
 mod metadata;
 mod migrations;
 mod lessons;
+pub mod context;
 #[cfg(test)]
 mod lesson_tests;
 mod pack_format;

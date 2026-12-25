@@ -1,3 +1,4 @@
+import { confirmContext } from './context-check'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { describeError } from './sqlite-api'
 import type { KnowledgePoint } from './knowledge-api'
@@ -132,7 +133,9 @@ function Editor({
         await flush()
         if (mode === 'commit') {
           const { token, seq } = session.current
-          await lesson('commit', { token, seq })
+          const ids = body.blocks.flatMap(b => b.kind === 'example' ? [b.pinned] : [])
+          const confirmation = ids.length ? await confirmContext(ids, `lesson/${token}/${seq}`) : undefined
+          await lesson('commit', { token, seq, confirmation })
         }
       }
       await done(mode === 'commit' ? initial.id : undefined)

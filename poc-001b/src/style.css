@@ -170,3 +170,13 @@ textarea { display: block; width: 100%; min-height: 90px; margin: 6px 0 12px; }
   .composition-workspace > .composition-layout,
   .composition-workspace > section > :not(.composition-paper) { display: none !important; }
 }
+
+.context-check { font-size: .86rem; padding: .45rem .7rem; border-left: 3px solid #b68738; color: #70511b; background: #fff9eb; margin-block: .45rem; }
+.context-check [role=alert] { color: #992323; }
+.context-dialog { width: min(840px, 90vw); max-height: 85vh; overflow: auto; border: 0; border-radius: 12px; padding: 1.6rem; }
+.context-dialog::backdrop { background: #11223375; }
+.context-dialog section { padding-block: 1rem; border-bottom: 1px solid #d6dfe2; }
+.context-dialog label { display: block; margin-block: .8rem; }
+.context-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 1rem; }
+.context-columns section { overflow: auto; }
+.context-tools summary { cursor: pointer; }

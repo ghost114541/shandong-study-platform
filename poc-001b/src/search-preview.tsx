@@ -1,3 +1,4 @@
+import { ContextCheck } from './context-check'
 import { useState } from 'react'
 import { difficultyLabel } from './metadata-api'
 import { Content } from './paper'
@@ -33,6 +34,7 @@ export function SearchPreview({ hit, subject, loaded, error, close, open, add, a
     {error && <p role="alert">{error}</p>}
     {!error && !loaded && <p role="status">正在读取试题…</p>}
     {loaded && content && <AttachmentDeclarations.Provider value={content.attachments}>
+      <ContextCheck revision={loaded.detail.revision.id}/>
       <p className="review-status">答案审核 · {reviewStatusLabel(loaded.detail)} · 修订 #{loaded.detail.revision.id}</p>
       <p>知识点 {points.join('、') || '未关联'}</p>
       <div className="preview-stem"><Content data={content.stem} />

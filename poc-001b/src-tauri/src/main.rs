@@ -122,6 +122,8 @@ fn main() {
             composition_ipc::composition_latest,
             composition_ipc::list_compositions,
             composition_ipc::read_composition,
+            composition_ipc::context_snapshot,
+            composition_ipc::inspect_context,
             composition_ipc::save_composition,
             composition_ipc::save_exact_composition,
             composition_ipc::read_exact_composition,

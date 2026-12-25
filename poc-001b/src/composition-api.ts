@@ -1,3 +1,4 @@
+import { confirmContext } from './context-check'
 import { invoke } from '@tauri-apps/api/core'
 import type { RevisionContent, RichDocument, Attachment } from './model'
 import type { RevisionSummary } from './sqlite-api'
@@ -129,9 +130,9 @@ export const composition = {
   latest: (questionId: string) => invoke<PaperQuestion>('composition_latest', { questionId }),
   list: () => invoke<PaperHeader[]>('list_compositions'),
   read: (id: string) => invoke<SavedPaper>('read_composition', { id }),
-  save: (draft: Draft, draftToken?: DraftToken) => invoke<SavedPaper>('save_composition', { draft: storedComposition(draft), draftToken }),
+  save: async (draft: Draft, draftToken?: DraftToken) => invoke<SavedPaper>('save_composition', { draft: storedComposition(draft), draftToken, confirmation: await confirmContext(draft.items.map(x=>x.question.revision.id),'legacy') }),
   hydrate: (draft: StoredComposition) => invoke<PaperItem[]>('hydrate_composition_draft', { draft }),
   preview: (id: string) => invoke<PrintPair>('preview_composition', { id }),
-  export: (id: string, identity: string, confirmed: boolean, scoring: PrintScoring) =>
-    invoke<{ warnings: string[]; paper: string | null; answers: string | null }>('export_composition', { id, identity, confirmed, scoring }),
+  export: async (id: string, identity: string, confirmed: boolean, scoring: PrintScoring, entries: PrintEntry[]) =>
+    invoke<{ warnings: string[]; paper: string | null; answers: string | null }>('export_composition', { id, identity, confirmed, scoring, confirmation: await confirmContext(entries.map(x=>x.revision_id), `pair/${id}/${identity}`) }),
 }

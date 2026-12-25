@@ -1,3 +1,4 @@
+import { ContextCheck, confirmContext } from './context-check'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { QuestionEditor } from './editor'
@@ -296,7 +297,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
         await Promise.all(Array.from(page?.querySelectorAll('img') ?? []).map((image) => image.decode()))
         await window.document.fonts.ready
         const path = await invoke<string>('export_pdf', {
-          kind, longSample: false, revisionId: base, identity: preview.identity,
+          kind, longSample: false, revisionId: base, confirmation: await confirmContext([base], 'single/'+preview.identity), identity: preview.identity,
         })
         setNotice('PDF 已保存到 ' + path)
       }
@@ -320,7 +321,7 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
       <button onClick={() => void print('preview', 'answers')} disabled={base === null || dirty || disabled}>答案卷预览</button>
       {preview && <button onClick={() => void print('export', preview.mode)} disabled={disabled}>确认并导出单题 PDF</button>}
     </nav>
-    {preview && <CompositionPaper snapshot={preview} />}
+    {preview && <><ContextCheck revision={base}/><CompositionPaper snapshot={preview} /></>}
     <div hidden={Boolean(preview)}>
     <fieldset disabled={disabled} inert={disabled} aria-label="精确试题编辑区">
     <div className="actions">
@@ -330,6 +331,10 @@ export function ExactWorkspace({ recovered, initialQuestion, returnReader, openR
     {base === null && <label>学科 <select value={subject} onChange={(event) => { setSubject(event.target.value); setDirty(true) }}>
       {subjects.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
     </select></label>}
+    <ContextCheck revision={base} content={content} apply={patch=>{
+      change(q=>({...q,...patch}))
+      setEpoch(e=>e+1)
+    }}/>
     <label>题型 <input aria-label="精确题型" value={content.question_type}
       onChange={(event) => change((current) => ({ ...current, question_type: event.target.value }))} /></label>
     <div key={epoch}>
@@ -514,6 +519,7 @@ function ExactHistory({ questionId, current, pinned, reportGuard }: { questionId
         {visible.unmapped_scores.map((detail, index) => <p key={index}>{detail.label} · {displayScore(detail.original_score)}</p>)}
       </article>
     </AttachmentDeclarations.Provider>}
+    {record && record.id === selected && <ContextCheck revision={record.id}/>}
     {record && record.id === selected && review && <ReviewForm key={record.id} revisionId={record.id}
       reportGuard={reportGuard} review={review} onChange={setReview} />}
   </section>

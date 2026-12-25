@@ -20,6 +20,7 @@ const MAX_DIMENSION: u32 = 4096;
 
 pub(super) struct AttachmentStore {
     data_directory: PathBuf,
+    pub(super) context_ticket: std::sync::Mutex<Option<super::context::Ticket>>,
 }
 
 #[derive(Serialize)]
@@ -32,6 +33,7 @@ pub struct AttachmentIntegrity {
 impl AttachmentStore {
     pub(super) fn for_database(path: &Path) -> Self {
         Self {
+            context_ticket: Default::default(),
             data_directory: path
                 .parent()
                 .filter(|p| !p.as_os_str().is_empty())

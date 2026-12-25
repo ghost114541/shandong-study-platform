@@ -3,6 +3,16 @@ use shandong_poc_001b::db::{ExactPaperDraft, SavedExactPaper, PaperDraft, PaperH
 use tauri::AppHandle;
 
 #[tauri::command]
+pub async fn inspect_context(content: serde_json::Value, previous: Option<serde_json::Value>) -> shandong_poc_001b::db::context::Findings {
+    shandong_poc_001b::db::context::inspect(&content, &previous.unwrap_or_default())
+}
+
+#[tauri::command]
+pub async fn context_snapshot(app: AppHandle, ids: Vec<i64>, action: Option<String>) -> Result<serde_json::Value> {
+    database(app, move |db| db.context_snapshot(ids, action)).await
+}
+
+#[tauri::command]
 pub async fn composition_question(
     app: AppHandle,
     revision_id: i64,
@@ -31,16 +41,16 @@ pub async fn read_composition(app: AppHandle, id: String) -> Result<SavedPaper> 
 
 #[tauri::command]
 pub async fn save_composition(
-    app: AppHandle, draft: PaperDraft, draft_token: Option<shandong_poc_001b::db::DraftToken>,
+    app: AppHandle, confirmation: Option<shandong_poc_001b::db::context::Confirmation>, draft: PaperDraft, draft_token: Option<shandong_poc_001b::db::DraftToken>,
 ) -> Result<SavedPaper> {
-    database(app, move |db| db.create_paper_and_close_draft(&draft, draft_token.as_ref())).await
+    database(app, move |db| db.checked_paper(&draft, draft_token.as_ref(), confirmation)).await
 }
 
 #[tauri::command]
 pub async fn save_exact_composition(
-    app: AppHandle, draft: ExactPaperDraft, draft_token: Option<shandong_poc_001b::db::DraftToken>,
+    app: AppHandle, confirmation: Option<shandong_poc_001b::db::context::Confirmation>, draft: ExactPaperDraft, draft_token: Option<shandong_poc_001b::db::DraftToken>,
 ) -> Result<SavedExactPaper> {
-    database(app, move |db| db.save_exact_paper(draft, draft_token.as_ref())).await
+    database(app, move |db| db.checked_exact_paper(confirmation, draft, draft_token.as_ref())).await
 }
 
 #[tauri::command]
