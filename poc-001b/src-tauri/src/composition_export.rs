@@ -432,7 +432,7 @@ async fn verify_dom(window: &WebviewWindow, payload: &PrintPayload) -> Result<()
         if (manifest === null) return true;
         const rendered = [...article.querySelectorAll('[data-print-revision]')].map(entry => [
             entry.dataset.printGroup, Number(entry.dataset.printRevision), entry.dataset.printScore === undefined ? null : Number(entry.dataset.printScore),
-            [...entry.querySelectorAll('[data-print-part]')].map(part => part.dataset.printPartScore === undefined ? null : Number(part.dataset.printPartScore))
+            [...entry.querySelectorAll('[data-print-part]')].map(part => [part.dataset.printPart, part.dataset.printPartScore === undefined ? null : Number(part.dataset.printPartScore)])
         ]);
         return JSON.stringify(rendered) === JSON.stringify(manifest);
     }})()"#

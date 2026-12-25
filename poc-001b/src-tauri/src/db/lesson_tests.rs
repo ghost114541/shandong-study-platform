@@ -846,6 +846,16 @@ fn context_seed() {
         },
     )
     .unwrap();
+    if std::env::var("C1_SEED").unwrap_or_default().starts_with("c1-b-") {
+        db.create_question("public-change", "math").unwrap();
+        let old = db.append_revision("public-change", Scope::Public, None, &v1).unwrap();
+        db.save_composition("before-update", "公共更新前", &[old]).unwrap();
+        let mut next = v1.clone();
+        next.stem["content"][0]["content"][0]["text"] = json!("公共更新后求面积");
+        db.append_revision("public-change", Scope::Public, Some(old), &next).unwrap();
+        let pair = db.composition_print_pair("before-update").unwrap();
+        super::context::check_aged_ticket(&mut db, &pair.paper, old);
+    }
     db.save_composition("historical", "历史组卷", &[r]).unwrap();
     samples(&mut db);
     db.verify_library().unwrap();

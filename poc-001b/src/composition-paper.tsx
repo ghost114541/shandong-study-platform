@@ -8,13 +8,13 @@ import { formatScoreUnits } from './score-units'
 
 type PrintImages = Readonly<Record<string, string>>
 
-function Solution({ answer, analysis, images }: {
-  answer: RichDocument | null; analysis: RichDocument | null; images?: PrintImages
+function Solution({ label, answer, analysis, images }: {
+  label: string; answer: RichDocument | null; analysis: RichDocument | null; images?: PrintImages
 }) {
   return <>
-    <p className="solution-label">答案{!answer && ' · 暂无答案'}</p>
+    <p className="solution-label">{label}参考答案{!answer && ' · 暂无答案'}</p>
     {answer && <Content data={answer} printImages={images} />}
-    <p className="solution-label">解析{!analysis && ' · 暂无解析'}</p>
+    <p className="solution-label">{label}解析{!analysis && ' · 暂无解析'}</p>
     {analysis && <Content data={analysis} printImages={images} />}
   </>
 }
@@ -40,12 +40,14 @@ export function CompositionPaper({ snapshot, images }: { snapshot: PrintSnapshot
         data-print-revision={entry.revision_id} data-print-score={entry.score ?? undefined}>
         <h3>第 {index + 1} 题 · {entry.subject}{scoring && <span data-visible-score>{entry.score === null ? '（分值未知）' : '（' + format(entry.score) + ' 分）'}</span>}</h3>
         <AttachmentDeclarations.Provider value={entry.attachments}>
+          {answers && entry.context && <Content data={entry.context} printImages={images} />}
           {answers
-            ? (!entry.parts.length || entry.main || entry.analysis) && <Solution answer={entry.main} analysis={entry.analysis} images={images} />
+            ? <Solution label={`第${index + 1}题`} answer={entry.main} analysis={entry.analysis} images={images} />
             : entry.main && <Content data={entry.main} printImages={images} />}
-          {entry.parts.map((part, partIndex) => <section key={partIndex} className="paper-part" data-print-part data-print-part-score={part.score ?? undefined}>
-            <h4>（{partIndex + 1}）{scoring && part.score !== null && <span data-visible-score>{format(part.score)} 分</span>}</h4>
-            {answers ? <Solution answer={part.main} analysis={part.analysis} images={images} />
+          {entry.parts.map((part, partIndex) => <section key={part.id} className="paper-part" data-print-part={part.id} data-print-part-score={part.score ?? undefined}>
+            <h4>第{index + 1}题（{partIndex + 1}）{scoring && <span data-visible-score>{part.score === null ? (custom_scoring ? '未单独赋分' : '分值未知') : format(part.score) + ' 分'}</span>}</h4>
+            {answers && part.context && <Content data={part.context} printImages={images} />}
+            {answers ? <Solution label={`第${index + 1}题（${partIndex + 1}）`} answer={part.main} analysis={part.analysis} images={images} />
               : part.main && <Content data={part.main} printImages={images} />}
           </section>)}
         </AttachmentDeclarations.Provider>

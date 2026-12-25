@@ -60,9 +60,10 @@ export interface PrintEntry {
   subject: string
   group: string
   score: number | null
+  context?: RichDocument
   main: RichDocument | null
   analysis: RichDocument | null
-  parts: Array<{ score: number | null; main: RichDocument | null; analysis: RichDocument | null }>
+  parts: Array<{ id: string; context?: RichDocument; score: number | null; main: RichDocument | null; analysis: RichDocument | null }>
   unmapped?: [string, number][]
   attachments: Attachment[]
 }

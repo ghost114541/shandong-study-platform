@@ -113,7 +113,7 @@ fn dev006_failed_duplicate_and_bad_points_roll_back_version() {
 }
 
 #[test]
-fn dev006_projection_is_disjoint_and_identity_stays_pinned() {
+fn dev006_projection_shares_context_and_identity_stays_pinned() {
     let dir = tempfile::tempdir().unwrap();
     let mut db = Database::open(&dir.path().join("study.sqlite3")).unwrap();
     let old = db
@@ -138,12 +138,12 @@ fn dev006_projection_is_disjoint_and_identity_stays_pinned() {
     let paper = serde_json::to_string(&first.paper).unwrap();
     let answers = serde_json::to_string(&first.answers).unwrap();
     for text in ["STEM_OLD", "PART_PROMPT", "SECOND_PROMPT"] {
-        assert!(paper.contains(text) && !answers.contains(text));
+        assert!(paper.contains(text) && answers.contains(text));
     }
     for text in ["TOP_ANSWER", "TOP_ANALYSIS", "PART_ANSWER", "PART_ANALYSIS"] {
         assert!(answers.contains(text) && !paper.contains(text));
     }
-    assert!(!paper.contains("STEM_NEW"));
+    assert!(!paper.contains("STEM_NEW") && !answers.contains("STEM_NEW"));
     assert_eq!(first.paper.manifest(), first.answers.manifest());
 
     // Inject a dangling reference in this disposable database, bypassing normal constraints.

@@ -27,6 +27,8 @@ enum Mode {
 struct PrintPart {
     id: String,
     score: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<Value>,
     main: Option<Value>,
     analysis: Option<Value>,
 }
@@ -37,6 +39,8 @@ struct PrintEntry {
     subject: String,
     group: String,
     score: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    context: Option<Value>,
     main: Option<Value>,
     analysis: Option<Value>,
     parts: Vec<PrintPart>,
@@ -53,10 +57,10 @@ impl PrintEntry {
     }
 
     fn documents(&self) -> impl Iterator<Item = &Value> {
-        self.main.iter().chain(self.analysis.iter()).chain(
+        self.context.iter().chain(self.main.iter()).chain(self.analysis.iter()).chain(
             self.parts
                 .iter()
-                .flat_map(|part| part.main.iter().chain(part.analysis.iter())),
+                .flat_map(|part| part.context.iter().chain(part.main.iter()).chain(part.analysis.iter())),
         )
     }
 }
@@ -125,7 +129,7 @@ pub struct PreparedPrint<T> {
 }
 
 impl CompositionPrintSnapshot {
-    pub fn manifest(&self) -> Vec<(&str, i64, Option<u32>, Vec<Option<u32>>)> {
+    pub fn manifest(&self) -> Vec<(&str, i64, Option<u32>, Vec<(&str, Option<u32>)>)> {
         self.entries
             .iter()
             .map(|entry| {
@@ -133,7 +137,7 @@ impl CompositionPrintSnapshot {
                     entry.group.as_str(),
                     entry.revision_id,
                     entry.score,
-                    entry.parts.iter().map(|part| part.score).collect(),
+                    entry.parts.iter().map(|part| (part.id.as_str(), part.score)).collect(),
                 )
             })
             .collect()
@@ -180,7 +184,8 @@ impl CompositionPrintSnapshot {
         let mut labels = vec![format!("{label} · 总分{total}")];
         for entry in &self.entries {
             labels.push(entry.score.map(|value| format!("（{} 分）", score(value))).unwrap_or_else(|| "（分值未知）".into()));
-            labels.extend(entry.parts.iter().filter_map(|part| part.score).map(|value| format!("{} 分", score(value))));
+            labels.extend(entry.parts.iter().map(|part| part.score.map(|value| format!("{} 分", score(value)))
+                .unwrap_or_else(|| if self.custom_scoring { "未单独赋分" } else { "分值未知" }.into())));
             labels.extend(entry.unmapped.iter().map(|(name, units)| format!("{name} · {} 分（未计入小问合计）", format_score(*units))));
         }
         labels
@@ -197,11 +202,13 @@ impl CompositionPrintSnapshot {
                 subject: item.subject().into(),
                 group: item.group().into(),
                 score: item.units().map(units),
+                context: answers.then(|| content.stem.clone()),
                 main: if answers { optional(&content.answer) } else { Some(content.stem.clone()) },
                 analysis: answers.then(|| optional(&content.analysis)).flatten(),
                 parts: content.parts.iter().zip(item.part_scores()).map(|(part, score)| PrintPart {
                     id: part.id.clone(),
                     score: score.map(units),
+                    context: answers.then(|| part.prompt.clone()),
                     main: if answers { optional(&part.answer) } else { Some(part.prompt.clone()) },
                     analysis: answers.then(|| optional(&part.analysis)).flatten(),
                 }).collect(),
@@ -240,6 +247,7 @@ impl CompositionPrintSnapshot {
                 subject: item.question.subject.clone(),
                 group: item.points.group.clone(),
                 score: Some(item.points.score),
+                context: answers.then(|| content.stem.clone()),
                 main: if answers {
                     optional(&content.answer)
                 } else {
@@ -253,6 +261,7 @@ impl CompositionPrintSnapshot {
                     .map(|(part, &score)| PrintPart {
                         id: part.id.clone(),
                         score: Some(score),
+                        context: answers.then(|| part.prompt.clone()),
                         main: if answers {
                             optional(&part.answer)
                         } else {

@@ -458,3 +458,12 @@ pub(super) fn verify(
     }
     Ok(())
 }
+
+#[cfg(test)]
+pub(super) fn check_aged_ticket(db: &mut Database, paper: &super::paper_print::CompositionPrintSnapshot, id: i64) {
+    let action = "pair/before-update/test";
+    let receipt = db.context_snapshot(vec![id], Some(action.into())).unwrap();
+    let proof = Confirmation { nonce: receipt["nonce"].as_str().unwrap().into(), reference: "synthetic".into() };
+    db.attachment_store.context_ticket.lock().unwrap().as_mut().unwrap().issued -= std::time::Duration::from_secs(1801);
+    assert!(db.verify_output_context(paper, action, Some(proof)).unwrap_err().message.contains("未核实"));
+}
