@@ -1,0 +1,4192 @@
+{
+  "C01": {
+    "id": 36,
+    "question_id": "C01",
+    "subject_id": "math",
+    "base_revision_id": 1,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "求 5 的平方。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 25",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 20",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "C. 45",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "5 × 5 = 25，选 A。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C02": {
+    "id": 2,
+    "question_id": "C02",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "多选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "选出所有质数。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 2",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 9",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "C. 11",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A、C",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "九有因数三，二和十一各只有两个正因数。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C03": {
+    "id": 3,
+    "question_id": "C03",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "填空",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "把 17 除以 5，商为①___，余数为②___。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "①3，②2",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "17 = 5 × 3 + 2，余数小于除数。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C04": {
+    "id": 37,
+    "question_id": "C04",
+    "subject_id": "math",
+    "base_revision_id": 4,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "计算",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "给定函数",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "latex": "f(x)=2x+3"
+            },
+            "type": "blockMath"
+          },
+          {
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "51bd2758-d23b-4c4e-80c5-1c478f58b4ff",
+          "original_score": {
+            "state": "known",
+            "score_units": 150,
+            "evidence": {
+              "paper_id": "paper-C04",
+              "paper_file_id": "94bc8fce63f0f07c29af8463ed084475",
+              "page": 1,
+              "basis": "C04 revised page 1 a and b",
+              "checked_on": "2026-12-25",
+              "method": "原卷文字与渲染页对照"
+            }
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "求 f(4)。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "11",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "先算 2×4，再加 3。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "4d3680fb-848e-4a3d-97a5-e3bb092b5aec",
+          "original_score": {
+            "state": "known",
+            "score_units": 175,
+            "evidence": {
+              "paper_id": "paper-C04",
+              "paper_file_id": "94bc8fce63f0f07c29af8463ed084475",
+              "page": 1,
+              "basis": "C04 revised page 1 a and b",
+              "checked_on": "2026-12-25",
+              "method": "原卷文字与渲染页对照"
+            }
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "解 f(x)=1。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "x = −1",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "先减 3 得 2x = −2，再除以 2。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": []
+    },
+    "source_snapshot": [
+      {
+        "paper_id": "paper-C04",
+        "paper_file_id": "94bc8fce63f0f07c29af8463ed084475",
+        "sha256": "f1b2c7f71d14ca7568ab8083999812fc04c55f6aee87deab23ce493edb09feb2",
+        "page": 1,
+        "occurrences": [
+          {
+            "source_key": "revised",
+            "ordinal": 0,
+            "region": {
+              "page_index": 0,
+              "rect": [
+                0.05,
+                0.15,
+                0.95,
+                0.3
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "C05": {
+    "id": 5,
+    "question_id": "C05",
+    "subject_id": "physics",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "计算",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "小车沿直线匀速行驶，6 秒走了 24 米。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "bf9d33f8-552b-499c-9020-0239d852b64c",
+          "original_score": {
+            "state": "known",
+            "score_units": 25,
+            "evidence": {
+              "paper_id": "paper-C05",
+              "paper_file_id": "7a0943e0875f1e6596ee0de12959a09b",
+              "page": 1,
+              "basis": "原创合成原卷 C05 第一页小问旁标分",
+              "checked_on": "2026-12-25",
+              "method": "原卷文字与渲染页对照"
+            }
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "求速度大小。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "4 米/秒",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "路程除以时间。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "33ea1178-49ce-4179-bb20-d94bc1375fc3",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "再走 3 秒，新增路程是多少？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "12 米",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "速度乘以新增时间。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": []
+    },
+    "source_snapshot": [
+      {
+        "paper_id": "paper-C05",
+        "paper_file_id": "7a0943e0875f1e6596ee0de12959a09b",
+        "sha256": "bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132",
+        "page": 1,
+        "occurrences": [
+          {
+            "source_key": "C05",
+            "ordinal": 0,
+            "region": {
+              "page_index": 0,
+              "rect": [
+                0.02,
+                0.19,
+                0.98,
+                0.65
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "C06": {
+    "id": 38,
+    "question_id": "C06",
+    "subject_id": "chinese",
+    "base_revision_id": 6,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "阅读",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "渡口撤了。爷爷每天还把长凳擦干。雨停时，等校车的孩子们坐了满满一排。孩子们给长凳刷了蓝漆。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "41d1fcaf-1cbd-4808-a53b-d691bbb09b6f",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "哪处写出了坚持？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "每天还把长凳擦干。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "“每天”说明动作反复。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "8f09dac1-1f9a-46b4-9034-3d5305ecec2b",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "末句如何回应首句？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "渡口停用，长凳仍能帮人。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "等车的孩子点明了新用途。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C07a": {
+    "id": 7,
+    "question_id": "C07a",
+    "subject_id": "english",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "阅读单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "At dawn Mina moved the seedlings indoors. By noon the wind had broken the garden fence.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "When did Mina move the seedlings?",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. At dawn",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. At noon",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "首句给出搬动时间。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C07b": {
+    "id": 8,
+    "question_id": "C07b",
+    "subject_id": "english",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "阅读单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "At dawn Mina moved the seedlings indoors. By noon the wind had broken the garden fence.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "What broke the fence?",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. Rain",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. Wind",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "B",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "第二句指出原因。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C08": {
+    "id": 9,
+    "question_id": "C08",
+    "subject_id": "english",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "完形",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "The box was too (1) to lift alone. I called Jo to (2) me.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "88a3e093-045d-4606-9b97-6991875fd638",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "(1) A. heavy  B. empty",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "A",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "搬不动与重量呼应。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "a4ba55b8-a8fc-4f7f-8402-32717de35d0f",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "(2) A. delay  B. help",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "B",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "独自搬不动，需要协助。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C09": {
+    "id": 10,
+    "question_id": "C09",
+    "subject_id": "english",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "七选五",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Choose five sentences. Use each at most once.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "I found a locked tin. (1) It fit the lock. (2) Inside lay a map. (3) I walked to that bridge. (4) I took the note home. (5)",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. A key lay beside it.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. I opened the tin.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "C. A red circle marked a bridge.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "D. Under it I found a note.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "E. At home I read it aloud.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "F. The pilot landed safely.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "G. Whales dive deep.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "①A ②B ③C ④D ⑤E",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "依次由钥匙、打开盒子、地图标记、桥下纸条、回家朗读衔接。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C10": {
+    "id": 39,
+    "question_id": "C10",
+    "subject_id": "physics",
+    "base_revision_id": 11,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "实验",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "理想电表，直流电源接图中两端，电阻恒定。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "alt": "电流表串联，电压表并联在 R 两端",
+              "height": null,
+              "src": "attachment:sha256-ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243",
+              "title": null,
+              "width": null
+            },
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "电压 U/V",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  },
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "电流/A",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  }
+                ],
+                "type": "tableRow"
+              },
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "2",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  },
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "0.2",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  }
+                ],
+                "type": "tableRow"
+              },
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "4",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  },
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "0.4",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  }
+                ],
+                "type": "tableRow"
+              }
+            ],
+            "type": "table"
+          },
+          {
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "fad83ca2-090d-4f54-b834-cc614db108fa",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "电压表与 R 如何连接？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "并联",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "两端分别接在相同节点。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "9a6185b9-17d2-48fc-af54-1c1bfaa866ab",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "求 R 并核对两次结果。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "均为 10 Ω",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "两行分别相除，2/0.2 = 4/0.4。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": [
+        {
+          "id": "sha256-ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243",
+          "media_type": "image/png",
+          "byte_size": 4272,
+          "sha256": "ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243"
+        }
+      ]
+    },
+    "source_snapshot": []
+  },
+  "C11": {
+    "id": 12,
+    "question_id": "C11",
+    "subject_id": "chemistry",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "实验",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "密闭瓶 X 内石灰石与稀盐酸反应，导管通入 Y 中澄清石灰水，少量气体使其变浑浊。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "alt": "X 接导管，出口浸入 Y 液面下",
+              "height": null,
+              "src": "attachment:sha256-d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7",
+              "title": null,
+              "width": null
+            },
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "text": "补全 X 中反应式并解释 Y 中现象。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "latex": "\\mathrm{CaCO_3+2HCl\\rightarrow ?}"
+            },
+            "type": "blockMath"
+          },
+          {
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "CaCl₂ + H₂O + CO₂↑",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "二氧化碳与氢氧化钙反应生成碳酸钙沉淀。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": [
+        {
+          "id": "sha256-d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7",
+          "media_type": "image/png",
+          "byte_size": 1864,
+          "sha256": "d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7"
+        }
+      ]
+    },
+    "source_snapshot": []
+  },
+  "C12": {
+    "id": 13,
+    "question_id": "C12",
+    "subject_id": "biology",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "材料分析",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "同批种子随机均分，温度和供氧相同。湿纸组 40 粒萌发 34 粒，干纸组 40 粒萌发 2 粒。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "de4dcc84-7903-4b46-a743-4c8501ca8bcd",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "湿纸组萌发率是多少？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "85%",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "34 除以 40。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "eab926c5-9748-4b25-8d94-77329758c245",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "结果支持什么推断？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "本条件下湿纸更利于萌发。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "两组含水条件不同，不能推出水越多越好。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C13": {
+    "id": 40,
+    "question_id": "C13",
+    "subject_id": "history",
+    "base_revision_id": 14,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "多材料",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "虚构港镇档案。材料一，春季议事簿记“拟建新仓”。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "材料二，秋季账簿记“付新仓木料款”。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "fc13ae45-1ed3-410f-a205-b5ddf5eb47c2",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "能否据此判定完工？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "不能。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "还缺验收或入库记录。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "70bf29e5-0ef0-439d-89df-26a98b26beeb",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "两则材料共同支持什么判断？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "建仓由提议推进至采购。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "由拟议到付款有时间顺序。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C14": {
+    "id": 15,
+    "question_id": "C14",
+    "subject_id": "geography",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "图表分析",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "虚构岛屿站点图，北向及线段比例尺见图。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "alt": "A 西 B 东，间距为两段比例尺",
+              "height": null,
+              "src": "attachment:sha256-415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f",
+              "title": null,
+              "width": null
+            },
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "站点",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  },
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "季降水/mm",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  }
+                ],
+                "type": "tableRow"
+              },
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "A",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  },
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "140",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  }
+                ],
+                "type": "tableRow"
+              },
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "B",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  },
+                  {
+                    "content": [
+                      {
+                        "content": [
+                          {
+                            "text": "95",
+                            "type": "text"
+                          }
+                        ],
+                        "type": "paragraph"
+                      }
+                    ],
+                    "type": "tableCell"
+                  }
+                ],
+                "type": "tableRow"
+              }
+            ],
+            "type": "table"
+          },
+          {
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "5decfd53-3715-40ef-a921-a33436911c83",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "B 在 A 哪一方，直线距离多少？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "正东约 10 km",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "两段比例尺，每段 5 km。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "e4591c8f-989f-4470-a95d-d4fdbc1056d2",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "两站季降水相差多少？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "45 mm",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "用 140 减 95。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": [
+        {
+          "id": "sha256-415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f",
+          "media_type": "image/png",
+          "byte_size": 2824,
+          "sha256": "415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f"
+        }
+      ]
+    },
+    "source_snapshot": []
+  },
+  "C15": {
+    "id": 16,
+    "question_id": "C15",
+    "subject_id": "politics",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "开放论述",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "社区拟调整阅览室开放时间。请提出一项居民参与方案并说明如何保障公平。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "示例：线上征询并设纸质意见箱，公开汇总和采纳理由。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "参与渠道可操作、覆盖不同人群、反馈可追踪，逐项评价；允许其他有依据的方案。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "C16": {
+    "id": 17,
+    "question_id": "C16",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "跨页应用",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "第1页：中午水箱有 18 L 水，无进水。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第2页：以 2 L/min 排水 4 min，还剩多少？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "10 L",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "先算排出 8 L，再从初始水量中减去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "Z": {
+    "id": 30,
+    "question_id": "Z",
+    "subject_id": "physics",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "观察",
+      "original_score": {
+        "state": "known_zero",
+        "evidence": {
+          "paper_id": "paper-C05",
+          "paper_file_id": "7a0943e0875f1e6596ee0de12959a09b",
+          "page": 1,
+          "basis": "第一页附题 Z 明确为 0 分",
+          "checked_on": "2026-12-25",
+          "method": "原卷文字与渲染页对照"
+        }
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "观察记录是否完整？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": [
+      {
+        "paper_id": "paper-C05",
+        "paper_file_id": "7a0943e0875f1e6596ee0de12959a09b",
+        "sha256": "bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132",
+        "page": 1,
+        "occurrences": [
+          {
+            "source_key": "Z",
+            "ordinal": 0,
+            "region": {
+              "page_index": 0,
+              "rect": [
+                0.02,
+                0.66,
+                0.98,
+                0.8
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "L1": {
+    "id": 18,
+    "question_id": "L1",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "材料分三节",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 入巷",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 候车",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "C. 到站",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "哪节写等待？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 第一节",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 第二节",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "B",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L2": {
+    "id": 22,
+    "question_id": "L2",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "实验步骤",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 记录初温",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 加热",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "先做什么？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 测温",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 加热",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L3": {
+    "id": 23,
+    "question_id": "L3",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "史料分析",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "东城记",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 设市",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 造桥",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "西城记",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 修渠",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 设市",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "概括共同点。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "两地都设集市",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L4": {
+    "id": 24,
+    "question_id": "L4",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "英语阅读",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A. Lea arrived at noon.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. Jo came at six in the evening.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "Who came first?",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. Lea",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. Jo",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L5": {
+    "id": 25,
+    "question_id": "L5",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "简答",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A. 北侧有树",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 南侧有井",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "树在哪侧？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "北侧",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L6": {
+    "id": 26,
+    "question_id": "L6",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "各问独立选择。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "step1",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "选出数字1",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "A. 1",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "B. 2",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "C. 3",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "D. 4",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "A",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": null
+        },
+        {
+          "id": "step2",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "选出数字2",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "A. 1",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "B. 2",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "C. 3",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "D. 4",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "B",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": null
+        }
+      ],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L7": {
+    "id": 27,
+    "question_id": "L7",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "选出真命题",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 若水温为十度，",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "则高于零度。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 一大于二。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L8": {
+    "id": 28,
+    "question_id": "L8",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "选出等于三的式子",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. ",
+                "type": "text"
+              },
+              {
+                "attrs": {
+                  "latex": "1+2"
+                },
+                "type": "inlineMath"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "B.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "latex": "2+2"
+            },
+            "type": "blockMath"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L9": {
+    "id": 29,
+    "question_id": "L9",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "哪幅图中有电表？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "alt": "电流表串联，电压表并联在 R 两端",
+              "src": "attachment:sha256-ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243"
+            },
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "text": "B.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "alt": "A 西 B 东，间距为两段比例尺",
+              "src": "attachment:sha256-415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f"
+            },
+            "type": "image"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": [
+        {
+          "id": "sha256-ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243",
+          "media_type": "image/png",
+          "byte_size": 4272,
+          "sha256": "ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243"
+        },
+        {
+          "id": "sha256-415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f",
+          "media_type": "image/png",
+          "byte_size": 2824,
+          "sha256": "415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f"
+        }
+      ]
+    },
+    "source_snapshot": []
+  },
+  "L10": {
+    "id": 19,
+    "question_id": "L10",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "单选",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "哪幅图中有电表？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "A. 电路",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "alt": "电流表串联，电压表并联在 R 两端",
+              "src": "attachment:sha256-ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243"
+            },
+            "type": "image"
+          },
+          {
+            "content": [
+              {
+                "text": "B. 地图",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "attrs": {
+              "alt": "A 西 B 东，间距为两段比例尺",
+              "src": "attachment:sha256-415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f"
+            },
+            "type": "image"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "A",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": [
+        {
+          "id": "sha256-ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243",
+          "media_type": "image/png",
+          "byte_size": 4272,
+          "sha256": "ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243"
+        },
+        {
+          "id": "sha256-415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f",
+          "media_type": "image/png",
+          "byte_size": 2824,
+          "sha256": "415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f"
+        }
+      ]
+    },
+    "source_snapshot": []
+  },
+  "L11": {
+    "id": 20,
+    "question_id": "L11",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "填空",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "冬季之后是①___。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "春季（①气温回升 ②草木萌发）",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "L12": {
+    "id": 21,
+    "question_id": "L12",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "开放题",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "用一句话描写清晨。形式自定。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "可从声音或色彩切入。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": null,
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "long": {
+    "id": 31,
+    "question_id": "long",
+    "subject_id": "chinese",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "阅读",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "渡口撤了。爷爷每天还把长凳擦干。雨停时，等校车的孩子们坐了满满一排。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第1天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第2天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第3天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第4天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第5天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第6天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第7天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第8天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第9天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第10天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第11天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第12天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第13天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第14天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第15天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第16天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第17天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第18天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第19天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第20天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第21天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第22天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第23天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第24天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第25天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第26天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第27天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第28天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第29天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第30天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第31天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第32天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第33天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第34天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第35天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第36天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第37天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第38天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第39天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第40天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第41天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "观察记录第42天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "记录结束，请结合开头的渡口和末日的长凳作答。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": null,
+      "analysis": null,
+      "parts": [
+        {
+          "id": "41d1fcaf-1cbd-4808-a53b-d691bbb09b6f",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "哪处写出了坚持？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "每天还把长凳擦干。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "“每天”说明动作反复。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        {
+          "id": "8f09dac1-1f9a-46b4-9034-3d5305ecec2b",
+          "original_score": {
+            "state": "unknown"
+          },
+          "prompt": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "末句如何回应首句？",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "answer": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "渡口停用，长凳仍能帮人。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "等车的孩子点明了新用途。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      ],
+      "parts_cover_total": true,
+      "attachments": []
+    },
+    "source_snapshot": []
+  },
+  "tank": {
+    "id": 32,
+    "question_id": "tank",
+    "subject_id": "math",
+    "base_revision_id": null,
+    "scope": "public",
+    "content": {
+      "schema_version": 3,
+      "question_type": "跨页应用",
+      "original_score": {
+        "state": "unknown"
+      },
+      "stem": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "第1页：中午水箱有 18 L 水，无进水。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第1项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第2项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第3项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第4项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第5项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第6项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第7项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第8项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第9项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第10项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第11项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第12项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第13项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第14项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第15项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第16项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第17项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第18项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第19项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第20项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第21项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第22项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第23项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第24项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第25项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第26项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第27项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第28项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第29项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第30项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第31项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第32项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第33项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第34项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第35项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第36项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第37项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第38项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          },
+          {
+            "content": [
+              {
+                "text": "第2页：以 2 L/min 排水 4 min，还剩多少？",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "answer": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "10 L",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "analysis": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "先算排出 8 L，再从初始水量中减去。",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "parts": [],
+      "parts_cover_total": false,
+      "attachments": []
+    },
+    "source_snapshot": []
+  }
+}

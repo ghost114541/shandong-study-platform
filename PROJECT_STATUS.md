@@ -1,3 +1,9 @@
+## FINAL-002-C.1-C · 等待网页端独立验收
+
+C.1-B 独立裁定 CONDITIONAL PASS。C1B-R01（P2）留至 C.2，C1B-R02（P2）留至 FINAL-005。未另开 C.1-B.1。
+
+[生命周期验证](FINAL-002_C1C_REPORT.md)与[30 项矩阵](FINAL-002_C1C_REGRESSION_MATRIX.md)记录 32 题公共包升级、个人版及固定引用隔离、57 表保全和恢复后 6 份 PDF。题面搜索与答案解析回读通过，独立解答关键词仍无命中，C0-04 开放。恢复副本内本次备份自身显示中断，源库验证及独立恢复成功，详见[技术记录](FINAL-002_C1C_DATA_PRESERVATION.md)。复杂试题整体 PARTIAL，A4 / F001-R05 保持开放，历史 Rust 78/79 FAIL 保留。止于 C.1-C。下方为历史记录。
+
 ## FINAL-002-C.1-B · 开发侧完成，等待网页端独立验收
 
 C.1-A 与 C.1-A.1 已由网页端以 CONDITIONAL PASS 关闭。C1A-R01、C1A-R02 关闭，C1A-R03 转 FINAL-003。C.1-A.1 独立核对了 57 张表、110/110 与 114/114 旧业务行及 3/3 原有资源。

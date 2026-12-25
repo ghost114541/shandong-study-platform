@@ -1,0 +1,15 @@
+
+> knowpaper-preview@0.2.1 tauri
+> tauri build --debug --no-bundle --config <workspace>\org.shandong-study.score-b-test-c1c72f03.json
+
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling vswhom-sys v0.1.3
+   Compiling libsqlite3-sys v0.40.0
+   Compiling vswhom v0.1.0
+   Compiling embed-resource v3.0.12
+   Compiling tauri-winres v0.3.7
+   Compiling tauri-build v2.7.5
+   Compiling shandong-poc-001b v0.2.1 (<workspace>\final002\poc-001b\src-tauri)
+   Compiling rusqlite v0.42.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.63s
+       Built application at: <workspace>\final002\poc-001b\src-tauri\target\debug\knowpaper-preview.exe

@@ -1,0 +1,79 @@
+client 33eb97c8b35f5d6e4a6d682f8e4c3c943550479709278ad8f369356f06e86558
+dialog preview_restore 选择知卷备份
+2378 seed restored
+Synthetic UI automation. Confirmations exercise controls only, no human verification.
+seed sequence { question_revision: 5, verification_record: 1, lesson_revision: 9 }
+3472 lesson
+before sequence { question_revision: 5, verification_record: 1, lesson_revision: 9 }
+5764 UI stay, keep, restart, recover
+5988 UI save + IPC read C01 parts=0
+6445 UI save + IPC read C02 parts=0
+6873 UI save + IPC read C03 parts=0
+7922 UI save + IPC read C04 parts=2
+8828 UI save + IPC read C05 parts=2
+9712 UI save + IPC read C06 parts=2
+10398 UI save + IPC read C07a parts=0
+11093 UI save + IPC read C07b parts=0
+12212 UI save + IPC read C08 parts=2
+12907 UI save + IPC read C09 parts=0
+14230 UI save + IPC read C10 parts=2
+15149 UI save + IPC read C11 parts=0
+16290 UI save + IPC read C12 parts=2
+17410 UI save + IPC read C13 parts=2
+18772 UI save + IPC read C14 parts=2
+19351 map
+20032 UI save + IPC read C15 parts=0
+20729 UI save + IPC read C16 parts=0
+C01 risks {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C02 risks {"errors":[],"risks":["整题 · 选项标签增删或变更","整题 · 疑似答案引用不存在的选项 C","整题 · 段落减少，请对照材料、图表与跨页条件"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C03 risks {"errors":[],"risks":["整题 · 空位数量由 2 变为 1","整题 · 疑似填空编号与答案编号不一致或重复","整题 · 题面或条件有改动"],"manual":[],"notes":[]}
+C07b risks {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案","整题 · 段落减少，请对照材料、图表与跨页条件"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C08 risks {"errors":[],"risks":["第 2 问 · 疑似选项标签重复，也可能是独立列表","第 2 问 · 选项标签增删或变更","第 2 问 · 疑似答案引用不存在的选项 B"],"manual":["整题 · 自由文本答案需人工判断","第 1 问 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案","第 2 问 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C09 risks {"errors":[],"risks":["整题 · 选项标签增删或变更","整题 · 疑似七选五候选数量不为七","整题 · 疑似答案引用不存在的选项 E","整题 · 段落减少，请对照材料、图表与跨页条件"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C10 risks {"errors":[],"risks":["整题 · 图片减少，请对照材料、图表与跨页条件","整题 · 题面或条件有改动","整题 · 有图示引用，核实是否漏图","附件声明变化，请核对图片与选项对应关系"],"manual":["整题 · 自由文本答案需人工判断","第 1 问 · 自由文本答案需人工判断","第 2 问 · 自由文本答案需人工判断"],"notes":[]}
+C13 risks {"errors":[],"risks":["整题 · 段落减少，请对照材料、图表与跨页条件","整题 · 题面或条件有改动"],"manual":["整题 · 自由文本答案需人工判断","整题 · 对照全文、各页、比例尺及前置条件","第 1 问 · 自由文本答案需人工判断","第 1 问 · 对照全文、各页、比例尺及前置条件","第 2 问 · 自由文本答案需人工判断"],"notes":[]}
+C16 risks {"errors":[],"risks":["整题 · 段落减少，请对照材料、图表与跨页条件","整题 · 题面或条件有改动"],"manual":["整题 · 自由文本答案需人工判断","整题 · 对照全文、各页、比例尺及前置条件"],"notes":[]}
+C01 risks {"errors":[],"risks":["整题 · 疑似选项标签重复，也可能是独立列表","整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C01 notes {"errors":[],"risks":["整题 · 顺序改变，请核对选项边界与引用"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":["整题 · 带标签整段移动，段落内容相同"]}
+C02 risks {"errors":[],"risks":["整题 · 疑似答案选项重复","整题 · 答案发生变化，请复核对应关系"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C02 risks {"errors":[],"risks":["整题 · 疑似答案引用不存在的选项 Z","整题 · 答案发生变化，请复核对应关系"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C02 manual {"errors":[],"risks":["整题 · 答案发生变化，请复核对应关系"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案","整题 · 无法可靠解析选项或自由文本答案"],"notes":[]}
+C03 risks {"errors":[],"risks":["整题 · 空位数量由 2 变为 3","整题 · 疑似填空编号与答案编号不一致或重复","整题 · 题面或条件有改动"],"manual":[],"notes":[]}
+C09 risks {"errors":[],"risks":["整题 · 疑似违反明示的候选不可复用规则","整题 · 答案发生变化，请复核对应关系"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+C14 risks {"errors":[],"risks":["整题 · 表格减少，请对照材料、图表与跨页条件","整题 · 题面或条件有改动"],"manual":["整题 · 自由文本答案需人工判断","整题 · 对照全文、各页、比例尺及前置条件","第 1 问 · 自由文本答案需人工判断","第 2 问 · 自由文本答案需人工判断"],"notes":[]}
+C04 risks {"errors":[],"risks":["第 1 问 · 题面或条件有改动","小问已删除，请核对剩余引用与编号","按本题小问数量推测，引用的第 2 问不存在，请核对引用范围"],"manual":["整题 · 自由文本答案需人工判断","第 1 问 · 自由文本答案需人工判断"],"notes":[]}
+20900 IPC 9 GAP + scope / multi order / cloze / blanks / deletion PASS
+dialog import_paper_pdf 导入试卷 PDF
+C04 768aea4c1142a91776d8a2a396960f506808480a496ba3d88cf79af432f7b50d [ 125, 175 ]
+dialog import_paper_pdf 导入试卷 PDF
+C05 bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132 [ 25, 'unknown' ]
+IPC original total C04 300
+IPC original total C05 null
+DENY save_exact_composition conflict 未核实
+DENY save_exact_composition conflict 未核实
+DENY save_exact_composition conflict 未核实
+DENY save_exact_composition conflict 未核实
+DENY context_snapshot attachment_hash_mismatch
+23069 IPC substituted source PDF rejected
+DIFF L7 {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+DIFF L8 {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+DIFF L8 {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+DIFF L9 {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+DIFF L10 {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+DIFF L6 {"errors":[],"risks":["小问顺序变化，请核对编号、答案和引用"],"manual":["整题 · 自由文本答案需人工判断","第 1 问 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案","第 2 问 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+DIFF L7 {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+DIFF L8 {"errors":[],"risks":["整题 · 可能有标签下内容发生交换或改写，请核对题面和答案"],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[]}
+STRUCTURE duplicate part ID errors
+LEGAL L1 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案","整题 · 对照全文、各页、比例尺及前置条件"],"notes":[],"risks":["整题 · 疑似选项标签重复，也可能是独立列表"]}
+LEGAL L2 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[],"risks":["整题 · 疑似选项标签重复，也可能是独立列表"]}
+LEGAL L3 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案","整题 · 无法可靠解析选项或自由文本答案"],"notes":[],"risks":["整题 · 疑似选项标签重复，也可能是独立列表"]}
+LEGAL L4 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[],"risks":["整题 · 疑似选项标签重复，也可能是独立列表"]}
+LEGAL L5 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案","整题 · 无法可靠解析选项或自由文本答案"],"notes":[],"risks":[]}
+LEGAL L6 {"errors":[],"manual":["整题 · 自由文本答案需人工判断","第 1 问 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案","第 2 问 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[],"risks":[]}
+LEGAL L7 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[],"risks":[]}
+LEGAL L8 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[],"risks":[]}
+LEGAL L9 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[],"risks":[]}
+LEGAL L10 {"errors":[],"manual":["整题 · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"],"notes":[],"risks":[]}
+LEGAL L11 {"errors":[],"manual":[],"notes":[],"risks":["整题 · 疑似填空编号与答案编号不一致或重复"]}
+LEGAL L12 {"errors":[],"manual":["整题 · 自由文本答案需人工判断"],"notes":[],"risks":[]}
+dialog create_backup 保存知卷完整备份

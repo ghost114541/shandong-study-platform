@@ -1,0 +1,125 @@
+client 33eb97c8b35f5d6e4a6d682f8e4c3c943550479709278ad8f369356f06e86558
+dialog preview_restore 选择知卷备份
+dialog import_paper_pdf 导入试卷 PDF
+dialog create_exact_resource_pack 保存知卷精确资源包
+first 814183cbe90c1d8347c76a23ea66e4066f1eef48ed65da433118b6217ef5fce8
+dialog create_exact_resource_pack 保存知卷精确资源包
+next 3c7fb07ab4d2e6e3a91c7d33b28ef2155add49c7c1c0a7ba484dc1912df8f623
+dialog create_exact_resource_pack 保存知卷精确资源包
+same 7594773a8b7d23c9630b70ea7485e2a870e6f386318a8c6718377163a4766a90
+dialog create_exact_resource_pack 保存知卷精确资源包
+badbase f0cbd3cfcb9e9674afa8b7f225a659f140f8d2f694bf0bab7bd2478c47515ede
+dialog create_exact_resource_pack 保存知卷精确资源包
+other 57aba8b5ad6952942969bcca6f2723adc71eb34f8d3e0ab669e0331a76885deb
+dialog create_exact_resource_pack 保存知卷精确资源包
+clash 616b66d7d64c5be01b76b4e8e72e6595274fd6db2b5a64674de9a5a0ce34f0f9
+first verified members 10
+next verified members 10
+dialog preview_restore 选择知卷备份
+empty 0 revisions 0 files 8ec238c85e7831c0b11099a136ed8acb802c51d04ca0a03b86dc41b19c085dd7
+dialog select_resource_pack 选择本地知卷资源包
+13088 first
+installed 32 revisions 5 files 112c524efbb0ec26307b73c64e9f17f06dce6223c8fc5a623476c7621006f9ae
+verified first
+personal 35 revisions 5 files 9bc918d1e0eac26312aa0470da34c7b689882d77758242e52b7733406c8c4585
+14311 knowledge
+before-same 35 revisions 5 files 9bc918d1e0eac26312aa0470da34c7b689882d77758242e52b7733406c8c4585
+dialog select_resource_pack 选择本地知卷资源包
+preflight same 同一资源包版本已经安装，但所选归档的字节不同。 false
+after-same 35 revisions 5 files 9bc918d1e0eac26312aa0470da34c7b689882d77758242e52b7733406c8c4585
+before-badbase 35 revisions 5 files 9bc918d1e0eac26312aa0470da34c7b689882d77758242e52b7733406c8c4585
+dialog select_resource_pack 选择本地知卷资源包
+preflight badbase 精确公共资源包声明的前一版本与已安装版本不一致。 false
+after-badbase 35 revisions 5 files 9bc918d1e0eac26312aa0470da34c7b689882d77758242e52b7733406c8c4585
+before-clash 35 revisions 5 files 9bc918d1e0eac26312aa0470da34c7b689882d77758242e52b7733406c8c4585
+dialog select_resource_pack 选择本地知卷资源包
+preflight clash 试题 C01 的公共修订标识已绑定其他内容。 false
+after-clash 35 revisions 5 files 9bc918d1e0eac26312aa0470da34c7b689882d77758242e52b7733406c8c4585
+dialog select_resource_pack 选择本地知卷资源包
+18739 next
+upgraded 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+verified update
+after-update fixed pairs, draft conflict, 64 revision comparisons, sources, search {
+  '蓝漆': [ 'C06' ],
+  'C1C-PRIVATE-square': [ 'C01' ],
+  '出水阀关闭': [ 'tank' ],
+  '电压 U': [ 'C10' ],
+  '渡口停用，长凳仍能帮人。': [],
+  '等车的孩子点明了新用途。': []
+}
+checked 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+before-next 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+dialog select_resource_pack 选择本地知卷资源包
+preflight next  true
+after-next 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+before-first 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+dialog select_resource_pack 选择本地知卷资源包
+preflight first 所选资源包版本低于当前已安装版本，无法降级。 false
+after-first 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+before-other 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+dialog select_resource_pack 选择本地知卷资源包
+preflight other 试题 C01 已属于个人、内置数据或另一个资源包。 false
+after-other 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+before-digest 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+dialog select_resource_pack 选择本地知卷资源包
+preflight digest 文件 data/questions.jsonl 的字节数或 SHA-256 不匹配。 undefined
+after-digest 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+before-missing 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+dialog select_resource_pack 选择本地知卷资源包
+preflight missing ZIP 文件与 Manifest 清单数量不一致或有重复路径。 undefined
+after-missing 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+before-source 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+dialog select_resource_pack 选择本地知卷资源包
+preflight source 精确资源包的不可变分值来源与原卷及区域声明不一致。 undefined
+after-source 40 revisions 6 files 53b2aa9afa11f52fa2b326d2a5c5e26f4d64db9dffbdd2e872231b064b79d9af
+dialog create_backup 保存知卷完整备份
+backup 0a27a829dae32c5481578f47b2e34ae6725525c292b9c126d6ad58a7bb3e9252
+backed [Object: null prototype] {
+  id: 'backup-9yww3z',
+  verified: 1,
+  archive_sha256: '0a27a829dae32c5481578f47b2e34ae6725525c292b9c126d6ad58a7bb3e9252',
+  error: null
+}
+backed 40 revisions 6 files a1d22eb4cb91ab6822353eb1de83f66adfe3ba1564b896e75ff9ecf1dde929fd
+dialog preview_restore 选择知卷备份
+independent directory verified
+restored [Object: null prototype] {
+  id: 'backup-9yww3z',
+  verified: 0,
+  archive_sha256: null,
+  error: '备份中断，未完成验证。'
+}
+restored 40 revisions 6 files f54f9b8ecd4baad96f3a47c309d02c578e4c9096745d06c74db52bc0206c0df1
+after-restore fixed pairs, draft conflict, 64 revision comparisons, sources, search {
+  '蓝漆': [ 'C06' ],
+  'C1C-PRIVATE-square': [ 'C01' ],
+  '出水阀关闭': [ 'tank' ],
+  '电压 U': [ 'C10' ],
+  '渡口停用，长凳仍能帮人。': [],
+  '等车的孩子点明了新用途。': []
+}
+29613 restored-lesson
+dialog reexport_exact_resource_pack 保存知卷精确资源包
+identical re-export first 814183cbe90c1d8347c76a23ea66e4066f1eef48ed65da433118b6217ef5fce8
+dialog reexport_exact_resource_pack 保存知卷精确资源包
+identical re-export next 3c7fb07ab4d2e6e3a91c7d33b28ef2155add49c7c1c0a7ba484dc1912df8f623
+fixed paper fdfefd87f0191ac0d9c281fd36509e6e741da52cc9c0037d9e89e5ef1db265db
+fixed answers d178e7f9e7842dad4569f863ae2e66c42208a074516adafb4803831be76501b1
+mixed paper ed885551bef100351f8d162ceb1749351c3a49234c4bb663b5f197ff25c5a4e8
+mixed answers 53fdaa74c5b950d4ecfbe5bbebe010805f506def8b59ea6b1386c7d2e3b3cdb7
+scored paper 7cfa862a18298e4663e635763b35b19b6723b386a23f96f19b45f5639779865f
+scored answers ecd6bd5cdc85c5e675184096b1ad725af9b8a04cfbade821a5799f1523089b09
+final [Object: null prototype] {
+  id: 'backup-9yww3z',
+  verified: 0,
+  archive_sha256: null,
+  error: '备份中断，未完成验证。'
+}
+final 40 revisions 6 files f54f9b8ecd4baad96f3a47c309d02c578e4c9096745d06c74db52bc0206c0df1
+empty installed allowed additions only {'question': 32, 'question_part': 20, 'paper': 2, 'question_occurrence': 3, 'question_revision': 32, 'sqlite_sequence': 1, 'revision_search_text': 32, 'attachment': 3, 'revision_attachment': 7, 'paper_file': 2, 'paper_region': 3, 'pack_identity': 1, 'pack_operation': 1, 'pack_version': 1, 'pack_file': 9, 'pack_operation_blob': 5, 'pack_question_owner': 32, 'pack_paper_owner': 2, 'pack_question_version': 32, 'pack_paper_version': 2, 'pack_paper_file': 2, 'pack_paper_occurrence': 3}
+installed personal allowed additions only {'knowledge_point': 1, 'question': 2, 'question_revision': 3, 'sqlite_sequence': 2, 'verification_record': 1, 'composition': 3, 'composition_item': 13, 'question_knowledge': 1, 'revision_search_text': 3, 'favorite_collection': 1, 'favorite_target': 1, 'favorite_member': 1, 'edit_draft': 1, 'draft_attachment': 1, 'lesson': 1, 'lesson_revision': 1, 'lesson_seal': 1, 'lesson_head': 1, 'lesson_choice': 1, 'lesson_example': 1, 'lesson_draft': 1}
+personal upgraded allowed additions only {'question_occurrence': 1, 'question_revision': 5, 'revision_search_text': 5, 'revision_attachment': 1, 'paper_file': 1, 'paper_region': 1, 'pack_operation': 1, 'pack_version': 1, 'pack_file': 9, 'pack_operation_blob': 5, 'pack_question_version': 32, 'pack_paper_version': 2, 'pack_paper_file': 2, 'pack_paper_occurrence': 3}
+upgraded backed allowed additions only {'backup_record': 1}
+upgraded restored allowed additions only {'backup_record': 1}
+Verified all preservation transitions
+Verified

@@ -1,0 +1,159 @@
+{
+  "fixed-answers": {
+    "bytes": 167601,
+    "sha256": "d178e7f9e7842dad4569f863ae2e66c42208a074516adafb4803831be76501b1",
+    "pages": 6,
+    "checks": [
+      {
+        "page": 1,
+        "sha256": "89460779cba0d2b396bd5cbf02a310f42f489d1aced0a605de1a26b0a0111756",
+        "chars": 315,
+        "images": [],
+        "drawings": 5
+      },
+      {
+        "page": 2,
+        "sha256": "de431049e50c669c620a64a457dc98b0c15183d80d131ae4330be19152cafa2a",
+        "chars": 292,
+        "images": [
+          "08c3331323011d58d80051e50055446a"
+        ],
+        "drawings": 20
+      },
+      {
+        "page": 3,
+        "sha256": "85d631c57e811a928d45629afdb12aef50651088028ecfc4f814b0e5c113d4e7",
+        "chars": 631,
+        "images": [],
+        "drawings": 3
+      },
+      {
+        "page": 4,
+        "sha256": "03b34f934720c5c6e10d7c74faea154233b21516d6e92ec1dfd39725b93b46c2",
+        "chars": 1044,
+        "images": [],
+        "drawings": 3
+      },
+      {
+        "page": 5,
+        "sha256": "b090f4e8c1671857e72689558eaf00d10a3b3d7b51d6b97761d19a6cc35cf28e",
+        "chars": 1502,
+        "images": [],
+        "drawings": 3
+      },
+      {
+        "page": 6,
+        "sha256": "346172027dc3c42f644e435422bcb923d8ddc062e27b84cc80e64bd3ab72484e",
+        "chars": 479,
+        "images": [],
+        "drawings": 3
+      }
+    ],
+    "orderedText": "3ef186436a409fe0b67cc70dc81964d916c15d3b50e83fb9be133a42ae83734b"
+  },
+  "fixed-paper": {
+    "bytes": 126975,
+    "sha256": "fdfefd87f0191ac0d9c281fd36509e6e741da52cc9c0037d9e89e5ef1db265db",
+    "pages": 4,
+    "checks": [
+      {
+        "page": 1,
+        "sha256": "220c3ea14ea0d00ac304a6518c24fdb5ab24a7db709a372f742f7fcefa633d33",
+        "chars": 254,
+        "images": [
+          "08c3331323011d58d80051e50055446a"
+        ],
+        "drawings": 17
+      },
+      {
+        "page": 2,
+        "sha256": "dd84b2270e14f1b5ac5e49c59c3f1238a129b6c3145414b6715ec25e09ec37ea",
+        "chars": 862,
+        "images": [],
+        "drawings": 10
+      },
+      {
+        "page": 3,
+        "sha256": "6382b3723babb7c3fc3a6b8eceb0bbede2535a073e8f7537ae5d44c2fdf9a54b",
+        "chars": 1278,
+        "images": [],
+        "drawings": 3
+      },
+      {
+        "page": 4,
+        "sha256": "295d7320480585d250c99bb530194ba1013afb4f5b323e2189ec755e04768d34",
+        "chars": 1223,
+        "images": [],
+        "drawings": 3
+      }
+    ],
+    "orderedText": "a247a1f0228e4c65bf3c29b36c35e142e1880110c0afca0c1758061425b751bf"
+  },
+  "mixed-answers": {
+    "bytes": 102609,
+    "sha256": "53fdaa74c5b950d4ecfbe5bbebe010805f506def8b59ea6b1386c7d2e3b3cdb7",
+    "pages": 2,
+    "checks": [
+      {
+        "page": 1,
+        "sha256": "e0249dbc958825c5c2d20fa4eec980e49169f761b59f1eadffc876080aedc6c5",
+        "chars": 397,
+        "images": [],
+        "drawings": 19
+      },
+      {
+        "page": 2,
+        "sha256": "f4d4f75ab4147adad3b50ac478dbfa8cd71744fab7fcd7b612a35ea3f00a3e18",
+        "chars": 191,
+        "images": [],
+        "drawings": 3
+      }
+    ],
+    "orderedText": "85339f79264226dde0c169366c96e62d07f34f1203006a2c5c823ec36cc1ae04"
+  },
+  "mixed-paper": {
+    "bytes": 78879,
+    "sha256": "ed885551bef100351f8d162ceb1749351c3a49234c4bb663b5f197ff25c5a4e8",
+    "pages": 1,
+    "checks": [
+      {
+        "page": 1,
+        "sha256": "d0875ae6bc827130d7b8b196e4bfd9b1b32095f019c1539d92df3073b3dcce98",
+        "chars": 314,
+        "images": [],
+        "drawings": 17
+      }
+    ],
+    "orderedText": "e0b209eb1bce9a836ad3ae103d68f8942d0864ec5a003ddbc52b12c67fa8ce02"
+  },
+  "scored-answers": {
+    "bytes": 69362,
+    "sha256": "ecd6bd5cdc85c5e675184096b1ad725af9b8a04cfbade821a5799f1523089b09",
+    "pages": 1,
+    "checks": [
+      {
+        "page": 1,
+        "sha256": "efb999f3ed08339dfa99e0851d0624c14781c510cb664be3f0a335c2dfb27bde",
+        "chars": 284,
+        "images": [],
+        "drawings": 3
+      }
+    ],
+    "orderedText": "03aaf0d4f8e74da50186fa6201adad039bdfeef1dc5f76ac29cd28d2188e2766"
+  },
+  "scored-paper": {
+    "bytes": 48531,
+    "sha256": "7cfa862a18298e4663e635763b35b19b6723b386a23f96f19b45f5639779865f",
+    "pages": 1,
+    "checks": [
+      {
+        "page": 1,
+        "sha256": "6f760d74f4d562adb967198b136c5fbf9fadd38a75311194b677ecfa32d2bd89",
+        "chars": 140,
+        "images": [],
+        "drawings": 3
+      }
+    ],
+    "orderedText": "0eef6f4b5730b79b4f881a4789a57487b3ef9c4ea620f06607a526a72bc787b2"
+  }
+}
