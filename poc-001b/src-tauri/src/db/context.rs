@@ -28,7 +28,8 @@ fn text(v: &Value) -> String {
     }
     match v["type"].as_str() {
         Some("paragraph" | "hardBreak") => s.push('\n'),
-        Some("inlineMath" | "blockMath" | "image") => s.push('\u{fffc}'),
+        Some("inlineMath") => s.push('\u{fffc}'),
+        Some("blockMath" | "image") => s.push_str("\u{fffc}\n"),
         _ => {}
     }
     s

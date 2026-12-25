@@ -1,3 +1,4 @@
+import { legal, differences } from './c1a1.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import assert from 'node:assert/strict'
 import { cases } from '../output/final002c0/samples.mjs'
@@ -202,19 +203,20 @@ export async function regression({
       change(content)
       const findings = await call('inspect_context', { content, previous })
       assert.match(findings[level].join(' '), pattern, id)
-      if (level !== 'errors') assert.deepEqual(findings.errors, [])
-      console.log(id, level, findings[level].join(' / '))
+      assert.deepEqual(findings.errors, [])
+      if(level!=='notes') assert.deepEqual(findings.notes, [])
+      console.log(id, level, JSON.stringify(findings))
     }
     const swap = (c) => {
       c.stem.content[1] = doc('A. 25').content[0]
       c.stem.content[2] = doc('B. 10').content[0]
     }
     await test('C01', swap, 'risks', /交换/)
-    await test('C02', (c) => c.stem.content.pop(), 'errors', /不存在/)
-    await test('C03', (c) => (c.stem = doc('把 17 除以 5，商为①___。')), 'errors', /编号/)
+    await test('C02', (c) => c.stem.content.pop(), 'risks', /不存在/)
+    await test('C03', (c) => (c.stem = doc('把 17 除以 5，商为①___。')), 'risks', /编号/)
     await test('C07b', (c) => c.stem.content.shift(), 'risks', /减少/)
-    await test('C08', (c) => (c.parts[1].prompt = doc('(2) A. help  A. delay')), 'errors', /重复/)
-    await test('C09', (c) => c.stem.content.splice(6, 1), 'errors', /七选五/)
+    await test('C08', (c) => (c.parts[1].prompt = doc('(2) A. help  A. delay')), 'risks', /重复/)
+    await test('C09', (c) => c.stem.content.splice(6, 1), 'risks', /七选五/)
     await test(
       'C10',
       (c) => {
@@ -226,10 +228,10 @@ export async function regression({
     )
     await test('C13', (c) => c.stem.content.splice(1, 1), 'risks', /减少/)
     await test('C16', (c) => c.stem.content.shift(), 'risks', /减少/)
-    await test('C01', (c) => c.stem.content.push(c.stem.content[1]), 'errors', /重复/)
-    await test('C01', (c) => c.stem.content.push(c.stem.content.splice(1, 1)[0]), 'notes', /整行移动/)
-    await test('C02', (c) => (c.answer = doc('C、A、C')), 'errors', /重复/)
-    await test('C02', (c) => (c.answer = doc('A、Z')), 'errors', /不存在/)
+    await test('C01', (c) => c.stem.content.push(c.stem.content[1]), 'risks', /重复/)
+    await test('C01', (c) => c.stem.content.push(c.stem.content.splice(1, 1)[0]), 'notes', /整段移动/)
+    await test('C02', (c) => (c.answer = doc('C、A、C')), 'risks', /重复/)
+    await test('C02', (c) => (c.answer = doc('A、Z')), 'risks', /不存在/)
     await test('C02', (c) => (c.answer = doc('第二和第三项待讨论')), 'manual', /无法/)
     const fewer = get('C03')
     fewer.stem = doc('商为①___。')
@@ -237,8 +239,8 @@ export async function regression({
       (await call('inspect_context', { content: fewer, previous: get('C03') })).risks.join(''),
       /空位数量由 2 变为 1/,
     )
-    await test('C03', (c) => (c.stem = doc('①___②___③___')), 'errors', /编号/)
-    await test('C09', (c) => (c.answer = doc('①A ②A ③C ④D ⑤E')), 'errors', /复用/)
+    await test('C03', (c) => (c.stem = doc('①___②___③___')), 'risks', /编号/)
+    await test('C09', (c) => (c.answer = doc('①A ②A ③C ④D ⑤E')), 'risks', /复用/)
     await test('C14', (c) => c.stem.content.pop(), 'risks', /表格/)
     await test(
       'C04',
@@ -246,7 +248,7 @@ export async function regression({
         c.parts.pop()
         c.parts[0].prompt = doc('根据第2问计算')
       },
-      'errors',
+      'risks',
       /不存在/,
     )
     const reordered = get('C02')
@@ -356,14 +358,40 @@ export async function regression({
       { draft: draft(records.C02.id), confirmation: await proof([r.id], 'exact') },
       /未核实/,
     )
+    const pdf=sha256('tests/C04.pdf')
+    const registered=join(await root(),'paper-pdfs',pdf.slice(0,2),pdf)
+    assert.equal(sha256(registered),pdf)
+    const backup=readFileSync(registered)
+    try{
+      writeFileSync(registered,readFileSync('tests/C05.pdf'))
+      await deny('context_snapshot',{ids:[records.C04.id]})
+    }finally{writeFileSync(registered,backup)}
+    assert.equal(sha256(registered),pdf)
+    mark('IPC substituted source PDF rejected')
+    await differences(call)
+    const good=[]
+    for(const [i,content] of legal.entries()){
+      const x=await call('save_exact_question',{questionId:'legal-'+(i+1),newSubject:'math',expectedCurrent:null,contentJson:JSON.stringify(content)})
+      const f=(await snapshot([x.id])).rows[0].checks
+      assert.deepEqual(f.errors,[])
+      assert.ok(f.manual.length || f.risks.length)
+      if([0,1,2,3].includes(i)) assert.match(f.risks.join(''),/重复/)
+      if(i>=5 && i!==10) assert.deepEqual(f.risks,[])
+      console.log('LEGAL L'+(i+1),JSON.stringify(f))
+      good.push(x.id)
+    }
+    const combined={...draft(good[0]),items:good.map(id=>draft(id).items[0])}
+    await deny(exact,{draft:combined,confirmation:await proof([...good].reverse(),'exact')},/未核实/)
+    const batch=await call(exact,{draft:combined,confirmation:await proof(good,'exact')})
+    assert.deepEqual(await call('read_exact_composition',{id:batch.header.id}),batch)
+    mark('IPC order rejected and L1-L12 exact saved')
     const bad = get('C02')
     bad.stem.content.pop()
     const broken = await save(records.C02, bad)
-    await deny(
-      exact,
-      { draft: draft(broken.id), confirmation: await proof([broken.id], 'exact') },
-      /不存在/,
-    )
+    const checkBroken=(await snapshot([broken.id])).rows[0].checks
+    assert.match(checkBroken.risks.join(''),/不存在/)
+    assert.deepEqual(checkBroken.errors,[])
+    await deny(exact,{draft:draft(broken.id)},/未核实/)
     const repaired = await save(broken, reordered)
     const fixedProof = await proof([repaired.id], 'exact')
     const fixed = await call(exact, { draft: draft(repaired.id), confirmation: fixedProof })
@@ -384,9 +412,18 @@ export async function regression({
     const path = join(await root(), 'attachments', image.sha256.slice(0, 2), image.sha256)
     assert.equal(sha256(path), image.sha256)
     const confirmImage = await proof([records.C10.id], 'exact')
+    const originalBytes=readFileSync(path)
+    try{
+      const changed=Buffer.from(originalBytes)
+      changed[changed.length-1]^=1
+      writeFileSync(path,changed)
+      await deny(exact,{draft:draft(records.C10.id),confirmation:confirmImage},/附件|图片|文件/)
+    }finally{writeFileSync(path,originalBytes)}
+    assert.equal(sha256(path),image.sha256)
+    const missingImage=await proof([records.C10.id],'exact')
     renameSync(path, path + '.negative')
     try {
-      await deny(exact, { draft: draft(records.C10.id), confirmation: confirmImage }, /附件|图片|文件/)
+      await deny(exact, { draft: draft(records.C10.id), confirmation: missingImage }, /附件|图片|文件/)
       await deny('context_snapshot', { ids: [records.C10.id] }, /附件|图片|文件/)
     } finally {
       renameSync(path + '.negative', path)
@@ -424,6 +461,11 @@ export async function regression({
     for (const questionId of ['circle', 'table']) {
       const old = (await call('current_revision', { questionId })).revision
       const c = structuredClone(old.content)
+      if(questionId==='circle') {
+        c.question_type=legal[0].question_type
+        c.stem=legal[0].stem
+        c.answer=legal[0].answer
+      }
       c.analysis = doc('补充计算说明')
       const result = await call('save_user_revision', {
         questionId,
@@ -440,17 +482,25 @@ export async function regression({
       (await L('read', { id: 'lesson-0' })).body.blocks.find((b) => b.kind === 'example').pinned,
       legacy.revision.id,
     )
+    const current=(await call('current_revision',{questionId:'circle'})).revision
+    assert.match((await snapshot([current.id])).rows[0].checks.risks.join(''),/重复/)
+    paper.items[0].revision_id=current.id
+    await call('save_composition',{draft:paper,confirmation:await proof([current.id],'legacy')})
+    assert.equal((await call('revision_review',{revisionId:current.id})).review_status,'unreviewed')
+    mark('IPC ambiguous legacy L1 confirmed')
     mark('IPC ownership, missing asset, stale, replay, review, public vs personal and v1/v2 PASS')
     await click('精确组卷')
     const area = 'main[aria-label=精确组卷工作区]'
     await check('!!document.querySelector("main[aria-label=精确组卷工作区]")')
     await input(area + ' input[maxlength="160"]', '合成数学计算')
-    await input(area + ' input[inputmode=numeric]', String(records.C04.id))
+    await input(area + ' input[inputmode=numeric]', String(good[0]))
     await click('添加固定修订')
     await click('保存精确组卷')
     await visible('无可靠依据或取消')
+    await visible('疑似选项标签重复')
+    await shot('ambiguity','.context-dialog h2')
     await press('.context-dialog input[type=checkbox]')
-    await input('.context-dialog input[name=reference]', '原创数学 C04 第一页')
+    await input('.context-dialog input[name=reference]', '合成底稿 L1 第一题')
     await click('本次已核对，继续')
     await visible('预览答案卷')
     await shot('paper', '.composition-paper')
@@ -513,6 +563,17 @@ export async function regression({
     await status()
     for (const x of Object.values(records))
       assert.deepEqual(await call('read_exact_revision', { revisionId: x.id }), x)
+    const body=structuredClone(savedLesson.body)
+    const example=body.blocks.find(b=>b.kind==='example')
+    example.question='circle'
+    example.pinned=current.id
+    const token=crypto.randomUUID()
+    await L('start',{id:'lesson-0',token,base:savedLesson.revision,expected:savedLesson.revision,scope:'user',body})
+    const ids=body.blocks.filter(b=>b.kind==='example').map(b=>b.pinned)
+    await deny('lesson',{request:{op:'commit',token,seq:1}},/未核实/)
+    await L('commit',{token,seq:1,confirmation:await proof(ids,'lesson/'+token+'/1')})
+    assert.deepEqual((await L('read',{id:'lesson-0'})).body,body)
+    mark('IPC L1 pinned lesson requires proof and saves')
     const after = await inventory('after')
     console.log('after sequence', await counters())
     assert.deepEqual(

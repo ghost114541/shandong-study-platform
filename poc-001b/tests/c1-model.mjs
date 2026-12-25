@@ -48,3 +48,7 @@ for (const schema_version of [1, 2]) {
     assert.equal(parseRevisionContent({ ...c, ...appendTemplate(c, i) }).schema_version, schema_version)
 }
 console.log('PASS 7 templates x 17 v3 + v1/v2 parser and original unchanged. Model only. No library.')
+
+import { legal } from './c1a1.mjs'
+for (const item of legal) parseExactRevisionContent(item)
+console.log('PASS legal model',legal.length)
