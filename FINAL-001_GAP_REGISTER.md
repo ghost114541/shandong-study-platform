@@ -1,5 +1,11 @@
 # 缺口与优先级
 
+## FINAL-002-C.1-C.1 · 等待网页端独立验收
+
+C.1-C 独立 CONDITIONAL PASS，指定范围关闭。C1C-R01（P2）备份提示转 FINAL-005，C1C-R02（P2）实验表格跨页转 C.2。
+
+C0-04 已实现默认仅题面、仅答案、仅解析和全文检索，开发侧 [25/25](FINAL-002_C1C1_REGRESSION_MATRIX.md) 通过，待独立验收。[专项报告](FINAL-002_C1C1_REPORT.md)记录检索前后 57 表、实际资源、恢复回放及万题性能。复杂试题整体 PARTIAL，A4 / F001-R05 保持开放，历史 Rust 78/79 FAIL 不变。止于 C.1-C.1，未进入 C.2 或 FINAL-002-D。以下为历史记录。
+
 ## FINAL-002-C.1-C · 等待网页端独立验收
 
 C.1-B 独立裁定 CONDITIONAL PASS。C1B-R01（P2）留至 C.2，C1B-R02（P2）留至 FINAL-005。未另开 C.1-B.1。

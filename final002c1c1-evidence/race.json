@@ -1,0 +1,29 @@
+{
+  "delayed": {
+    "hits": [
+      {
+        "id": "C06",
+        "subject_id": "chinese",
+        "current_revision_id": 38,
+        "content_version": 3,
+        "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+        "question_type": "阅读",
+        "difficulty": null,
+        "source_label": null
+      },
+      {
+        "id": "long",
+        "subject_id": "chinese",
+        "current_revision_id": 31,
+        "content_version": 3,
+        "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+        "question_type": "阅读",
+        "difficulty": null,
+        "source_label": null
+      }
+    ],
+    "has_next": false
+  },
+  "current": "语文 · 阅读 · 难度未标注\n【解析】等车的孩子点明了新用途。\n选择\n加入精确组卷\n收藏试题\n语文 · 阅读 · 难度未标注\n【解析】等车的孩子点明了新用途。\n选择\n加入精确组卷\n收藏试题",
+  "after": "语文 · 阅读 · 难度未标注\n【解析】等车的孩子点明了新用途。\n选择\n加入精确组卷\n收藏试题\n语文 · 阅读 · 难度未标注\n【解析】等车的孩子点明了新用途。\n选择\n加入精确组卷\n收藏试题"
+}

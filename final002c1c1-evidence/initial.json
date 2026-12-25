@@ -1,0 +1,250 @@
+{
+  "schema_migration": {
+    "count": 11,
+    "sha256": "a2bde6f7cac9c4390ee3863a31d2a4e271918c1096ba089c40252462a2b85ff2"
+  },
+  "subject": {
+    "count": 9,
+    "sha256": "04f9aaa601964f7ab9410e1bd71219baa44d92e202fafa5f0b982fd60c7da345"
+  },
+  "knowledge_point": {
+    "count": 2,
+    "sha256": "a4c0f2d61dcf90dbaa2d42d0109ab3dbbf5298534fd8318cced54b7fdc1a0117"
+  },
+  "question": {
+    "count": 32,
+    "sha256": "ce9b77a05794043414edbc9715f84d8f18d4b03301fe1cfed343f8823e703017"
+  },
+  "question_part": {
+    "count": 20,
+    "sha256": "f0fd740317a55849fd0183f3217e4b56ec21cb665f2d0fe9d41f6a24457afd22"
+  },
+  "paper": {
+    "count": 2,
+    "sha256": "04bddf7ffaf5d6cc8fb42f03cf34ebb76f2dfce1e51124675066cb6a63421da7"
+  },
+  "question_occurrence": {
+    "count": 3,
+    "sha256": "16809cb66630d3e51802ad437aeb39903a0a1abc6602cae0482afa88cb895f2a"
+  },
+  "question_duplicate": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "question_revision": {
+    "count": 32,
+    "sha256": "b991691c04358765204fcd0157c3fac3d179732780a6b74777eb0163d556075f"
+  },
+  "sqlite_sequence": {
+    "count": 1,
+    "sha256": "fd3f289812ed920ea678ab3ec7e5e96865668c7cbd54dec876c19b7bea9224b7"
+  },
+  "verification_record": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "composition": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "composition_item": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "knowledge_alias": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "question_knowledge": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "revision_search_text": {
+    "count": 32,
+    "sha256": "4cae6de9dbf945d478ddfa47fcd6158c748e2b48fa66c43f851b1f8c9e5fada6"
+  },
+  "question_annotation": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "question_tag": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "paper_user_metadata": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "attachment": {
+    "count": 3,
+    "sha256": "55b50db091fd6ec4c69c2264063c324a0d5646a9030c80b1ef54bce5fe3ec69a"
+  },
+  "revision_attachment": {
+    "count": 7,
+    "sha256": "d06beb9c5463210e68c26a1f68800a52bf1a1846a83ccd5916781829c7602f27"
+  },
+  "paper_file": {
+    "count": 2,
+    "sha256": "e2cb3128641d011c6755e94f2c8c9a9d4b0b80c2366eb14827cc2df021e4f29a"
+  },
+  "paper_region": {
+    "count": 3,
+    "sha256": "5d0d4ed8f9bddfcc0d863093c01be5aba070aa28491a50c9c1303a70ed11ce2d"
+  },
+  "favorite_collection": {
+    "count": 1,
+    "sha256": "6b578adc37d04e916f6daa51bedb6ad641a95db6abdbf68073f454f39e88df12"
+  },
+  "favorite_target": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "favorite_member": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "pack_identity": {
+    "count": 1,
+    "sha256": "2cbf235b998e1421b3b52a2a9dacd9f1e8df4b98f29f8a636e53f1962302d5a3"
+  },
+  "pack_operation": {
+    "count": 1,
+    "sha256": "52532479758530395acda0146284e85821fb3d8a1b8b6a4a57b7f3c3b921b877"
+  },
+  "pack_version": {
+    "count": 1,
+    "sha256": "5260b93699446a585f9c7f8260f1af5f94a4bf3870d163abe02c513242d6cf9b"
+  },
+  "pack_file": {
+    "count": 9,
+    "sha256": "2388f0eb154f11ccf200c26d835bbb9834b6c695d25b03ab8971028ce82fe875"
+  },
+  "pack_operation_blob": {
+    "count": 5,
+    "sha256": "1d7fbe2430f9275d501a92b24ec5b4715e887bbb004f198c781e5690c47a124b"
+  },
+  "pack_knowledge_owner": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "pack_question_owner": {
+    "count": 32,
+    "sha256": "e057357792fbced75371c8d93b3fd1fd0a4972ac835483d3064894702d68f532"
+  },
+  "pack_paper_owner": {
+    "count": 2,
+    "sha256": "e08aed41c3af2f406a7a9154f17dd6e29af372f3fb7619d49af6246067fbe05e"
+  },
+  "pack_knowledge_version": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "pack_question_version": {
+    "count": 32,
+    "sha256": "0de294178684601a86aa11a69b93b0de3947d1a0cddbeffdba406c1a3f81f660"
+  },
+  "pack_question_knowledge": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "pack_knowledge_hidden": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "pack_paper_version": {
+    "count": 2,
+    "sha256": "ce93a27b025160f0dc1d6a6de6b5028ff46e53f548cec668e3f51b22ba500a4a"
+  },
+  "pack_paper_file": {
+    "count": 2,
+    "sha256": "65141f9e5c40a01c922b0d8c1dbe46979a814842875c935c573158baa98451aa"
+  },
+  "pack_paper_occurrence": {
+    "count": 3,
+    "sha256": "b055190d562b7796db7aab5ba4ebe539de5256bd11aaf7d704d8240ad6db49f5"
+  },
+  "backup_record": {
+    "count": 1,
+    "sha256": "683d400f73e017ad68ca43fe64e9eaf1486f9df21f04f606faaca3e26246c6ed"
+  },
+  "trash_item": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "edit_draft": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "draft_attachment": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_revision": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_seal": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_head": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_choice": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_image": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_example": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_link": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_review": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_draft": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_draft_image": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lesson_trash": {
+    "count": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "attachments/41/415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f": {
+    "bytes": 2824,
+    "sha256": "415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f"
+  },
+  "attachments/d2/d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7": {
+    "bytes": 1864,
+    "sha256": "d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7"
+  },
+  "attachments/ee/ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243": {
+    "bytes": 4272,
+    "sha256": "ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243"
+  },
+  "paper-pdfs/76/768aea4c1142a91776d8a2a396960f506808480a496ba3d88cf79af432f7b50d": {
+    "bytes": 2523,
+    "sha256": "768aea4c1142a91776d8a2a396960f506808480a496ba3d88cf79af432f7b50d"
+  },
+  "paper-pdfs/bb/bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132": {
+    "bytes": 2794,
+    "sha256": "bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132"
+  }
+}

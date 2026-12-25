@@ -1,0 +1,7 @@
+initial 57 equal tables, equal files 5
+upgrade 57 equal tables, equal files 6
+before 57 equal tables, equal files 6
+restored 57 equal tables, equal files 6
+start2000 57 equal tables, equal files 0
+start10000 57 equal tables, equal files 0
+74 queries, 78 restored comparisons, 3 sorts, late response and 50 timing groups OK

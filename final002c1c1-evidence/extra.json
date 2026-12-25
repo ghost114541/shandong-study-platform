@@ -1,0 +1,778 @@
+[
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "   ",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C01",
+          "subject_id": "math",
+          "current_revision_id": 35,
+          "content_version": 3,
+          "snippet": "C1C-PRIVATE-square",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C02",
+          "subject_id": "math",
+          "current_revision_id": 2,
+          "content_version": 3,
+          "snippet": "选出所有质数。\nA. 2\nB. 9\nC. 11",
+          "question_type": "多选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C03",
+          "subject_id": "math",
+          "current_revision_id": 3,
+          "content_version": 3,
+          "snippet": "把 17 除以 5，商为①___，余数为②___。",
+          "question_type": "填空",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C04",
+          "subject_id": "math",
+          "current_revision_id": 37,
+          "content_version": 3,
+          "snippet": "给定函数\n求 f(4)。\n解 f(x)=1。",
+          "question_type": "计算",
+          "difficulty": null,
+          "source_label": "2026 · Synthetic · 原创合成 C04 · Original"
+        },
+        {
+          "id": "C05",
+          "subject_id": "physics",
+          "current_revision_id": 5,
+          "content_version": 3,
+          "snippet": "小车沿直线匀速行驶，6 秒走了 24 米。\n求速度大小。\n再走 3 秒，新增路程是多少？",
+          "question_type": "计算",
+          "difficulty": null,
+          "source_label": "2026 · Synthetic · 原创合成 C05 · Original"
+        },
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "渡口撤了。爷爷每天还把长凳擦干。雨停时，等校车的孩子们坐了满满一排。孩子们给长凳刷了蓝漆。\n哪处写出了坚持？\n末句如何回应首句？",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C07a",
+          "subject_id": "english",
+          "current_revision_id": 7,
+          "content_version": 3,
+          "snippet": "At dawn Mina moved the seedlings indoors. By noon the wind had broken the garden fence.\nWhen did Mina move the seedlings?\nA. At dawn\nB. At n",
+          "question_type": "阅读单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C07b",
+          "subject_id": "english",
+          "current_revision_id": 8,
+          "content_version": 3,
+          "snippet": "At dawn Mina moved the seedlings indoors. By noon the wind had broken the garden fence.\nWhat broke the fence?\nA. Rain\nB. Wind",
+          "question_type": "阅读单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C08",
+          "subject_id": "english",
+          "current_revision_id": 9,
+          "content_version": 3,
+          "snippet": "The box was too (1) to lift alone. I called Jo to (2) me.\n(1) A. heavy  B. empty\n(2) A. delay  B. help",
+          "question_type": "完形",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C09",
+          "subject_id": "english",
+          "current_revision_id": 10,
+          "content_version": 3,
+          "snippet": "Choose five sentences. Use each at most once.\nI found a locked tin. (1) It fit the lock. (2) Inside lay a map. (3) I walked to that bridge. ",
+          "question_type": "七选五",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C10",
+          "subject_id": "physics",
+          "current_revision_id": 39,
+          "content_version": 3,
+          "snippet": "理想电表，直流电源接图中两端，电阻恒定。\n电压表与 R 如何连接？\n求 R 并核对两次结果。\n电压 U/V\n电流/A\n2\n0.2\n4\n0.4",
+          "question_type": "实验",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C11",
+          "subject_id": "chemistry",
+          "current_revision_id": 12,
+          "content_version": 3,
+          "snippet": "密闭瓶 X 内石灰石与稀盐酸反应，导管通入 Y 中澄清石灰水，少量气体使其变浑浊。\n补全 X 中反应式并解释 Y 中现象。",
+          "question_type": "实验",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C12",
+          "subject_id": "biology",
+          "current_revision_id": 13,
+          "content_version": 3,
+          "snippet": "同批种子随机均分，温度和供氧相同。湿纸组 40 粒萌发 34 粒，干纸组 40 粒萌发 2 粒。\n湿纸组萌发率是多少？\n结果支持什么推断？",
+          "question_type": "材料分析",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C13",
+          "subject_id": "history",
+          "current_revision_id": 40,
+          "content_version": 3,
+          "snippet": "虚构港镇档案。材料一，春季议事簿记“拟建新仓”。\n材料二，秋季账簿记“付新仓木料款”。\n能否据此判定完工？\n两则材料共同支持什么判断？",
+          "question_type": "多材料",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C14",
+          "subject_id": "geography",
+          "current_revision_id": 15,
+          "content_version": 3,
+          "snippet": "虚构岛屿站点图，北向及线段比例尺见图。\nB 在 A 哪一方，直线距离多少？\n两站季降水相差多少？\n站点\n季降水/mm\nA\n140\nB\n95",
+          "question_type": "图表分析",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C15",
+          "subject_id": "politics",
+          "current_revision_id": 16,
+          "content_version": 3,
+          "snippet": "社区拟调整阅览室开放时间。请提出一项居民参与方案并说明如何保障公平。",
+          "question_type": "开放论述",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C16",
+          "subject_id": "math",
+          "current_revision_id": 17,
+          "content_version": 3,
+          "snippet": "第1页：中午水箱有 18 L 水，无进水。\n第2页：以 2 L/min 排水 4 min，还剩多少？",
+          "question_type": "跨页应用",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L1",
+          "subject_id": "math",
+          "current_revision_id": 18,
+          "content_version": 3,
+          "snippet": "材料分三节\nA. 入巷\nB. 候车\nC. 到站\n哪节写等待？\nA. 第一节\nB. 第二节",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L10",
+          "subject_id": "math",
+          "current_revision_id": 19,
+          "content_version": 3,
+          "snippet": "哪幅图中有电表？\nA. 电路\nB. 地图",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L11",
+          "subject_id": "math",
+          "current_revision_id": 20,
+          "content_version": 3,
+          "snippet": "冬季之后是①___。",
+          "question_type": "填空",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L12",
+          "subject_id": "math",
+          "current_revision_id": 21,
+          "content_version": 3,
+          "snippet": "用一句话描写清晨。形式自定。",
+          "question_type": "开放题",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L2",
+          "subject_id": "math",
+          "current_revision_id": 22,
+          "content_version": 3,
+          "snippet": "实验步骤\nA. 记录初温\nB. 加热\n先做什么？\nA. 测温\nB. 加热",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L3",
+          "subject_id": "math",
+          "current_revision_id": 23,
+          "content_version": 3,
+          "snippet": "东城记\nA. 设市\nB. 造桥\n西城记\nA. 修渠\nB. 设市\n概括共同点。",
+          "question_type": "史料分析",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L4",
+          "subject_id": "math",
+          "current_revision_id": 24,
+          "content_version": 3,
+          "snippet": "A. Lea arrived at noon.\nB. Jo came at six in the evening.\nWho came first?\nA. Lea\nB. Jo",
+          "question_type": "英语阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L5",
+          "subject_id": "math",
+          "current_revision_id": 25,
+          "content_version": 3,
+          "snippet": "A. 北侧有树\nB. 南侧有井\n树在哪侧？",
+          "question_type": "简答",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L6",
+          "subject_id": "math",
+          "current_revision_id": 26,
+          "content_version": 3,
+          "snippet": "各问独立选择。\n选出数字1\nA. 1\nB. 2\nC. 3\nD. 4\n选出数字2\nA. 1\nB. 2\nC. 3\nD. 4",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L7",
+          "subject_id": "math",
+          "current_revision_id": 27,
+          "content_version": 3,
+          "snippet": "选出真命题\nA. 若水温为十度，\n则高于零度。\nB. 一大于二。",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L8",
+          "subject_id": "math",
+          "current_revision_id": 28,
+          "content_version": 3,
+          "snippet": "选出等于三的式子\nA. \n\nB.",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "L9",
+          "subject_id": "math",
+          "current_revision_id": 29,
+          "content_version": 3,
+          "snippet": "哪幅图中有电表？\nA.\nB.",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "Z",
+          "subject_id": "physics",
+          "current_revision_id": 30,
+          "content_version": 3,
+          "snippet": "观察记录是否完整？",
+          "question_type": "观察",
+          "difficulty": null,
+          "source_label": "2026 · Synthetic · 原创合成 C05 · Original"
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "渡口撤了。爷爷每天还把长凳擦干。雨停时，等校车的孩子们坐了满满一排。\n观察记录第1天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。\n观察记录第2天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。\n观察记录第3天。清晨，孩子们在旧渡口等车。",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "整题题面共用词\n小问题面共用词",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        },
+        {
+          "id": "rich",
+          "subject_id": "math",
+          "current_revision_id": 44,
+          "content_version": 2,
+          "snippet": "表格边界",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "tank",
+          "subject_id": "math",
+          "current_revision_id": 32,
+          "content_version": 3,
+          "snippet": "第1页：中午水箱有 18 L 水，无进水。\n第1项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。\n第2项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。\n第3项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。\n第4项记录。检查期间出水阀关闭，水量未变。请",
+          "question_type": "跨页应用",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "v1",
+          "subject_id": "math",
+          "current_revision_id": 33,
+          "content_version": 1,
+          "snippet": "已知圆半径为三，求直径。",
+          "question_type": "计算",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "v2",
+          "subject_id": "math",
+          "current_revision_id": 34,
+          "content_version": 2,
+          "snippet": "\n中文 ABC 123\n\n\n中文 ABC 123\n\n\n中文 ABC 123\n\n\n中文 ABC 123\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 0,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "id",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "v1",
+          "subject_id": "math",
+          "current_revision_id": 33,
+          "content_version": 1,
+          "snippet": "【答案】直径为六。\n\n",
+          "question_type": "计算",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【答案】每天还把长凳擦干。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 1,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "id",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "L12",
+          "subject_id": "math",
+          "current_revision_id": 21,
+          "content_version": 3,
+          "snippet": "【答案】可从声音或色彩切入。\n\n",
+          "question_type": "开放题",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C15",
+          "subject_id": "politics",
+          "current_revision_id": 16,
+          "content_version": 3,
+          "snippet": "【答案】示例：线上征询并设纸质意见箱，公开汇总和采纳理由。\n\n",
+          "question_type": "开放论述",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 2,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "id",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C13",
+          "subject_id": "history",
+          "current_revision_id": 40,
+          "content_version": 3,
+          "snippet": "【答案】不能。\n\n",
+          "question_type": "多材料",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C12",
+          "subject_id": "biology",
+          "current_revision_id": 13,
+          "content_version": 3,
+          "snippet": "【答案】本条件下湿纸更利于萌发。\n\n",
+          "question_type": "材料分析",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 3,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "id",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "【答案】每天还把长凳擦干。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 0,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "difficulty",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "【答案】每天还把长凳擦干。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C12",
+          "subject_id": "biology",
+          "current_revision_id": 13,
+          "content_version": 3,
+          "snippet": "【答案】本条件下湿纸更利于萌发。\n\n",
+          "question_type": "材料分析",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 1,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "difficulty",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C13",
+          "subject_id": "history",
+          "current_revision_id": 40,
+          "content_version": 3,
+          "snippet": "【答案】不能。\n\n",
+          "question_type": "多材料",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C15",
+          "subject_id": "politics",
+          "current_revision_id": 16,
+          "content_version": 3,
+          "snippet": "【答案】示例：线上征询并设纸质意见箱，公开汇总和采纳理由。\n\n",
+          "question_type": "开放论述",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 2,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "difficulty",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "L12",
+          "subject_id": "math",
+          "current_revision_id": 21,
+          "content_version": 3,
+          "snippet": "【答案】可从声音或色彩切入。\n\n",
+          "question_type": "开放题",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【答案】每天还把长凳擦干。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 3,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "difficulty",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "v1",
+          "subject_id": "math",
+          "current_revision_id": 33,
+          "content_version": 1,
+          "snippet": "【答案】直径为六。\n\n",
+          "question_type": "计算",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 0,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "year",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "【答案】每天还把长凳擦干。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C12",
+          "subject_id": "biology",
+          "current_revision_id": 13,
+          "content_version": 3,
+          "snippet": "【答案】本条件下湿纸更利于萌发。\n\n",
+          "question_type": "材料分析",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 1,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "year",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C13",
+          "subject_id": "history",
+          "current_revision_id": 40,
+          "content_version": 3,
+          "snippet": "【答案】不能。\n\n",
+          "question_type": "多材料",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "C15",
+          "subject_id": "politics",
+          "current_revision_id": 16,
+          "content_version": 3,
+          "snippet": "【答案】示例：线上征询并设纸质意见箱，公开汇总和采纳理由。\n\n",
+          "question_type": "开放论述",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 2,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "year",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "L12",
+          "subject_id": "math",
+          "current_revision_id": 21,
+          "content_version": 3,
+          "snippet": "【答案】可从声音或色彩切入。\n\n",
+          "question_type": "开放题",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【答案】每天还把长凳擦干。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": true
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "。",
+      "page": 3,
+      "page_size": 2,
+      "descendants": false,
+      "sort": "year",
+      "descending": true
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "v1",
+          "subject_id": "math",
+          "current_revision_id": 33,
+          "content_version": 1,
+          "snippet": "【答案】直径为六。\n\n",
+          "question_type": "计算",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  }
+]
