@@ -22,7 +22,7 @@ function Findings({ value }: { value?: Checks }) {
         </div>
       ))}
       {value?.risks.map((e, i) => (
-        <div key={i}>请复核 · {e}</div>
+        <div key={i}>风险提示 · 请人工复核 · {e}</div>
       ))}
       {value?.notes.map((e, i) => (
         <div key={i}>{e}</div>
@@ -232,7 +232,7 @@ export async function confirmContext(ids: number[], action: string): Promise<Pro
         >
           <h2>本次操作 · 核对固定内容</h2>
           <p>
-            请逐题对照原卷或可靠底稿。缺少依据、材料或发现错配时请取消并修复。核对仅本次有效，不改变审核状态。
+            文字识别可能混淆材料编号与选项。请逐题对照原卷或可靠底稿。缺少依据、材料或发现错配时请取消并修复。核对仅本次有效，不改变审核状态。
           </p>
           {rows.map((r, i) => (
             <section key={i}>

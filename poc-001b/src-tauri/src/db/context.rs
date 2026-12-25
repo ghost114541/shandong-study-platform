@@ -6,10 +6,7 @@ use super::{
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    time::Instant,
-};
+use std::{collections::BTreeSet, time::Instant};
 
 macro_rules! pattern {
     ($s:literal) => {{
@@ -36,28 +33,42 @@ fn text(v: &Value) -> String {
     }
     s
 }
-fn labels(s: &str) -> Vec<(String, String)> {
-    let marks: Vec<_> = pattern!(r"(?m)(?:^|[ \t　]+)([A-Z])[.．、:：)]")
+// Text is a hint for locating labels only. Never compare option bodies through it.
+fn labels(s: &str) -> Vec<char> {
+    pattern!(r"(?m)(?:^|[ \t　]+)([A-Z])[.．、:：)]")
         .captures_iter(s)
-        .collect();
-    marks
-        .iter()
-        .enumerate()
-        .map(|(i, m)| {
-            let end = marks
-                .get(i + 1)
-                .map_or(s.len(), |x| x.get(0).unwrap().start());
-            (
-                m[1].into(),
-                s[m.get(0).unwrap().end()..end]
-                    .lines()
-                    .next()
-                    .unwrap_or("")
-                    .trim()
-                    .into(),
-            )
-        })
+        .map(|m| m[1].chars().next().unwrap())
         .collect()
+}
+
+// Prove only a permutation of whole, uniquely labelled paragraphs. No guessing
+// which unlabelled continuation, display formula or picture belongs to a label.
+fn moved_paragraphs(now: &Value, old: &Value, keys: &[char], prior: &[char]) -> bool {
+    if keys.len() < 2 || keys == prior || keys.len() != prior.len() || repeated(keys) {
+        return false;
+    }
+    let blocks = children(&now["content"]);
+    let before = children(&old["content"]);
+    if blocks.len() != before.len() || blocks.len() < keys.len() {
+        return false;
+    }
+    let start = blocks.len() - keys.len();
+    let mut reordered = old.clone();
+    for (i, k) in keys.iter().enumerate() {
+        let block = &blocks[start + i];
+        let line = text(block);
+        if block["type"] != "paragraph"
+            || labels(&line) != [*k]
+            || !pattern!(r"^[A-Z][.．、:：)]\s*\S").is_match(&line)
+        {
+            return false;
+        }
+        let Some(j) = prior.iter().position(|x| x == k) else {
+            return false;
+        };
+        reordered["content"][start + i] = before[start + j].clone();
+    }
+    &reordered == now
 }
 fn repeated<T: Ord>(v: &[T]) -> bool {
     v.iter().collect::<BTreeSet<_>>().len() != v.len()
@@ -77,41 +88,37 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
     let opts = labels(&s);
     let prev = labels(&was);
     let choice = kind.contains("选") || kind.contains("完形") || opts.len() >= 2 || prev.len() >= 2;
-    let mut error = |msg: &str| out.errors.push(format!("{name} · {msg}"));
+    let suspect = |out: &mut Findings, msg: &str| out.risks.push(format!("{name} · 疑似{msg}"));
     if choice
         && !(key == "stem"
             && !children(&node["parts"]).is_empty()
             && opts.is_empty()
             && a.is_empty())
     {
-        let map: BTreeMap<_, _> = opts.iter().cloned().collect();
-        let before: BTreeMap<_, _> = prev.iter().cloned().collect();
+        let map: BTreeSet<_> = opts.iter().copied().collect();
+        let before: BTreeSet<_> = prev.iter().copied().collect();
+        out.manual.push(format!(
+            "{name} · 请区分材料编号与选项，逐项核对范围、续行、公式、图片和答案"
+        ));
         if map.len() != opts.len() {
-            error("同一范围选项标签重复")
+            suspect(out, "选项标签重复，也可能是独立列表")
         }
-        // An empty label may introduce a formula, image or next-line option.
-        if opts
-            .iter()
-            .any(|(_, body)| body.is_empty() || body.contains('\u{fffc}'))
-        {
-            out.manual
-                .push(format!("{name} · 逐项核对换行、公式和图片选项"));
+        if opts.is_empty() {
+            out.risks
+                .push(format!("{name} · 未识别选项范围，请对照原文"));
         }
-        if !prev.is_empty() && opts != prev {
-            if map == before
-                && map.len() == opts.len()
-                && opts.len() == prev.len()
-                && opts
-                    .iter()
-                    .all(|(_, body)| !body.is_empty() && !body.contains('\u{fffc}'))
-            {
-                out.notes
-                    .push(format!("{name} · 带标签整行移动，对应文字未变"))
-            } else if map.keys().eq(before.keys()) {
-                out.risks
-                    .push(format!("{name} · 标签下内容发生交换或改写，请核对答案"))
-            } else {
+        if !old.is_null() && node[key] != old[key] {
+            if map != before {
                 out.risks.push(format!("{name} · 选项标签增删或变更"))
+            } else if moved_paragraphs(&node[key], &old[key], &opts, &prev) {
+                out.notes
+                    .push(format!("{name} · 带标签整段移动，段落内容相同"));
+                out.risks
+                    .push(format!("{name} · 顺序改变，请核对选项边界与引用"));
+            } else {
+                out.risks.push(format!(
+                    "{name} · 可能有标签下内容发生交换或改写，请核对题面和答案"
+                ))
             }
         }
         if !prev.is_empty() && map.is_empty() && !a.is_empty() {
@@ -124,7 +131,7 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
                 .push(format!("{name} · 未识别七项候选，请对照原文"));
         }
         if seven && map.len() != 7 && (!map.is_empty() || !prev.is_empty()) {
-            error("七选五候选数量不为七")
+            suspect(out, "七选五候选数量不为七")
         }
         let simple = pattern!(r"^[A-Z](?:[、,，/ \t\n]*[A-Z])*$").is_match(a);
         let numbered = pattern!(r"^(?:[①-⑳]\s*[A-Z][、,，\s]*)+$").is_match(a);
@@ -136,13 +143,13 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
         if (simple || numbered) && !map.is_empty() && !ambiguous_word {
             let keys: Vec<_> = a.chars().filter(char::is_ascii_uppercase).collect();
             for k in &keys {
-                if !map.contains_key(&k.to_string()) {
-                    error(&format!("答案引用不存在的选项 {k}"))
+                if !map.contains(k) {
+                    suspect(out, &format!("答案引用不存在的选项 {k}"))
                 }
             }
             if seven {
                 if keys.len() != 5 {
-                    error("应选择五项")
+                    suspect(out, "应选择五项")
                 }
                 if numbered
                     && a.chars()
@@ -150,26 +157,26 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
                         .collect::<BTreeSet<_>>()
                         != "①②③④⑤".chars().collect()
                 {
-                    error("答案空号不匹配")
+                    suspect(out, "答案空号不匹配")
                 }
                 if pattern!(r"(?i)at most once|不得重复|不可重复|每项限用一次").is_match(&s)
                     && repeated(&keys)
                 {
-                    error("违反明示的候选不可复用规则")
+                    suspect(out, "违反明示的候选不可复用规则")
                 }
             } else {
                 if repeated(&keys) {
-                    error("答案选项重复")
+                    suspect(out, "答案选项重复")
                 }
                 if kind.contains("单选") && keys.len() != 1 {
-                    error("单选答案数量不为一")
+                    suspect(out, "单选答案数量不为一")
                 }
             }
         } else {
             out.manual
                 .push(format!("{name} · 无法可靠解析选项或自由文本答案"))
         }
-    } else if !a.is_empty() && !kind.contains("填空") {
+    } else if !kind.contains("填空") {
         out.manual.push(format!("{name} · 自由文本答案需人工判断"))
     }
     let blanks = |t: &str| pattern!(r"[_＿]{2,}").find_iter(t).count();
@@ -194,7 +201,7 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
                 || repeated(&answers)
                 || nums.iter().collect::<BTreeSet<_>>() != answers.iter().collect()
             {
-                error("填空编号与答案编号不一致或重复")
+                suspect(out, "填空编号与答案编号不一致或重复")
             }
         } else {
             out.manual.push(format!("{name} · 请逐空核对答案编号"))
@@ -226,7 +233,7 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
                     .push(format!("{name} · {label}减少，请对照材料、图表与跨页条件"))
             }
         }
-        if opts == prev {
+        if !choice || opts.is_empty() {
             out.risks.push(format!("{name} · 题面或条件有改动"))
         }
     }
@@ -252,6 +259,13 @@ pub fn inspect(v: &Value, old: &Value) -> Findings {
     scope(&mut out, "整题", kind, v, old, "stem");
     let parts = children(&v["parts"]);
     let prior = children(&old["parts"]);
+    let ids: Vec<_> = parts
+        .iter()
+        .map(|p| p["id"].as_str().unwrap_or(""))
+        .collect();
+    if ids.iter().any(|id| id.trim().is_empty()) || repeated(&ids) {
+        out.errors.push("小问 ID 为空或重复，请修复结构".into());
+    }
     for (i, p) in parts.iter().enumerate() {
         let o = prior
             .iter()
@@ -265,6 +279,22 @@ pub fn inspect(v: &Value, old: &Value) -> Findings {
     {
         out.risks.push("小问已删除，请核对剩余引用与编号".into())
     }
+    if !old.is_null() && v["attachments"] != old["attachments"] {
+        out.notes.clear();
+        out.risks
+            .push("附件声明变化，请核对图片与选项对应关系".into());
+    }
+    if prior.len() > 1
+        && prior
+            .iter()
+            .filter_map(|x| parts.iter().position(|p| p["id"] == x["id"]))
+            .collect::<Vec<_>>()
+            .windows(2)
+            .any(|w| w[0] > w[1])
+    {
+        out.risks
+            .push("小问顺序变化，请核对编号、答案和引用".into());
+    }
     for doc in std::iter::once(&v["stem"])
         .chain(parts.iter().map(|p| &p["prompt"]))
         .chain(
@@ -277,7 +307,10 @@ pub fn inspect(v: &Value, old: &Value) -> Findings {
             .captures_iter(&text(doc))
         {
             if !(1..=parts.len()).contains(&m[1].parse().unwrap_or(0)) {
-                out.errors.push(format!("引用的第 {} 问不存在", &m[1]))
+                out.risks.push(format!(
+                    "按本题小问数量推测，引用的第 {} 问不存在，请核对引用范围",
+                    &m[1]
+                ))
             }
         }
     }
@@ -379,6 +412,19 @@ impl Database {
         Ok(json!({"rows":rows,"nonce":nonce}))
     }
 }
+fn ticket_expired(age: std::time::Duration) -> bool {
+    age >= std::time::Duration::from_secs(1800)
+}
+
+#[test]
+fn expiry_boundary() {
+    use std::time::Duration;
+    let limit = Duration::from_secs(1800);
+    assert!(!ticket_expired(limit - Duration::from_nanos(1)));
+    assert!(ticket_expired(limit));
+    assert!(ticket_expired(limit + Duration::from_nanos(1)));
+}
+
 pub(super) fn verify(
     c: &Connection,
     store: &AttachmentStore,
@@ -395,7 +441,7 @@ pub(super) fn verify(
         .ok_or_else(expired)?;
     let p = proof.ok_or_else(expired)?;
     if p.nonce != t.nonce
-        || t.issued.elapsed().as_secs() > 1800
+        || ticket_expired(t.issued.elapsed())
         || !(4..=300).contains(&p.reference.trim().chars().count())
     {
         return Err(expired());
