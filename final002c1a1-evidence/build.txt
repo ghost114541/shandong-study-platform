@@ -1,0 +1,35 @@
+   Compiling shandong-poc-001b v0.2.1 (<poc>\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.97s
+     Running unittests src\lib.rs (src-tauri\target\debug\build\shandong-poc-001b/273346f9839c832c\out\shandong_poc_001b-273346f9839c832c.exe)
+
+running 1 test
+test db::context::expiry_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src\lib.rs (src-tauri\target\debug\build\shandong-poc-001b/273346f9839c832c\out\shandong_poc_001b-273346f9839c832c.exe)
+
+running 1 test
+test db::lesson_tests::context_seed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 0.42s
+
+
+> knowpaper-preview@0.2.1 tauri
+> tauri build --debug --no-bundle --config <workspace>\org.shandong-study.score-b-test-d71c06fa.json
+
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling shandong-poc-001b v0.2.1 (<poc>\src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.32s
+       Built application at: <poc>\src-tauri\target\debug\knowpaper-preview.exe
+> tsc --noEmit
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 4.66s
+70916abc0d8a7a91bfee0ccd9411ea7f5de6d4c2
+5788A7EC794274476580CA78047078A8A25A9EE57EA3399E64E4FCDEC72F6FC9 knowpaper-preview.exe
+671DE21E21B1A930BF91ADB4962C657C7A5586DDD5B8CDE545C845213F5A08D7 seed.knowbackup
+ECB8021DC99BBA5037AF49504528A7555347E6B839E6D99D71329FB8FA1CAEF1 b2.mjs
+139089B96882BDF14F4B0A2866EAEDD717DC5A59AAAFA077394F3F02DF15EA72 c1.mjs
+3AFFBFA7C6B38563EB6CB76AD9DB375FE1481A19AFDDDBE88792F0D4984168EF c1a1.mjs
+0816E57D37F5924B2FC455C6DA72711188F9411ECDB962F8CCB8406A4569F597 c1-model.mjs
