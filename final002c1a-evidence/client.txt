@@ -1,0 +1,79 @@
+client 0585c9ad770df16be6da708d04d066e55dd74506af503aed9735f5721a9811f1
+dialog preview_restore 选择知卷备份
+2411 seed restored
+Synthetic UI automation. Confirmations exercise controls only, no human verification.
+seed sequence { question_revision: 3, verification_record: 1, lesson_revision: 9 }
+3515 lesson
+before sequence { question_revision: 3, verification_record: 1, lesson_revision: 9 }
+5858 UI stay, keep, restart, recover
+6071 UI save + IPC read C01 parts=0
+6546 UI save + IPC read C02 parts=0
+7238 UI save + IPC read C03 parts=0
+8202 UI save + IPC read C04 parts=2
+9404 UI save + IPC read C05 parts=2
+10624 UI save + IPC read C06 parts=2
+11305 UI save + IPC read C07a parts=0
+11988 UI save + IPC read C07b parts=0
+13120 UI save + IPC read C08 parts=2
+13816 UI save + IPC read C09 parts=0
+15179 UI save + IPC read C10 parts=2
+16133 UI save + IPC read C11 parts=0
+17278 UI save + IPC read C12 parts=2
+18447 UI save + IPC read C13 parts=2
+19829 UI save + IPC read C14 parts=2
+20423 map
+21120 UI save + IPC read C15 parts=0
+21826 UI save + IPC read C16 parts=0
+C01 risks 整题 · 标签下内容发生交换或改写，请核对答案
+C02 errors 整题 · 答案引用不存在的选项 C
+C03 errors 整题 · 填空编号与答案编号不一致或重复
+C07b risks 整题 · 段落减少，请对照材料、图表与跨页条件 / 整题 · 题面或条件有改动
+C08 errors 第 2 问 · 同一范围选项标签重复 / 第 2 问 · 答案引用不存在的选项 B
+C09 errors 整题 · 七选五候选数量不为七 / 整题 · 答案引用不存在的选项 E
+C10 risks 整题 · 图片减少，请对照材料、图表与跨页条件 / 整题 · 题面或条件有改动 / 整题 · 有图示引用，核实是否漏图
+C13 risks 整题 · 段落减少，请对照材料、图表与跨页条件 / 整题 · 题面或条件有改动
+C16 risks 整题 · 段落减少，请对照材料、图表与跨页条件 / 整题 · 题面或条件有改动
+C01 errors 整题 · 同一范围选项标签重复
+C01 notes 整题 · 带标签整行移动，对应文字未变
+C02 errors 整题 · 答案选项重复
+C02 errors 整题 · 答案引用不存在的选项 Z
+C02 manual 整题 · 无法可靠解析选项或自由文本答案
+C03 errors 整题 · 填空编号与答案编号不一致或重复
+C09 errors 整题 · 违反明示的候选不可复用规则
+C14 risks 整题 · 表格减少，请对照材料、图表与跨页条件 / 整题 · 题面或条件有改动
+C04 errors 引用的第 2 问不存在
+21987 IPC 9 GAP + scope / multi order / cloze / blanks / deletion PASS
+dialog import_paper_pdf 导入试卷 PDF
+C04 768aea4c1142a91776d8a2a396960f506808480a496ba3d88cf79af432f7b50d [ 125, 175 ]
+dialog import_paper_pdf 导入试卷 PDF
+C05 bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132 [ 25, 'unknown' ]
+IPC original total C04 300
+IPC original total C05 null
+DENY save_exact_composition conflict 未核实
+DENY save_exact_composition conflict 未核实
+DENY save_exact_composition conflict 未核实
+DENY save_exact_composition conflict 未核实
+DENY save_exact_composition conflict 不存在
+DENY save_exact_composition conflict 未核实
+DENY export_composition export 未核实
+DENY export_pdf export 未核实
+DENY save_exact_composition attachment_missing 附件|图片|文件
+DENY context_snapshot attachment_missing 附件|图片|文件
+DENY context_snapshot conflict 不存在
+DENY lesson invalid_content
+DENY lesson invalid_content
+DENY save_composition conflict 未核实
+DENY save_composition conflict 版本变化
+24279 IPC ownership, missing asset, stale, replay, review, public vs personal and v1/v2 PASS
+25165 paper
+25165 UI exact composition confirmed and saved
+26276 search
+26276 UI search and explicit reveal PASS
+26930 favorite
+28050 swap
+29612 gate
+after sequence { question_revision: 28, verification_record: 1, lesson_revision: 10 }
+changed question,question_part,paper,question_occurrence,question_revision,sqlite_sequence,composition,composition_item,revision_search_text,paper_user_metadata,attachment,revision_attachment,paper_file,paper_region,edit_draft,lesson_revision,lesson_seal,lesson_head,lesson_choice,lesson_image,lesson_example,lesson_link,lesson_draft,lesson_draft_image
+preparation favorite_collection,favorite_target,favorite_member,edit_draft
+tables 57 resources 8
+32080 PASS restart fixed history / pinned lesson / favorite / old rows / resources / integrity / foreign keys

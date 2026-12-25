@@ -50,3 +50,7 @@ B.2 独立结论 CONDITIONAL PASS。F002-B2-R07–R10 已完成[开发侧修复]
 ## FINAL-002-C.0 · A4 / F001-R05 保持开放
 
 依据网页端独立结论，B.2.1 为 CONDITIONAL PASS，R07–R10 关闭，FINAL-002-B 整体验收关闭。其余历史待办与 78/79 记录保留。C.0 [源码审计](FINAL-002_C0_COMPLEX_QUESTION_AUDIT.md)判定现有能力 PARTIAL。[九科 16 类、17 题](FINAL-002_C0_SAMPLE_MATRIX.md)均通过前端结构校验，9 个语义错误同样被接受。C0-01 答案对应、02 缺材料、03 答案卷上下文、04 检索与版本、05 交付回归均待后续验收。建议[方案 B](FINAL-002_C0_CONTEXT_DESIGN.md)，[实施计划](FINAL-002_C0_IMPLEMENTATION_PLAN.md)待审。本轮没有客户端、Rust 或实际导出验收，未改生产、迁移或正式库，未启动 C.1。
+
+## FINAL-002-C.1-A · 开发侧完成，独立验收待定
+
+C.0 独立结论 CONDITIONAL PASS。已按 B 实施自包含录入、编辑差异提示及本次固定操作核对。[C.1-A 交付](FINAL-002_C1A_REPORT.md)和[专项证据](FINAL-002_C1A_REGRESSION_MATRIX.md)覆盖 17 题 16 问、九个反例及隔离保全。4 项可确定，5 项依赖差异与人工对照。A4 / F001-R05 仍开放，复杂试题 PARTIAL。C0-01 至 04 保持 P1，C0-05 保持退出门禁。旧 78/79 FAIL 保留。C.1-B 双 PDF、C.1-C 答案解析检索、C.2 全链路仅登记，本轮停在 C.1-A。

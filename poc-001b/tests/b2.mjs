@@ -299,7 +299,8 @@ async function inventory(name) {
       all[t] = { count: rows.length, rows }
     }
     for (const folder of ['attachments', 'paper-pdfs'])
-      for (const shard of readdirSync(join(dir, folder)))
+      for (const shard of process.argv[6] === '--c1' && folder === 'paper-pdfs' && !existsSync(join(dir, folder))
+        ? [] : readdirSync(join(dir, folder)))
         for (const file of readdirSync(join(dir, folder, shard))) {
           const rel = folder + '/' + shard + '/' + file,
             path = join(dir, rel)
@@ -316,10 +317,10 @@ import { readdirSync, renameSync } from 'node:fs'
 try {
   await start()
   await restore(seed)
-  mark(process.argv[6] === '--b21' ? 'seed restored' : 'T01')
+  mark(['--b21','--c1'].includes(process.argv[6]) ? 'seed restored' : 'T01')
   await home()
-  if (process.argv[6] === '--b21') {
-    const { regression } = await import('./b21.mjs')
+  if (['--b21','--c1'].includes(process.argv[6])) {
+    const { regression } = process.argv[6] === '--c1' ? await import('./c1.mjs') : await import('./b21.mjs')
     await regression({
       evaluate,
       check,
@@ -349,6 +350,7 @@ try {
   if (socket?.readyState === 1) {
     console.error((await evaluate('document.body.innerText')).slice(-1100))
     await screen('failure')
+    if (process.argv[6] === '--c1') await evaluate("document.querySelector('.context-dialog button[type=button]')?.click()")
     if (await evaluate("!!document.querySelector('.lessons .ProseMirror')")) await click('保留草稿')
     await delay(500)
   }

@@ -1,0 +1,7 @@
+> tsc --noEmit
+node_modules/@tiptap/react/dist/index.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/@tiptap/react/dist/index.js" was ignored.
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 4.42s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.75s
