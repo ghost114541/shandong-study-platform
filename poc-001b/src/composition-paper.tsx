@@ -22,6 +22,9 @@ function Solution({ label, answer, analysis, images }: {
 export function CompositionPaper({ snapshot, images }: { snapshot: PrintSnapshot; images?: PrintImages }) {
   const { entries, settings, mode, custom_scoring } = snapshot
   const answers = mode === 'answers'
+  if (answers && entries.some(entry => !entry.context || entry.parts.some(part => !part.context))) {
+    return <p role="alert">答案卷题面不完整，请重新预览。</p>
+  }
   const exact = snapshot.exact_mode
   const scoring = custom_scoring || exact === 'original'
   const format = (score: number) => exact ? formatScoreUnits(score) : String(score)

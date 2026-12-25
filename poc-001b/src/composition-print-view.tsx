@@ -36,7 +36,7 @@ async function prepareLayout(article: HTMLElement) {
     }
   }
   for (const entry of article.querySelectorAll<HTMLElement>('.composition-print-entry, .paper-part')) {
-    if (entry.getBoundingClientRect().height < 240) entry.dataset.keepTogether = 'true'
+    if (entry.getBoundingClientRect().height < (entry.matches('.paper-part') ? 440 : 240)) entry.dataset.keepTogether = 'true'
   }
   // Force a final style/layout pass after image and formula sizing.
   article.getBoundingClientRect()

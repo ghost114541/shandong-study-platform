@@ -145,7 +145,8 @@ textarea { display: block; width: 100%; min-height: 90px; margin: 6px 0 12px; }
 .composition-paper { line-height: 1.55; overflow-wrap: anywhere; }
 .composition-paper .paper-group { font-size: 1.2em; border-bottom: 1px solid #c4cdd0; margin: 6mm 0 1.5mm; }
 .composition-print-entry { margin-bottom: var(--question-gap); }
-.composition-paper h3, .composition-paper h4, .composition-paper .solution-label { break-after: avoid; }
+.composition-paper h3, .composition-paper h4, .composition-paper .solution-label,
+.composition-paper p:has(+ .paper-image), .composition-paper p:has(+ .display-formula) { break-after: avoid; }
 .composition-paper h4 { margin: 6px 0 2px; font-size: 1em; }
 .composition-paper .paper-part { padding-left: 4mm; }
 .composition-paper .solution-label { font-weight: 600; }
