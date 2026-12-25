@@ -299,7 +299,7 @@ async function inventory(name) {
       all[t] = { count: rows.length, rows }
     }
     for (const folder of ['attachments', 'paper-pdfs'])
-      for (const shard of process.argv[6] === '--c1' && folder === 'paper-pdfs' && !existsSync(join(dir, folder))
+      for (const shard of process.argv[6] === '--c1' && (folder === 'paper-pdfs' || process.argv[7]==='--c1c') && !existsSync(join(dir, folder))
         ? [] : readdirSync(join(dir, folder)))
         for (const file of readdirSync(join(dir, folder, shard))) {
           const rel = folder + '/' + shard + '/' + file,
@@ -316,35 +316,41 @@ async function inventory(name) {
 import { readdirSync, renameSync } from 'node:fs'
 try {
   await start()
-  await restore(seed)
-  mark(['--b21','--c1'].includes(process.argv[6]) ? 'seed restored' : 'T01')
-  await home()
-  if (['--b21','--c1'].includes(process.argv[6])) {
-    const { regression } = process.argv[6] === '--c1' ? await import('./c1.mjs') : await import('./b21.mjs')
-    await regression({
-      evaluate,
-      check,
-      click,
-      press,
-      topic,
-      input,
-      visible,
-      call,
-      invoke,
-      L,
-      mark,
-      shot,
-      inventory,
-      root,
-      sha256,
-      restart,
-      restore,
-      home,
-      chooseFile,
-      outputDir,
-    })
+  if (process.argv[7] === '--c1c') {
+    const { run } = await import('./c1c.mjs')
+    await run({call, invoke, chooseFile, root, inventory, restore, outputDir:resolve(outputDir), sha256, L, press, shot, screen, click, visible, seed})
     assert.equal(sha256(executable), hash)
-  } else await originalRegression()
+  } else {
+    await restore(seed)
+    mark(['--b21','--c1'].includes(process.argv[6]) ? 'seed restored' : 'T01')
+    await home()
+    if (['--b21','--c1'].includes(process.argv[6])) {
+      const { regression } = process.argv[6] === '--c1' ? await import('./c1.mjs') : await import('./b21.mjs')
+      await regression({
+        evaluate,
+        check,
+        click,
+        press,
+        topic,
+        input,
+        visible,
+        call,
+        invoke,
+        L,
+        mark,
+        shot,
+        inventory,
+        root,
+        sha256,
+        restart,
+        restore,
+        home,
+        chooseFile,
+        outputDir,
+      })
+      assert.equal(sha256(executable), hash)
+    } else await originalRegression()
+  }
 } catch (e) {
   console.error(e)
   if (socket?.readyState === 1) {

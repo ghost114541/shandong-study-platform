@@ -3,6 +3,7 @@ from pathlib import Path
 import pymupdf as pdf
 from PIL import Image
 root=Path(sys.argv[1])
+c1c=sys.argv[2:]==['--c1c']
 def read(name):return json.loads((root/(name+'.json')).read_text('utf8'))
 def sha(b):return hashlib.sha256(b).hexdigest()
 def norm(t):return re.sub(r'\s','',t)
@@ -15,6 +16,7 @@ out={}
 pages=root/'pages'
 pages.mkdir(exist_ok=True)
 for path in sorted(root.glob('*.pdf')):
+ if c1c and path.name=='revision.pdf':continue
  name,mode=path.stem.split('-')
  doc=pdf.open(path)
  data=out[path.stem]=dict(bytes=path.stat().st_size,sha256=sha(path.read_bytes()),pages=len(doc),checks=[])
@@ -60,11 +62,11 @@ def expected(name,mode):
     result+=words(x['context'])+label+'参考答案'+(words(x['main']) or '·暂无答案')
     result+=label+'解析'+(words(x['analysis']) or '·暂无解析')
  return norm(result)
-assert len(out)==18
+assert len(out)==(6 if c1c else 18)
 for k,data in out.items():
  name,mode=k.split('-')
  actual=visible(k)
- for f in {'full':['f(x)=2x+3','CaCO\u200b+2HCl→?3'],'original':['f(x)=2x+3'],'mixed':['x2']*4+['f(x)=2x+3'],'legacy':['x2']*4,'legal':['1+2','2+2']}.get('full' if name=='restart' else name,[]):
+ for f in {'fixed':['f(x)=2x+3'],'scored':['f(x)=2x+3'],'full':['f(x)=2x+3','CaCO\u200b+2HCl→?3'],'original':['f(x)=2x+3'],'mixed':['x2']*4+['f(x)=2x+3'],'legacy':['x2']*4,'legal':['1+2','2+2']}.get('full' if name=='restart' else name,[]):
   assert f in actual,(k,f)
   actual=actual.replace(f,'',1)
  exp=expected(name,mode)
@@ -74,6 +76,21 @@ for k,data in out.items():
  if mode=='paper':assert '参考答案' not in actual and '解析' not in actual
  data['orderedText']=sha(actual.encode())
  assert '公共更新后求面积' not in actual and '个人更新后求立方' not in actual
+if c1c:
+ source=Path(__file__).resolve().parents[1]/'output/final002c0/C10.png'
+ for mode in ('paper','answers'):
+  data=out['fixed-'+mode]
+  assert [v for page in data['checks'] for v in page['images']]==[hashlib.md5(Image.open(source).convert('RGB').tobytes()).hexdigest()]
+  with pdf.open(root/('fixed-'+mode+'.pdf')) as doc:
+   for a,b in [('第1页','第2页'),('观察记录第1天','记录结束')]:
+    start,end=[next(i for i,p in enumerate(doc) if label in norm(p.get_text())) for label in (a,b)]
+    assert start<end
+  for term in ('C1C-PRIVATE','蓝漆','电压U','A.25'):
+   assert term not in visible('fixed-'+mode)
+  assert '总分3分' in visible('scored-'+mode)
+ write('pdf',out)
+ print('Verified',len(out),'PDFs',sum(v['pages'] for v in out.values()),'pages')
+ sys.exit()
 for mode in ('paper','answers'):
  assert out['restart-'+mode]['checks']==out['full-'+mode]['checks']
  for name,count in [('full',3),('legal',4)]:

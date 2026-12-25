@@ -382,6 +382,11 @@ export async function regression({
       console.log('LEGAL L'+(i+1),JSON.stringify(f))
       good.push(x.id)
     }
+    if(process.argv[7]==='--c1c-prepare'){
+      writeFileSync(join(outputDir,'author.json'),JSON.stringify({records,zeroId,good}))
+      assert.equal((await chooseFile('create_backup','保存知卷完整备份',resolve(outputDir,'author.knowbackup'))).schema_version,11)
+      return
+    }
     const combined={...draft(good[0]),items:good.map(id=>draft(id).items[0])}
     await deny(exact,{draft:combined,confirmation:await proof([...good].reverse(),'exact')},/未核实/)
     const batch=await call(exact,{draft:combined,confirmation:await proof(good,'exact')})

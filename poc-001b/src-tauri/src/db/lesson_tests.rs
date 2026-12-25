@@ -875,3 +875,16 @@ fn context_seed() {
     )
     .unwrap();
 }
+
+#[test]
+fn c1c_empty_library() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = fresh(dir.path());
+    assert_eq!(db.schema_version().unwrap(), 11);
+    assert_eq!(count(&db.connection, "SELECT count(*) FROM question"), 0);
+    let Ok(name) = std::env::var("C1C_EMPTY") else { return };
+    assert!(name.starts_with("c1-c-") && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'));
+    let out = Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(name);
+    fs::create_dir(&out).unwrap();
+    db.create_backup(&out.join("empty.knowbackup"), "synthetic-c1c", &mut |_, _, _| Ok(())).unwrap();
+}
