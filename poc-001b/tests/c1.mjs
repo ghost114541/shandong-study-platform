@@ -95,6 +95,7 @@ export async function regression({
     )
     await delay(55)
   }
+  let zeroId
   const records = {}
   for (const { id, subject, content: c } of cases) {
     await click('精确分值编辑')
@@ -316,6 +317,7 @@ export async function regression({
           contentJson: JSON.stringify(z),
           source: { ...link, source_key: 'Z', regions: [{ page_index: 0, rect: [0.02, 0.66, 0.98, 0.8] }] },
         })
+        zeroId = zero.id
         assert.equal(
           (await call('read_exact_revision', { revisionId: zero.id })).content.original_score.state,
           'known_zero',
@@ -495,6 +497,7 @@ export async function regression({
     await input(area + ' input[maxlength="160"]', '合成数学计算')
     await input(area + ' input[inputmode=numeric]', String(good[0]))
     await click('添加固定修订')
+    if (process.argv[7] === '--c1b') await evaluate(`(()=>{const e=document.querySelector('main[aria-label=精确组卷工作区] option[value=practice]').parentElement;e.value='practice';e.dispatchEvent(new Event('change',{bubbles:true}))})()`)
     await click('保存精确组卷')
     await visible('无可靠依据或取消')
     await visible('疑似选项标签重复')
@@ -505,6 +508,11 @@ export async function regression({
     await visible('预览答案卷')
     await shot('paper', '.composition-paper')
     mark('UI exact composition confirmed and saved')
+    if (process.argv[7] === '--c1b') {
+      const { run } = await import('./c1b.mjs')
+      return run({call, proof, deny, click, press, check, visible, shot, inventory, root, restart, sha256,
+        records, zeroId, good, settings, pins, outputDir, registered, path, save, doc})
+    }
     await click('试题检索')
     await check('!!document.querySelector("[aria-label=题干关键词]:enabled")?.offsetWidth')
     await input('[aria-label=题干关键词]', '平方')

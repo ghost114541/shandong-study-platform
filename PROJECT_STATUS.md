@@ -1,3 +1,9 @@
+## FINAL-002-C.1-B · 开发侧完成，等待网页端独立验收
+
+C.1-A 与 C.1-A.1 已由网页端以 CONDITIONAL PASS 关闭。C1A-R01、C1A-R02 关闭，C1A-R03 转 FINAL-003。C.1-A.1 独立核对了 57 张表、110/110 与 114/114 旧业务行及 3/3 原有资源。
+
+[本轮 C0-03 报告](FINAL-002_C1B_REPORT.md)记录双卷上下文、分值和答案隔离。Windows 客户端输出 18 份合成 PDF，共 51 页。复杂试题整体仍为 PARTIAL，A4 / F001-R05 保持开放。下方保留各阶段原始状态。
+
 ## FINAL-002-C.1-A.1 · 开发侧专项完成，等待独立验收
 
 C.1-A 独立裁定 CONDITIONAL PASS。[本轮报告](FINAL-002_C1A1_REPORT.md)与[逐项矩阵](FINAL-002_C1A1_REGRESSION_MATRIX.md)更新原四项确定错误的分级。C1A-R01（P1）文字误阻断、C1A-R02（P2）续行及富文本差异已定向修复，待网页端核验。复杂试题整体仍为 PARTIAL，历史失败保留，未进入 C.1-B。
