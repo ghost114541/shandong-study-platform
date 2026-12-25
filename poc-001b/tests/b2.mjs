@@ -299,7 +299,7 @@ async function inventory(name) {
       all[t] = { count: rows.length, rows }
     }
     for (const folder of ['attachments', 'paper-pdfs'])
-      for (const shard of process.argv[6] === '--c1' && (folder === 'paper-pdfs' || process.argv[7]==='--c1c') && !existsSync(join(dir, folder))
+      for (const shard of process.argv[6] === '--c1' && (folder === 'paper-pdfs' || process.argv[7]?.startsWith('--c1c')) && !existsSync(join(dir, folder))
         ? [] : readdirSync(join(dir, folder)))
         for (const file of readdirSync(join(dir, folder, shard))) {
           const rel = folder + '/' + shard + '/' + file,
@@ -316,7 +316,11 @@ async function inventory(name) {
 import { readdirSync, renameSync } from 'node:fs'
 try {
   await start()
-  if (process.argv[7] === '--c1c') {
+  if (['--c1c1','--c1c1-perf'].includes(process.argv[7])) {
+    const { run } = await import(process.argv[7] === '--c1c1' ? './c1c1.mjs' : './c1c1-perf.mjs')
+    await run({call, invoke, chooseFile, root, inventory, restore, outputDir:resolve(outputDir), sha256, press, shot, screen, click, visible, seed, check, input, evaluate})
+    assert.equal(sha256(executable), hash)
+  } else if (process.argv[7] === '--c1c') {
     const { run } = await import('./c1c.mjs')
     await run({call, invoke, chooseFile, root, inventory, restore, outputDir:resolve(outputDir), sha256, L, press, shot, screen, click, visible, seed})
     assert.equal(sha256(executable), hash)
