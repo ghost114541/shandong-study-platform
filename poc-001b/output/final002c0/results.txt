@@ -1,0 +1,42 @@
+samples.mjs 0f0bdaf997ed28e56a537bae72d34bfa63814f91eaf60cb184d3e00da3e579ef
+audit.mjs 07cdc4dbc8cdc860ccff5d1348ce09835e41f51dd907149026b7338737631527
+C10.png ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243
+C11.png d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7
+C14.png 415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f
+C16.pdf 5c447ba9872a12502574688f85377b4ffaf4d893a3152ae3a9b391b3413c807f
+../../src/model.ts 70e867e714c9f3023f161f447c9f75974b9cbb126bb11faf9c14bc179e189040
+../../src/score-units.ts ea8a8eee20f4bd7158a3f2410704fcae9b2c5b0e15f9efc566a010ecfe503953
+../../src-tauri/migrations/0002_knowledge.sql 9a3049c8cea905a11f0d9b0bebb78dc78f4a6976156f382dc36ba305168a5ec5
+C01 v3+paragraphs OK parts 0 units unknown
+C02 v3+paragraphs OK parts 0 units unknown
+C03 v3+paragraphs OK parts 0 units unknown
+C04 v3+paragraphs OK parts 2 units 300
+C05 v3+paragraphs OK parts 2 units unknown
+C06 v3+paragraphs OK parts 2 units unknown
+C07a v3+paragraphs OK parts 0 units unknown
+C07b v3+paragraphs OK parts 0 units unknown
+C08 v3+paragraphs OK parts 2 units unknown
+C09 v3+paragraphs OK parts 0 units unknown
+C10 v3+paragraphs OK parts 2 units unknown
+C11 v3+paragraphs OK parts 0 units unknown
+C12 v3+paragraphs OK parts 2 units unknown
+C13 v3+paragraphs OK parts 2 units unknown
+C14 v3+paragraphs OK parts 2 units unknown
+C15 v3+paragraphs OK parts 0 units unknown
+C16 v3+paragraphs OK parts 0 units unknown
+score, known zero, duplicate part, undeclared image, extra field guards OK
+C01 v1 projectPaper answer excludes stem
+C14 v2 projectPaper answer excludes stem
+base SQL only: no answer, analysis, math or table. Rust table append not executed
+label travels with option: B. 25 unchanged after line move
+GAP accepted with unchanged answers: C01
+GAP accepted with unchanged answers: C02
+GAP accepted with unchanged answers: C03
+GAP accepted with unchanged answers: C07b
+GAP accepted with unchanged answers: C08
+GAP accepted with unchanged answers: C09
+GAP accepted with unchanged answers: C10
+GAP accepted with unchanged answers: C13
+GAP accepted with unchanged answers: C16
+current view prefers user. Old row unchanged. Absent SQL row undefined.
+DESIGN ONLY explicit passage oracle: B/05/A repeated twice per mode, missing/wrong pin, changed/missing passage rejected

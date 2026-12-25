@@ -1,3 +1,7 @@
+# FINAL-002-C.0 · 复杂试题设计待独立审查
+
+依据网页端独立结论，B.2.1 为 CONDITIONAL PASS，R07–R10 关闭，FINAL-002-B 整体验收关闭。其余历史待办与 78/79 记录保留。C.0 [源码审计](FINAL-002_C0_COMPLEX_QUESTION_AUDIT.md)判定现有能力 PARTIAL。[九科 16 类、17 题](FINAL-002_C0_SAMPLE_MATRIX.md)均通过前端结构校验，9 个语义错误同样被接受。C0-01 答案对应、02 缺材料、03 答案卷上下文、04 检索与版本、05 交付回归均待后续验收。建议[方案 B](FINAL-002_C0_CONTEXT_DESIGN.md)，[实施计划](FINAL-002_C0_IMPLEMENTATION_PLAN.md)待审。本轮没有客户端、Rust 或实际导出验收，未改生产、迁移或正式库，未启动 C.1。
+
 # FINAL-002-B.2.1 · 局部修复待独立收尾验收
 
 B.2 独立结论 CONDITIONAL PASS。F002-B2-R07–R10 已完成[开发侧修复](FINAL-002_B21_REPORT.md)，[专项 20/20](FINAL-002_B21_REGRESSION_MATRIX.md)、Rust 白名单 2/2、原客户端 40/40 通过。[合成数据保全](FINAL-002_B21_DATA_PRESERVATION.md)已核对。A1 仍待独立收尾，R01、R02、R03、R04、R05、R06、R11 留后续，历史 Rust 78/79 FAIL 不变。未升级正式库，未进入 FINAL-002-C。
