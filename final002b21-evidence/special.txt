@@ -1,0 +1,46 @@
+client 20e773e892e7142b9de9046cb5db4f5ddc93cb93991ee42561864662e9f97654
+dialog preview_restore 选择知卷备份
+3525 seed restored
+5382 T01 PASS physics list after math
+6180 T02 PASS late second article
+7978 T03 PASS public -> personal -> historical
+8806 T04 PASS actual missing file rejection released late
+9490 T05 PASS historical edit + wrong node rejected
+fixed 1 kp009-q-0000 · v1 · 修订 #11资源包首版检索题 0000x2+3x−10=0x^2+3x-10
+fixed 2 table · v2 · 修订 #15中文 ABC 123x2x^2x2中文 ABC 123x2x^2x2中文 AB
+fixed 3 public-exact-fixture-q0 · v3 · 修订 #1求解 2x = 8 · 练习 0查看参考答案
+10664 T06 PASS fixed v1 v2 v3
+current 1 kp009-q-0000 · v1 · 修订 #11资源包首版检索题 0000x2+3x−10=0x^2+3x-10
+current 2 table · v2 · 修订 #15中文 ABC 123x2x^2x2中文 ABC 123x2x^2x2中文 AB
+current 3 public-exact-fixture-q0 · v3 · 修订 #8个人版 2x = 8查看参考答案与解析x =
+11328 T07 PASS current v1 v2 v3
+13445 T08 PASS stale success, current missing, foreign, zero and absent pins
+旧版 17 [ '旧版题干', '旧版答案', '旧版解析' ]
+15463 T09 PASS old stem answer analysis
+新版 18 [ '新版题干', '新版答案', '新版解析' ]
+16137 pins
+16137 T10 PASS current stem answer analysis
+17805 repair
+17819 T15 PASS cancel unchanged
+17880 T16 PASS invalid repair x5 original retained
+17911 T14 PASS sealed baseline unavailable, candidate recoverable
+20426 T11 PASS missing image removed
+20426 T12 PASS unavailable example removed; other pins preserved
+20426 T13 PASS unavailable link removed
+20448 T17 PASS competing commit conflict
+20448 T18 PASS exact candidate committed without inherited reviews
+repair delta [
+  'lesson_choice',
+  'lesson_draft',
+  'lesson_example',
+  'lesson_head',
+  'lesson_revision',
+  'lesson_seal',
+  'sqlite_sequence'
+]
+lesson_revision sequence 10 -> 11
+22844 T19 PASS restart new old and both drafts
+dialog create_backup 保存知卷完整备份
+dialog preview_restore 选择知卷备份
+27251 T20 PASS history public reviews pins drafts resources; backup_record +1
+exit 0

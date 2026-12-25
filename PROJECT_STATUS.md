@@ -1,3 +1,7 @@
+# FINAL-002-B.2.1 · 局部修复待独立收尾验收
+
+B.2 独立结论 CONDITIONAL PASS。F002-B2-R07–R10 已完成[开发侧修复](FINAL-002_B21_REPORT.md)，[专项 20/20](FINAL-002_B21_REGRESSION_MATRIX.md)、Rust 白名单 2/2、原客户端 40/40 通过。[合成数据保全](FINAL-002_B21_DATA_PRESERVATION.md)已核对。A1 仍待独立收尾，R01、R02、R03、R04、R05、R06、R11 留后续，历史 Rust 78/79 FAIL 不变。未升级正式库，未进入 FINAL-002-C。
+
 # FINAL-002-B.2 · 客户端闭环待独立验收
 
 [客户端交付](FINAL-002_B2_REPORT.md) · [40 项矩阵](FINAL-002_B2_REGRESSION_MATRIX.md)。已在独立 Schema 11 Windows 客户端完成知识点讲解阅读、编辑、草稿冲突、版本、审核、回收、重启及备份恢复回归。正式库未升级，合成样本不计内容目标。等待网页端独立验收。

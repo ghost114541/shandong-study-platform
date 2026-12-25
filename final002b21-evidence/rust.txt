@@ -1,0 +1,8 @@
+running 1 test
+PASS versions, guards, references, reviews, conflicts, trash, eight images, 11 restore
+test db::lesson_tests::workflow ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 0.81s
+running 1 test
+PASS fresh 11, 10 backup restore, rollback, migration, all revisions, v1 + v2 x3
+test db::lesson_tests::preservation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 80 filtered out; finished in 1.84s
