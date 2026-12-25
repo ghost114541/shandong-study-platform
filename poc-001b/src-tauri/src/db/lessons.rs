@@ -359,9 +359,21 @@ pub(super) fn scan(c: &Connection) -> Result<()> {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RepairSource {
+    token: String,
+    seq: i64,
+}
+
+#[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
+    RepairPreview {
+        token: String,
+    },
     Start {
+        repair: Option<RepairSource>,
+        at: Option<String>,
         id: String,
         node: Option<String>,
         scope: String,
@@ -441,11 +453,83 @@ fn dependencies(c: &Connection, store: &attachments::AttachmentStore, v: &Value)
     let id = field(v, "id")?;
     let d = inspect(c, id, &v["body"], true)?;
     verify_files(c, store, &d)?;
-    available(c, store, &d)?;
-    if let Some(base) = v["base"].as_i64() {
-        revision(c, id, base, Some(store))?;
+    // session() checked the sealed base, owner, digest and dependency rows.
+    // Live resources are required for the proposed body only.
+    available(c, store, &d)
+}
+
+fn repair_preview(c: &Connection, store: &attachments::AttachmentStore, t: &str) -> Result<Value> {
+    let source = session(c, t)?;
+    let id = field(&source, "id")?;
+    writable(c, id)?;
+    ensure(source["state"] == "active" && source["scope"] == "user")?;
+    let mut body = source["body"].clone();
+    let deps = inspect(c, id, &body, true)?;
+    let mut missing = vec![];
+    let mut assets = BTreeSet::new();
+    let mut blocks = HashSet::new();
+    for a in deps.assets {
+        let single = Dependencies {
+            assets: BTreeSet::from([a.clone()]),
+            ..Default::default()
+        };
+        if verify_files(c, store, &single).is_err() {
+            missing.push(format!("图片 {a}"));
+            assets.insert(a);
+        }
     }
-    Ok(())
+    for (key, q, r) in deps.examples {
+        let single = Dependencies {
+            examples: vec![(key.clone(), q.clone(), r)],
+            ..Default::default()
+        };
+        if available(c, store, &single).is_err() {
+            missing.push(format!("例题 {q} #{r}（{key}）"));
+            blocks.insert(key);
+        }
+    }
+    for (key, target) in deps.links {
+        let single = Dependencies {
+            links: vec![(key.clone(), target.clone())],
+            ..Default::default()
+        };
+        if available(c, store, &single).is_err() {
+            missing.push(format!("知识点 {target}（{key}）"));
+            blocks.insert(key);
+        }
+    }
+    body["images"]
+        .as_array_mut()
+        .ok_or_else(invalid)?
+        .retain(|a| !assets.contains(a.as_str().unwrap_or_default()));
+    body["blocks"]
+        .as_array_mut()
+        .ok_or_else(invalid)?
+        .retain_mut(|b| {
+            if blocks.contains(b["key"].as_str().unwrap_or_default()) {
+                return false;
+            }
+            for k in ["doc", "stem", "answer", "analysis"] {
+                if let Some(nodes) = b.get_mut(k).and_then(|doc| doc["content"].as_array_mut()) {
+                    nodes.retain(|n| {
+                        !n["attrs"]["src"]
+                            .as_str()
+                            .and_then(|s| s.strip_prefix("attachment:"))
+                            .is_some_and(|a| assets.contains(a))
+                    });
+                    if nodes.is_empty() {
+                        nodes.push(json!({"type":"paragraph"}));
+                    }
+                }
+            }
+            true
+        });
+    let base_unavailable = source["base"]
+        .as_i64()
+        .is_some_and(|r| revision(c, id, r, Some(store)).is_err());
+    Ok(
+        json!({"source":source,"candidate":body,"missing":missing,"baseUnavailable":base_unavailable}),
+    )
 }
 fn restorable(c: &Connection, store: &attachments::AttachmentStore, id: &str) -> Result<()> {
     if !c.query_row("SELECT EXISTS(SELECT 1 FROM lesson l JOIN visible_knowledge k ON k.id=l.node WHERE l.id=? AND k.enabled=1)",[id],|r|r.get::<_,bool>(0))? {
@@ -522,7 +606,10 @@ impl Database {
         let c = &*tx;
         let store = &self.attachment_store;
         let result = match op {
+            RepairPreview { token } => repair_preview(c, store, &token)?,
             Start {
+                repair,
+                at,
                 id,
                 node,
                 scope,
@@ -561,7 +648,28 @@ impl Database {
                         base.is_some() || expected.is_none() && head(c, &id, "public")?.is_none(),
                     )?;
                 }
-                if let Some(r) = base {
+                if let Some(point) = &at {
+                    ensure(c.query_row(
+                        "SELECT node=? FROM lesson WHERE id=?",
+                        params![point, id],
+                        |row| row.get(0),
+                    )?)?;
+                }
+                if let Some(origin) = repair {
+                    let preview = repair_preview(c, store, &origin.token)?;
+                    let source = &preview["source"];
+                    ensure(
+                        scope == "user"
+                            && at.is_some()
+                            && source["id"] == id
+                            && source["seq"] == origin.seq
+                            && source["base"] == json!(base)
+                            && source["expected"] == json!(expected)
+                            && source["conflict"] == false
+                            && preview["candidate"] == body
+                            && preview["missing"].as_array().is_some_and(|a| !a.is_empty()),
+                    )?;
+                } else if let Some(r) = base {
                     revision(c, &id, r, Some(store))?;
                 }
                 let deps = inspect(c, &id, &body, true)?;

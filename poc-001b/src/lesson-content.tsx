@@ -92,15 +92,31 @@ export function prepare(body: Body, final = false) {
     throw Error('讲解超过限制，请分篇或缩短标题')
   return result
 }
-function Question({ revision, question }: { revision?: number; question: string }) {
+type QuestionProps = { revision?: number; question: string }
+export function Question(props: QuestionProps) {
+  return (
+    <QuestionRead
+      key={JSON.stringify([props.question, props.revision !== undefined, props.revision])}
+      {...props}
+    />
+  )
+}
+function QuestionRead({ revision, question }: QuestionProps) {
   const [original, reveal] = useState(false)
   const [data, set] = useState<Awaited<ReturnType<typeof sqlite.mixedRevision>>>()
   const [error, fail] = useState('')
   useEffect(() => {
     let active = true
-    void (revision ? sqlite.mixedRevision(revision) : sqlite.mixedCurrent(question))
+    if (revision !== undefined && (!Number.isSafeInteger(revision) || revision <= 0)) {
+      fail('固定修订不可用')
+      return
+    }
+    void (revision !== undefined ? sqlite.mixedRevision(revision) : sqlite.mixedCurrent(question))
       .then((d) => {
-        if (!d || (revision && (d.revision.question_id !== question || d.revision.id !== revision)))
+        if (
+          !d ||
+          (revision !== undefined && (d.revision.question_id !== question || d.revision.id !== revision))
+        )
           throw Error('固定修订不可用')
         if (active) set(d)
       })
@@ -111,7 +127,8 @@ function Question({ revision, question }: { revision?: number; question: string 
       active = false
     }
   }, [revision, question])
-  if (!data) return <p>{error || '正在读取试题…'}</p>
+  if (error) return <p role="alert">试题读取失败 · {error}</p>
+  if (!data) return <p>正在读取试题…</p>
   const r = data.revision,
     c = r.content
   return (
