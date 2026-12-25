@@ -5,11 +5,67 @@ use super::{
 use rusqlite::{params_from_iter, types::Value};
 use serde::{Deserialize, Serialize};
 
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SearchScope {
+    Stem,
+    Answer,
+    Analysis,
+    All,
+}
+
+// Connection-local only. Each invocation sees one revision selected by the SQL join.
+pub(super) fn register(connection: &rusqlite::Connection) -> rusqlite::Result<()> {
+    use rusqlite::functions::FunctionFlags;
+    connection.create_scalar_function(
+        "question_match",
+        3,
+        FunctionFlags::SQLITE_UTF8
+            | FunctionFlags::SQLITE_DETERMINISTIC
+            | FunctionFlags::SQLITE_DIRECTONLY,
+        |ctx| {
+            let raw = ctx.get_raw(0).as_str()?;
+            let keyword = ctx.get_raw(1).as_str()?;
+            let scope = ctx.get_raw(2).as_str()?;
+            let body: serde_json::Value = serde_json::from_str(raw)
+                .map_err(|e| rusqlite::Error::UserFunctionError(Box::new(e)))?;
+            Ok(match_snippet(&body, keyword, scope))
+        },
+    )
+}
+
+fn match_snippet(body: &serde_json::Value, keyword: &str, scope: &str) -> Option<String> {
+    for (field, part, label) in [
+        ("stem", "prompt", "题面"),
+        ("answer", "answer", "答案"),
+        ("analysis", "analysis", "解析"),
+    ] {
+        if scope != "all" && scope != field {
+            continue;
+        }
+        let parts = body["parts"].as_array().into_iter().flatten();
+        for doc in std::iter::once(&body[field]).chain(parts.map(|p| &p[part])) {
+            let text = super::content::document_search_text(doc);
+            if let Some(byte) = text.to_ascii_lowercase().find(keyword) {
+                let start = text[..byte]
+                    .char_indices()
+                    .rev()
+                    .nth(23)
+                    .map_or(0, |(i, _)| i);
+                let snippet: String = text[start..].chars().take(144).collect();
+                return Some(format!("【{label}】{snippet}"));
+            }
+        }
+    }
+    None
+}
+
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SearchQuery {
     pub subject_id: Option<String>,
     pub knowledge_id: Option<String>,
+    pub scope: Option<SearchScope>,
     pub keyword: Option<String>,
     pub descendants: bool,
     pub page: u32,
@@ -166,9 +222,37 @@ pub(super) fn search_plan(query: &SearchQuery) -> Result<(String, Vec<Value>)> {
     }
     let keyword_value = binds.add(keyword.to_owned());
     let keyword_position = format!("instr(lower(search.text), lower({keyword_value}))");
-    if !keyword.is_empty() {
-        conditions.push(format!("{keyword_position} > 0"));
-    }
+    let stem = format!("substr(search.text, max(1, {keyword_position} - 24), 144)");
+    let snippet = match query.scope.filter(|_| !keyword.is_empty()) {
+        None => {
+            if !keyword.is_empty() {
+                conditions.push(format!("{keyword_position} > 0"));
+            }
+            format!("substr(search.text, max(1, {keyword_position} - 24), 140)")
+        }
+        Some(scope) => {
+            let field = match scope {
+                SearchScope::Stem => "stem",
+                SearchScope::Answer => "answer",
+                SearchScope::Analysis => "analysis",
+                SearchScope::All => "all",
+            };
+            let rich = format!("question_match(r.content_json, lower({keyword_value}), '{field}')");
+            // CASE short-circuits. The old projection already covers non-math stem text.
+            let expression = match scope {
+                SearchScope::Stem => format!(
+                    "CASE WHEN {keyword_position} > 0 THEN {stem}
+                     WHEN instr(r.content_json, 'latex') THEN {rich} END"
+                ),
+                SearchScope::All => format!(
+                    "CASE WHEN {keyword_position} > 0 THEN '【题面】' || {stem} ELSE {rich} END"
+                ),
+                _ => rich,
+            };
+            conditions.push(format!("({expression}) IS NOT NULL"));
+            expression
+        }
+    };
     if let Some(filter) = &query.question_type {
         conditions.push(binds.text_filter("search.question_type", filter)?);
     }
@@ -277,7 +361,7 @@ pub(super) fn search_plan(query: &SearchQuery) -> Result<(String, Vec<Value>)> {
     ctes.push(format!(
         "page_rows AS MATERIALIZED (
         SELECT q.id AS result_id, q.subject_id, r.id AS revision_id,
-               substr(search.text, max(1, {keyword_position} - 24), 140) AS snippet,
+               {snippet} AS snippet,
                search.question_type, a.difficulty, r.content_version, {} AS sort_year
         FROM visible_question q JOIN current_question_revision r ON r.question_id = q.id
         JOIN revision_search_text search ON search.revision_id = r.id

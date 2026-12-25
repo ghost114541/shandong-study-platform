@@ -570,6 +570,31 @@ pub(super) fn has_content(doc: &Value) -> bool {
             })
 }
 
+// Follow only document content. Keep styled runs contiguous, but separate
+// math, line breaks, paragraphs and cells so matches cannot span boundaries.
+pub(super) fn document_search_text(doc: &Value) -> String {
+    fn append(node: &Value, out: &mut String) {
+        match kind(node) {
+            Some("doc" | "table" | "tableRow" | "tableCell" | "tableHeader" | "paragraph") => {
+                for child in children(node) {
+                    append(child, out);
+                }
+                out.push('\n');
+            }
+            Some("text") => out.push_str(node["text"].as_str().unwrap_or_default()),
+            Some("blockMath" | "inlineMath") => {
+                out.push('\n');
+                out.push_str(node["attrs"]["latex"].as_str().unwrap_or_default());
+                out.push('\n');
+            }
+            _ => out.push('\n'),
+        }
+    }
+    let mut text = String::new();
+    append(doc, &mut text);
+    text
+}
+
 pub(super) fn table_search_text(content: &RevisionContent) -> String {
     table_search_documents(std::iter::once(&content.stem).chain(content.parts.iter().map(|part| &part.prompt)))
 }

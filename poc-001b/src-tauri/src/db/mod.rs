@@ -55,7 +55,7 @@ pub use review::{Review, ReviewInput, ReviewStatus, Verdict};
 pub use score_sources::ExactRevision;
 pub use historical_score_checks::{HistoricalCheckInput, HistoricalScoreCheck};
 pub use trash::{TrashItem, TrashKind};
-pub use search::{SearchHit, SearchPage, SearchQuery, SearchSort, TextFilter};
+pub use search::{SearchHit, SearchPage, SearchQuery, SearchScope, SearchSort, TextFilter};
 
 use rusqlite::Connection;
 use std::{fs, path::Path, time::Duration};
@@ -103,6 +103,7 @@ impl Database {
             ));
         }
         connection.pragma_update(None, "synchronous", "FULL")?;
+        search::register(&connection)?;
         Ok(Self {
             connection,
             attachment_store: attachments::AttachmentStore::for_database(path),

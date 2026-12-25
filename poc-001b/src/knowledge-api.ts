@@ -19,7 +19,9 @@ export interface KnowledgeLink {
   title: string
 }
 
+export const searchScopes = { stem: '仅题面', answer: '仅答案', analysis: '仅解析', all: '题面、答案及解析' }
 export interface SearchFilters {
+  scope: keyof typeof searchScopes
   subjectId: string
   knowledgeId: string
   keyword: string
@@ -56,7 +58,7 @@ export function defaultFilters(seed?: SearchSeed): SearchFilters {
   const empty = { text: '', missing: false }
   return {
     subjectId: seed?.subjectId ?? '', knowledgeId: seed?.knowledgeId ?? '', descendants: seed?.descendants ?? true,
-    keyword: '', yearFrom: '', yearTo: '', yearUnknown: false, region: empty, source: empty,
+    scope: 'stem', keyword: '', yearFrom: '', yearTo: '', yearUnknown: false, region: empty, source: empty,
     tag: empty, questionType: empty, difficulty: '', review: '', sort: 'id', descending: false,
   }
 }
@@ -74,7 +76,7 @@ export const knowledge = {
   link: (questionId: string, id: string, linked: boolean) => invoke<void>('set_question_knowledge', { questionId, id, linked }),
   search: (filters: SearchFilters, page: number) => invoke<SearchPage>('search_questions', { query: {
     subject_id: filters.subjectId || null, knowledge_id: filters.knowledgeId || null,
-    keyword: filters.keyword, descendants: filters.descendants, page, page_size: 25,
+    scope: filters.scope, keyword: filters.keyword, descendants: filters.descendants, page, page_size: 25,
     year_from: filters.yearUnknown || !filters.yearFrom ? null : Number(filters.yearFrom),
     year_to: filters.yearUnknown || !filters.yearTo ? null : Number(filters.yearTo),
     year_unknown: filters.yearUnknown,

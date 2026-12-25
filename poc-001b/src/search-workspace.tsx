@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AdvancedFilters, appliedConditions, sortLabels } from './advanced-filters'
-import { choiceLabels, defaultFilters, knowledge } from './knowledge-api'
+import { choiceLabels, defaultFilters, knowledge, searchScopes } from './knowledge-api'
 import type { KnowledgePoint, SearchFilters, SearchHit, SearchPage, SearchSeed } from './knowledge-api'
 import { difficultyLabel } from './metadata-api'
 import { SearchPreview } from './search-preview'
@@ -35,6 +35,9 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
   const targets: FavoriteRef[] = result?.hits.map(({ id }) => ({ kind: 'question', id })) ?? []
   const saved = useFavoriteRead(active && targets.length ? JSON.stringify(targets) : null, () => favorites.status(targets))
   const selectedIndex = targets.findIndex(({ id }) => id === selected?.id)
+  const requestId = useRef(0)
+  const timer = useRef<number | undefined>(undefined)
+  const [loadingOptions, setLoadingOptions] = useState(true)
   const previewRequest = useRef(0)
   const wasActive = useRef(active)
   const pointsEpoch = useRef(resourceEpoch)
@@ -43,35 +46,42 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
   const subjectName = (id: string) => subjects.find((subject) => subject.id === id)?.name ?? id
 
   useEffect(() => {
+    let live = true
     void Promise.all([
       sqlite.subjects(),
       filters.subjectId ? knowledge.list(filters.subjectId) : Promise.resolve([]),
       knowledge.search(filters, 0),
     ]).then(([allSubjects, nodes, first]) => {
+      if (!live) return
       setSubjects(allSubjects)
       setPoints(nodes)
       activePointName.current = nodes.find((node) => node.id === filters.knowledgeId)?.title ?? ''
       setResult(first)
-    }).catch((err: unknown) => setError(describeError(err))).finally(() => setBusy(false))
+    }).catch((err: unknown) => { if (live) setError(describeError(err)) }).finally(() => {
+      if (live) { setBusy(false); setLoadingOptions(false) }
+    })
+    return () => { live = false; requestId.current++; window.clearTimeout(timer.current) }
   }, [])
 
   useEffect(() => {
     if (active && !wasActive.current && result) {
       if (pointsEpoch.current !== resourceEpoch) {
         pointsEpoch.current = resourceEpoch
-        void perform(async () => {
+        setLoadingOptions(true)
+        void perform(async (id) => {
           const subject = filters.subjectId
           const fresh = subject ? await knowledge.list(subject) : []
           const appliedPoints = applied.subjectId && applied.subjectId !== subject
             ? await knowledge.list(applied.subjectId) : fresh
           activePointName.current = appliedPoints.find((point) => point.id === applied.knowledgeId)?.title ?? applied.knowledgeId
           const data = await knowledge.search(applied, page)
+          if (id !== requestId.current) return
           setPoints(fresh)
           closePreview()
           setChecked([])
           setFavoriteMessage('')
           setResult(data)
-        })
+        }).finally(() => setLoadingOptions(false))
       } else search(applied, page)
     }
     wasActive.current = active
@@ -99,34 +109,53 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
     })
   }
 
-  async function perform(task: () => Promise<void>) {
+  async function perform(task: (id: number) => Promise<void>) {
+    window.clearTimeout(timer.current)
+    const id = ++requestId.current
     setBusy(true)
     setError('')
-    try { await task() }
-    catch (err) { setError(describeError(err)) }
-    finally { setBusy(false) }
+    try { await task(id) }
+    catch (err) { if (id === requestId.current) setError(describeError(err)) }
+    finally { if (id === requestId.current) setBusy(false) }
   }
 
   function changeSubject(subjectId: string) {
+    setLoadingOptions(true)
     void perform(async () => {
       setPoints(subjectId ? await knowledge.list(subjectId) : [])
       setFilters((value) => ({ ...value, subjectId, knowledgeId: '' }))
-    })
+    }).finally(() => setLoadingOptions(false))
   }
 
   function search(active: SearchFilters, next: number) {
-    void perform(async () => {
+    closePreview()
+    setResult(null)
+    void perform(async (id) => {
       const data = await knowledge.search(active, next)
+      if (id !== requestId.current) return
       if (active.knowledgeId !== applied.knowledgeId) {
         activePointName.current = points.find((node) => node.id === active.knowledgeId)?.title ?? active.knowledgeId
       }
-      closePreview()
       setChecked([])
       setFavoriteMessage('')
       setApplied(active)
       setPage(next)
       setResult(data)
     })
+  }
+
+  function changeKeyword(change: Partial<SearchFilters>) {
+    const next = { ...filters, ...change }
+    setFilters(next)
+    window.clearTimeout(timer.current)
+    requestId.current++
+    closePreview()
+    setResult(null)
+    setPage(0)
+    setError('')
+    setBusy(true)
+    if (change.scope) search(next, 0)
+    else timer.current = window.setTimeout(() => search(next, 0), 250)
   }
 
   function clear() {
@@ -157,8 +186,14 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
         </select></label>
         <label className="check"><input type="checkbox" disabled={!filters.knowledgeId} checked={filters.descendants}
           onChange={(event) => setFilters({ ...filters, descendants: event.target.checked })} />包含下级知识点</label>
-        <label>题干关键词 <input aria-label="题干关键词" maxLength={120} value={filters.keyword}
-          onChange={(event) => setFilters({ ...filters, keyword: event.target.value })} /></label>
+      </fieldset>
+      <fieldset className="question-fields" disabled={loadingOptions}>
+        <label>搜索范围 <select aria-label="搜索范围" value={filters.scope}
+          onChange={(event) => changeKeyword({ scope: event.target.value as SearchFilters['scope'] })}>
+          {Object.entries(searchScopes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+        <label>关键词 <input aria-label={filters.scope === 'stem' ? '题干关键词' : '关键词'} maxLength={120} value={filters.keyword}
+          onChange={(event) => changeKeyword({ keyword: event.target.value })} /></label>
         <button className="primary" type="submit">搜索试题</button>
         <button type="button" onClick={clear}>清空条件</button>
       </fieldset>
@@ -175,7 +210,7 @@ export function SearchWorkspace({ seed, active, resourceEpoch, openQuestion, onA
       <h2>搜索结果</h2>
       <button type="button" disabled={busy || !checked.length} aria-haspopup="dialog"
         onClick={() => setBatch(checked.map((id) => ({ kind: 'question', id })))}>批量收藏已选试题（{checked.length}）</button>
-      <p className="applied-filters">已应用 {conditions.join(' · ') || '全部试题'} · {sortLabels[applied.sort]}{applied.descending ? '降序' : '升序'}</p>
+      <p className="applied-filters">已应用 {searchScopes[applied.scope]} · {conditions.join(' · ') || '全部试题'} · {sortLabels[applied.sort]}{applied.descending ? '降序' : '升序'}</p>
       <ul className="search-results">
         {result.hits.map((hit, index) => <li key={hit.id}>
           <button type="button" data-search-question-id={hit.id} disabled={busy} aria-pressed={selected?.id === hit.id} onClick={() => select(hit)}>

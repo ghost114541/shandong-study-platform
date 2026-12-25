@@ -460,3 +460,97 @@ fn time_queries(db: &Database, label: &str, query: &SearchQuery) {
         durations[29]
     );
 }
+
+#[test]
+fn c1c1_scope_and_plans() {
+    let (_temp, mut db) = database();
+    let mut body = content("答案专属");
+    body.stem = json!({"type":"doc","content":[{"type":"blockMath","attrs":{"latex":"x^2"}}]});
+    let id = db
+        .create_question_with_revision("a", "math", &body)
+        .unwrap();
+    db.save_question_metadata("a", Some(4), &["组合".into()])
+        .unwrap();
+    db.add_paper_occurrence("a", "p", Some("原卷"), "1")
+        .unwrap();
+    db.save_paper_metadata(
+        "p",
+        &PaperMetadata {
+            year: None,
+            region: None,
+            source: None,
+        },
+        &PaperMetadata {
+            year: Some(2022),
+            region: Some("山东".into()),
+            source: Some("省卷".into()),
+        },
+    )
+    .unwrap();
+    let mut q = SearchQuery {
+        keyword: Some("x^2".into()),
+        page_size: 25,
+        ..Default::default()
+    };
+    assert!(db.search_questions(&q).unwrap().hits.is_empty());
+    q.scope = Some(SearchScope::Stem);
+    assert_eq!(
+        db.search_questions(&q).unwrap().hits[0].current_revision_id,
+        id
+    );
+    let exact = |s: &str| Some(TextFilter::Exact(s.into()));
+    q = SearchQuery {
+        scope: Some(SearchScope::Answer),
+        keyword: Some("答案专属".into()),
+        page_size: 25,
+        year_from: Some(2022),
+        year_to: Some(2022),
+        region: exact("山东"),
+        source: exact("省卷"),
+        difficulty: Some(4),
+        tag: exact("组合"),
+        question_type: exact("解答题"),
+        review_status: Some(ReviewStatus::Unreviewed),
+        ..Default::default()
+    };
+    assert_eq!(
+        db.search_questions(&q).unwrap().hits[0].current_revision_id,
+        id
+    );
+    q.year_to = Some(2023);
+    q.year_from = Some(2023);
+    assert!(db.search_questions(&q).unwrap().hits.is_empty());
+    println!("T19 matched 2022 and rejected 2023 with all metadata filters");
+    for size in [2000, 10000] {
+        let tx = db.connection.transaction().unwrap();
+        tx.execute("WITH RECURSIVE n(i) AS (SELECT (SELECT count(*) FROM question) UNION ALL SELECT i+1 FROM n WHERE i<?1-1)
+            INSERT INTO question SELECT printf('p%05d',i),'math' FROM n", [size]).unwrap();
+        tx.execute("INSERT INTO question_revision(question_id,scope,content_version,content_json)
+            SELECT id,'user',1,?1 FROM question WHERE id NOT IN (SELECT question_id FROM question_revision)",
+            [content("答案").to_json().unwrap()]).unwrap();
+        tx.commit().unwrap();
+        assert_eq!(db.counts().unwrap().logical_questions, size);
+        for scope in ["stem", "answer", "analysis", "all"] {
+            for combined in [false, true] {
+                let mut query:SearchQuery=serde_json::from_value(json!({"scope":scope,"keyword":"多命中","page":0,"page_size":25,"descendants":false})).unwrap();
+                if combined {
+                    query.subject_id = Some("math".into());
+                    query.question_type = exact("解答题");
+                }
+                let (sql, values) = crate::db::search::search_plan(&query).unwrap();
+                let mut st = db
+                    .connection
+                    .prepare(&format!("EXPLAIN QUERY PLAN {sql}"))
+                    .unwrap();
+                let plan = st
+                    .query_map(rusqlite::params_from_iter(values), |r| {
+                        r.get::<_, String>(3)
+                    })
+                    .unwrap()
+                    .collect::<rusqlite::Result<Vec<_>>>()
+                    .unwrap();
+                println!("{size} {scope} combined={combined} {}", plan.join(" | "));
+            }
+        }
+    }
+}
