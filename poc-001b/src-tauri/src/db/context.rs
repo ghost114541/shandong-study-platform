@@ -31,7 +31,7 @@ fn text(v: &Value) -> String {
     }
     match v["type"].as_str() {
         Some("paragraph" | "hardBreak") => s.push('\n'),
-        Some("inlineMath" | "blockMath" | "image") => s.push('�'),
+        Some("inlineMath" | "blockMath" | "image") => s.push('\u{fffc}'),
         _ => {}
     }
     s
@@ -89,8 +89,22 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
         if map.len() != opts.len() {
             error("同一范围选项标签重复")
         }
+        // An empty label may introduce a formula, image or next-line option.
+        if opts
+            .iter()
+            .any(|(_, body)| body.is_empty() || body.contains('\u{fffc}'))
+        {
+            out.manual
+                .push(format!("{name} · 逐项核对换行、公式和图片选项"));
+        }
         if !prev.is_empty() && opts != prev {
-            if map == before && map.len() == opts.len() {
+            if map == before
+                && map.len() == opts.len()
+                && opts.len() == prev.len()
+                && opts
+                    .iter()
+                    .all(|(_, body)| !body.is_empty() && !body.contains('\u{fffc}'))
+            {
                 out.notes
                     .push(format!("{name} · 带标签整行移动，对应文字未变"))
             } else if map.keys().eq(before.keys()) {
@@ -105,12 +119,21 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
                 .push(format!("{name} · 原有选项全部消失或格式改变"));
         }
         let seven = kind.contains("七选五");
+        if seven && map.is_empty() && prev.is_empty() {
+            out.manual
+                .push(format!("{name} · 未识别七项候选，请对照原文"));
+        }
         if seven && map.len() != 7 && (!map.is_empty() || !prev.is_empty()) {
             error("七选五候选数量不为七")
         }
         let simple = pattern!(r"^[A-Z](?:[、,，/ \t\n]*[A-Z])*$").is_match(a);
         let numbered = pattern!(r"^(?:[①-⑳]\s*[A-Z][、,，\s]*)+$").is_match(a);
-        if (simple || numbered) && !map.is_empty() {
+        // Do not reinterpret a free-form acronym as a single-choice key.
+        let ambiguous_word = !seven
+            && !kind.contains("多选")
+            && a.len() > 1
+            && a.bytes().all(|x| x.is_ascii_uppercase());
+        if (simple || numbered) && !map.is_empty() && !ambiguous_word {
             let keys: Vec<_> = a.chars().filter(char::is_ascii_uppercase).collect();
             for k in &keys {
                 if !map.contains_key(&k.to_string()) {
@@ -177,8 +200,21 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
             out.manual.push(format!("{name} · 请逐空核对答案编号"))
         }
     }
+    if !old.is_null() {
+        for (field, label) in [("answer", "答案"), ("analysis", "解析")] {
+            if !old[field].is_null() && old[field] != node[field] {
+                out.risks
+                    .push(format!("{name} · {label}发生变化，请复核对应关系"));
+            }
+        }
+    }
     if !old.is_null() && node[key] != old[key] {
-        for ty in ["image", "table", "paragraph", "blockMath"] {
+        for (ty, label) in [
+            ("image", "图片"),
+            ("table", "表格"),
+            ("paragraph", "段落"),
+            ("blockMath", "独立公式"),
+        ] {
             let count = |v: &Value| {
                 children(&v[key]["content"])
                     .iter()
@@ -187,7 +223,7 @@ fn scope(out: &mut Findings, name: &str, kind: &str, node: &Value, old: &Value, 
             };
             if count(node) < count(old) {
                 out.risks
-                    .push(format!("{name} · {ty} 块减少，请对照材料、图表与跨页条件"))
+                    .push(format!("{name} · {label}减少，请对照材料、图表与跨页条件"))
             }
         }
         if opts == prev {
@@ -301,7 +337,12 @@ fn read_fixed(c: &Connection, store: &AttachmentStore, id: i64) -> Result<Value>
         return Err(fail("附件引用数量异常"));
     }
     for a in assets {
-        if !c.query_row("SELECT EXISTS(SELECT 1 FROM revision_attachment WHERE revision_id=? AND attachment_id=?)",rusqlite::params![id,a.id],|r|r.get::<_,bool>(0))?{return Err(fail("附件未绑定修订"))}
+        let linked: bool = c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM revision_attachment WHERE revision_id=? AND attachment_id=?)",
+            rusqlite::params![id,a.id],|r|r.get(0))?;
+        if !linked {
+            return Err(fail("附件未绑定修订"));
+        }
         store.verify_declaration(c, &a)?;
     }
     let parse = |s: &str| serde_json::from_str::<Value>(s).map_err(|_| fail("修订内容损坏"));

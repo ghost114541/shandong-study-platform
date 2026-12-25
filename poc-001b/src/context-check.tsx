@@ -148,6 +148,7 @@ export function ContextCheck({
     }
   }, [content, row])
   const [index, select] = useState(0)
+  const [expanded, expand] = useState(false)
   return (
     <>
       {failure && <p role="alert">固定引用或资源核验失败 · {failure}</p>}
@@ -159,7 +160,7 @@ export function ContextCheck({
         </details>
       )}
       {content && (
-        <details className="context-tools">
+        <details className="context-tools" onToggle={(e) => expand(e.currentTarget.open)}>
           <summary>材料清单与修订对照</summary>
           <p>
             逐段对照原卷或可靠底稿，补齐各页条件、图表与单位、前问结论。逐项核对选项、空号和参考答案。结构检查不代表审核通过。
@@ -179,19 +180,21 @@ export function ContextCheck({
               <small>按标题补写正文，用编辑器插入实际图表。开放题同步追加答案及评分依据标题。</small>
             </>
           )}
-          <div className="context-columns">
-            {row && (
+          {expanded && (
+            <div className="context-columns">
+              {row && (
+                <section>
+                  <b>编辑前 #{revision}</b>
+                  <Full q={row.content} />
+                </section>
+              )}
               <section>
-                <b>编辑前 #{revision}</b>
-                <Full q={row.content} />
+                <b>当前内容</b>
+                <Full q={content} />
               </section>
-            )}
-            <section>
-              <b>当前内容</b>
-              <Full q={content} />
-            </section>
-          </div>
-          {row?.previous && (
+            </div>
+          )}
+          {expanded && row?.previous && (
             <details>
               <summary>上一个基线版本</summary>
               <Full q={row.previous} />
@@ -218,7 +221,13 @@ export async function confirmContext(ids: number[], action: string): Promise<Pro
           onSubmit={(e) => {
             e.preventDefault()
             const reference = String(new FormData(e.currentTarget).get('reference')).trim()
-            if ([...reference].length >= 4) resolve({ nonce, reference })
+            const field = e.currentTarget.querySelector('input[name=reference]') as HTMLInputElement
+            if ([...reference].length < 4) {
+              field.setCustomValidity('请输入至少四个字符的有效依据及定位')
+              field.reportValidity()
+              return
+            }
+            resolve({ nonce, reference })
           }}
         >
           <h2>本次操作 · 核对固定内容</h2>
@@ -248,6 +257,7 @@ export async function confirmContext(ids: number[], action: string): Promise<Pro
             依据及定位（至少四字）
             <input
               name="reference"
+              onInput={(e) => e.currentTarget.setCustomValidity('')}
               required
               minLength={4}
               maxLength={300}
