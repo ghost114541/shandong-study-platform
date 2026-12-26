@@ -1,5 +1,13 @@
 # 缺口与优先级
 
+## FINAL-002-D.1-A · 设计已提交，待网页端独立验收
+
+**FINAL-002 整体 PARTIAL。** 网页端裁定 FINAL-002-D 审计任务 CONDITIONAL PASS，有条件关闭，仅覆盖已有 Schema 11 的 Windows 隔离合成库日常学习主链。以下决定优先于旧的待验收表述和 FINAL-008 移交建议。
+
+- **D-R01 · P1 OPEN**　首启创建 9，普通界面无 10→11 升级。核心功能退出门禁转 FINAL-002-D.1，不延期至 FINAL-008。[设计审计](FINAL-002_D1A_REPORT.md)仅提出方案，[审批项](FINAL-002_D1A_IMPLEMENTATION_PLAN.md)待裁定。[24 项计划](FINAL-002_D1A_TEST_PLAN.md)未执行，须实际生产修复及隔离客户端验收后再审关闭。
+- **D-R02、D-R03 · P2**　两项阅读提示问题转 FINAL-003 待实际复核，未启动该阶段。
+- FINAL-002-C、A4、F001-R05 原关闭决定不变。[P01–P08](FINAL-002_D_NEXT_STAGE_PLAN.md)持续登记，未经用户批准不得取消或修改原需求。历史 Rust 78/79 FAIL 不变。未进入 D.1-B。
+
 ## FINAL-002-D · 已提交开发侧审计，待网页端独立验收
 
 **网页端正式决定**　FINAL-002-C.2 独立验收 CONDITIONAL PASS。C0-01 至 C0-05 在本阶段定义范围内有条件关闭，A4 / F001-R05 有条件关闭，FINAL-002-C 整体 CONDITIONAL PASS，结束专项建设。C1C1-R03 回归覆盖关闭。未发现新增 P0/P1 生产缺陷。C1C-R02 跨页表格未重复表头转 FINAL-003。C1C-R01 恢复后的备份状态提示、C1C1-R01 复杂内容及大规模检索性能、C1C1-R02 过期查询后端资源占用转 FINAL-005，四项均为 P2。
