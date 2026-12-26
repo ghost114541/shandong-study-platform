@@ -1,0 +1,8 @@
+Compiling shandong-poc-001b v0.2.1 (<base>\final002\poc-001b\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.32s
+     Running unittests src\lib.rs (src-tauri\target\debug\build\shandong-poc-001b/ee1af0cff251f087\out\shandong_poc_001b-ee1af0cff251f087.exe)
+
+running 1 test
+test db::context::expiry_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 84 filtered out; finished in 0.00s

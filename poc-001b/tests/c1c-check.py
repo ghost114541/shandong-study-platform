@@ -65,6 +65,10 @@ allow={
     'backed':{'backup_record':1},
     'restored':{'backup_record':1},
 }
+if 'full' in load('book'):
+    allow['personal'].update(composition=4,composition_item=30)
+    assert load('installed')==load('read-only')
+    assert load('personal')==load('printed')
 for start,end in [('empty','installed'),('installed','personal'),('personal','upgraded'),('upgraded','backed'),('upgraded','restored')]:
     a,b=load(start),load(end)
     assert set(a)<=set(b)

@@ -1,0 +1,22 @@
+full-answers 8 '案\n10 L\n第17题解析\n先算排出 8 L，再从初始水量中减去。\n'
+full-paper 4 '无进水。\n第2页：以 2 L/min 排水 4 min，还剩多少？\n'
+legacy-answers 1 '案 · 暂无答案\n第2题解析 · 暂无解析\nx2\nx2\nx2\nx2\n'
+legacy-paper 1 '中文 ABC 123\n中文 ABC 123\nx2\nx2\nx2\nx2\n'
+legal-answers 5 '第12题参考答案\n可从声音或色彩切入。\n第12题解析 · 暂无解析\n'
+legal-paper 4 '是①___。\n第 12 题 · 数学\n用一句话描写清晨。形式自定。\n'
+long-answers 4 '答案\n10 L\n第2题解析\n先算排出 8 L，再从初始水量中减去。\n'
+long-paper 3 '留单位。\n第2页：以 2 L/min 排水 4 min，还剩多少？\n'
+mixed-answers 2 '4题（2）参考答案\n12 米\n第4题（2）解析\n速度乘以新增时间。\n'
+mixed-paper 1 '增路程是多少？\nx2\nx2\nx2\nx2\nf(x) = 2x + 3\n'
+original-answers 1 '· 暂无答案\n第2题解析 · 暂无解析\nf(x) = 2x + 3\n'
+original-paper 1 '· 物理（0 分）\n观察记录是否完整？\nf(x) = 2x + 3\n'
+public-answers 1 '三，求直径。\n第1题参考答案\n直径为六。\n第1题解析 · 暂无解析\n'
+public-paper 1 ' 无计分练习\n试题\n第 1 题 · 数学\n已知圆半径为三，求直径。\n'
+restart-answers 8 '案\n10 L\n第17题解析\n先算排出 8 L，再从初始水量中减去。\n'
+restart-paper 4 '无进水。\n第2页：以 2 L/min 排水 4 min，还剩多少？\n'
+single-answers 1 '1题（2）参考答案\n12 米\n第1题（2）解析\n速度乘以新增时间。\n'
+single-paper 1 '求速度大小。\n第1题（2）分值未知\n再走 3 秒，新增路程是多少？\n'
+seed 117 3
+before 121 3
+print-before 368 8
+Verified 18 PDFs 51 pages

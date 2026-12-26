@@ -56,6 +56,20 @@ export async function run({
   await install('first')
   const initial = await snapshot('initial')
   await expect('stem', '蓝漆', [])
+  if(process.argv.includes('--c2')){
+    const get=questionId=>call('current_exact_revision',{questionId})
+    const a=await get('C10'), b=await get('C11')
+    const expected=b.content.attachments[0]
+    const wrong=await invoke('read_attachment',{attachmentId:a.content.attachments[0].id,expected})
+    assert.match(JSON.stringify(wrong.error),/不一致/)
+    const content=structuredClone(a.content)
+    content.attachments=[expected]
+    const rejected=await invoke('save_exact_question',{questionId:'C10',expectedCurrent:a.id,contentJson:JSON.stringify(content)})
+    assert.ok(rejected.error)
+    assert.deepEqual(await get('C10'),a)
+    save('wrong-attachment',{read:wrong.error,save:rejected.error})
+    console.log('C2 wrong image declaration rejected',wrong.error.kind,rejected.error.kind)
+  }
   const previous = await expect('stem', '电压/V', ['C10'])
   await expect('answer', A, ['C06', 'long'])
   assert.deepEqual(await snapshot('initial-end'), initial)
@@ -246,6 +260,7 @@ export async function run({
   console.log('T22 rejected draft scope, overlength, control character; blank equals legacy')
   console.log('search assertions OK', results.length)
   save('queries', results)
+  const cross = process.argv.includes('--c2') && await (await import('./c2.mjs')).union(search,save)
   await click('试题检索')
   const field = '.search-filters input[maxlength]',
     select = '[aria-label=搜索范围]'
@@ -312,6 +327,7 @@ export async function run({
     assert.deepEqual(actual, r)
     replay.push({ query, r: actual })
   }
+  if(cross) assert.deepEqual(await (await import('./c2.mjs')).union(search,(_,v)=>save('union-restored',v)),cross)
   save('replay', replay)
   assert.deepEqual(await snapshot('restored-end'), restored)
   console.log('T24 T25 replay', replay.length, 'integrity FK 57 tables and resources OK')

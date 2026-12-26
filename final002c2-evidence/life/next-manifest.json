@@ -1,0 +1,80 @@
+{
+  "format": "shandong-study-resource-pack",
+  "protocol_version": 2,
+  "pack_id": "c1c",
+  "pack_version": "1.1.0",
+  "display_name": "C1C \u5408\u6210\u4e5d\u79d1",
+  "source": "Original synthetic",
+  "min_app_version": "0.2.1",
+  "db_schema": 10,
+  "content_version": 3,
+  "counts": {
+    "knowledge": 0,
+    "questions": 32,
+    "papers": 2,
+    "images": 3,
+    "pdfs": 2
+  },
+  "license_manifest": "LICENSES/rights-and-attribution.json",
+  "files": [
+    {
+      "path": "LICENSES/rights-and-attribution.json",
+      "sha256": "69285ef4a9bee20f51d6e5a9bfed8fb840153eb2d8133da2c1d191ab6ec2673c",
+      "bytes": 194,
+      "role": "rights"
+    },
+    {
+      "path": "attachments/415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f.png",
+      "sha256": "415b22935d80b232c8b47c367ae23a252eb41adf841d0866114ee9de45a79d8f",
+      "bytes": 2824,
+      "role": "image"
+    },
+    {
+      "path": "attachments/d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7.png",
+      "sha256": "d2887ce5d0761971e1235ab9ad7bc202487ab9712a7c99c2db901702ffeca1d7",
+      "bytes": 1864,
+      "role": "image"
+    },
+    {
+      "path": "attachments/ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243.png",
+      "sha256": "ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243",
+      "bytes": 4272,
+      "role": "image"
+    },
+    {
+      "path": "data/knowledge.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "role": "knowledge"
+    },
+    {
+      "path": "data/papers.jsonl",
+      "sha256": "7a0cb54dfa92ce93817374564183f442ae6b60a0731be7ce648cdfc70411ac1a",
+      "bytes": 936,
+      "role": "papers"
+    },
+    {
+      "path": "data/questions.jsonl",
+      "sha256": "1e759fa6d5b64287bb153a67faba70ebfa10face32cc8df173682dd0a3656292",
+      "bytes": 50520,
+      "role": "questions"
+    },
+    {
+      "path": "paper-pdfs/058eeb96dc7885132def27ee93582b459cbe283ef2dd0716b4567c0b5fc53737.pdf",
+      "sha256": "058eeb96dc7885132def27ee93582b459cbe283ef2dd0716b4567c0b5fc53737",
+      "bytes": 1220,
+      "role": "pdf"
+    },
+    {
+      "path": "paper-pdfs/bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132.pdf",
+      "sha256": "bbe757a55b5812ea07d5dc1a771f7d59876555abb97cd4f3089f3f1d75a1b132",
+      "bytes": 2794,
+      "role": "pdf"
+    }
+  ],
+  "exact": {
+    "units_per_point": 100,
+    "historical_policy": "excluded",
+    "upgrades_from": "1.0.0"
+  }
+}

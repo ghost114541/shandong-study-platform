@@ -3,7 +3,8 @@ from pathlib import Path
 import pymupdf as pdf
 from PIL import Image
 root=Path(sys.argv[1])
-c1c=sys.argv[2:]==['--c1c']
+c2=sys.argv[2:]==['--c2']
+c1c=c2 or sys.argv[2:]==['--c1c']
 def read(name):return json.loads((root/(name+'.json')).read_text('utf8'))
 def sha(b):return hashlib.sha256(b).hexdigest()
 def norm(t):return re.sub(r'\s','',t)
@@ -62,9 +63,10 @@ def expected(name,mode):
     result+=words(x['context'])+label+'参考答案'+(words(x['main']) or '·暂无答案')
     result+=label+'解析'+(words(x['analysis']) or '·暂无解析')
  return norm(result)
-assert len(out)==(6 if c1c else 18)
+assert len(out)==(16 if c2 else 6 if c1c else 18)
 for k,data in out.items():
  name,mode=k.split('-')
+ if c2:name=name.removeprefix('pre')
  actual=visible(k)
  for f in {'fixed':['f(x)=2x+3'],'scored':['f(x)=2x+3'],'full':['f(x)=2x+3','CaCO\u200b+2HCl→?3'],'original':['f(x)=2x+3'],'mixed':['x2']*4+['f(x)=2x+3'],'legacy':['x2']*4,'legal':['1+2','2+2']}.get('full' if name=='restart' else name,[]):
   assert f in actual,(k,f)
@@ -76,6 +78,18 @@ for k,data in out.items():
  if mode=='paper':assert '参考答案' not in actual and '解析' not in actual
  data['orderedText']=sha(actual.encode())
  assert '公共更新后求面积' not in actual and '个人更新后求立方' not in actual
+if c2:
+ for key in ('full','fixed','scored','mixed'):
+  for mode in ('paper','answers'):
+   k=key+'-'+mode
+   a,b=out[k],out['pre'+k]
+   assert a['checks']==b['checks'] and a['orderedText']==b['orderedText'],k
+   assert (pages/(k+'.txt')).read_bytes()==(pages/('pre'+k+'.txt')).read_bytes()
+   with pdf.open(root/(k+'.pdf')) as x,pdf.open(root/('pre'+k+'.pdf')) as y:
+    a['metadataDiff']={f:[y.metadata[f],v] for f,v in x.metadata.items() if y.metadata[f]!=v}
+   if key=='full':
+    source=Path(__file__).resolve().parents[1]/'output/final002c0'
+    assert [v for page in a['checks'] for v in page['images']]==[hashlib.md5(Image.open(source/(f+'.png')).convert('RGB').tobytes()).hexdigest() for f in ('C10','C11','C14')]
 if c1c:
  source=Path(__file__).resolve().parents[1]/'output/final002c0/C10.png'
  for mode in ('paper','answers'):

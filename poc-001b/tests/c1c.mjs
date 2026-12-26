@@ -33,8 +33,9 @@ export async function run({
   screen,
   click,
   visible,
-  seed,
+  seed, check, input, evaluate,
 }) {
+  const c2 = process.argv.includes('--c2')
   const path = (n) => join(outputDir, n)
   const write = (n, v) => writeFileSync(path(n + '.json'), JSON.stringify(v, null, 2))
   const read = (revisionId) => call('read_exact_revision', { revisionId })
@@ -234,6 +235,44 @@ export async function run({
     nonce: (await call('context_snapshot', { ids, action })).nonce,
     reference: 'Synthetic C1C controls only',
   })
+  let user
+  async function revise(){
+  return await call('save_exact_question', {
+    questionId: 'C01',
+    expectedCurrent: old.C01.id,
+    contentJson: JSON.stringify({ ...old.C01.content, stem: doc('C1C-PRIVATE-square') }),
+  })
+  }
+  if(c2){
+    await check('!!document.querySelector("[aria-label=题干关键词]:enabled")')
+    await input('[aria-label=搜索范围]','answer')
+    await input('.search-filters input[maxlength]','渡口停用，长凳仍能帮人。')
+    await visible('【答案】渡口停用，长凳仍能帮人。')
+    await press('[data-search-question-id=C06]')
+    await visible('修订 #'+old.C06.id)
+    await click('展开答案')
+    await check('document.querySelector("#search-preview-answer")?.innerText.includes("渡口停用")')
+    await shot('parts','#search-preview-answer')
+    await click('关闭预览')
+    await input('[aria-label=搜索范围]','stem')
+    await input('.search-filters input[maxlength]', '求 5 的平方')
+    await visible('求 5 的平方')
+    await press('[data-search-question-id=C01]')
+    await visible('修订 #'+old.C01.id)
+    await click('展开答案')
+    await check('document.querySelector("#search-preview-answer")?.innerText.includes("B")')
+    await shot('hit','#search-preview-answer')
+    await click('打开完整试题')
+    await click('阅读当前修订')
+    await visible('修订 #'+old.C01.id)
+    await visible('五乘五等于二十五')
+    await shot('detail','[aria-label=试题修订阅读] article')
+    await click('试题检索')
+    await check('!!document.querySelector("[data-search-question-id=C01]")')
+    assert.deepEqual(await snap('read-only'),json(path('installed.json')))
+    user=await revise()
+    console.log('C2 hit, preview, answer, full analysis, return, personal',old.C01.id,user.id)
+  }
   const target = { kind: 'question', id: 'C01' }
   await call('change_favorite_collection', { command: { action: 'create', name: 'C1C-PRIVATE-folder' } })
   const collection = (await call('favorite_collections')).find((x) => x.name === 'C1C-PRIVATE-folder').id
@@ -305,11 +344,7 @@ export async function run({
   ])
   const mixed = await make('混合修订', [...legacy, old.C04.id, old.C05.id], 'custom')
   const scored = await make('固定原卷分值', [old.C04.id, old.Z.id], 'original')
-  const user = await call('save_exact_question', {
-    questionId: 'C01',
-    expectedCurrent: pin,
-    contentJson: JSON.stringify({ ...old.C01.content, stem: doc('C1C-PRIVATE-square') }),
-  })
+  if(!c2) user=await revise()
   await call('record_revision_review', {
     revisionId: user.id,
     input: {
@@ -328,13 +363,33 @@ export async function run({
     payload: { content: { ...old.C10.content, analysis: doc('C1C-PRIVATE-draft') } },
   }
   assert.equal(await call('put_draft', { draft }), true)
-  const personal = await snap('personal')
+
   const [beforeDraft] = await call('list_drafts')
   assert.equal(beforeDraft.conflict, false)
-  write('book', { fixed, mixed, scored })
+  const books={fixed,mixed,scored}
+  if(c2) books.full=await make('综合练习',Object.keys(old).filter(k=>/^C/.test(k)).map(k=>old[k].id))
+  write('book', books)
+  const personal = await snap('personal')
+  if(c2){
+    await publish('pre')
+    assert.deepEqual(await snap('printed'),personal)
+  }
   await click('知识库')
   await press('[data-knowledge-id="c1c-point"]')
   await visible('固定例题')
+  if(c2){
+    const sel='.lessons article aside [data-question-version] > details:nth-of-type(2) > summary'
+    await shot('anchor','.lessons article aside')
+    const anchor=await evaluate('document.querySelector(".lessons article aside").innerText')
+    await press(sel)
+    await visible('C1C-PRIVATE-square')
+    await shot('current','.lessons article aside details[open] [data-question-version]')
+    await press(sel)
+    await check('!document.querySelector(".lessons article aside details[open]")')
+    await visible('求 5 的平方')
+    assert.equal(await evaluate('document.querySelector(".lessons article aside").innerText'),anchor)
+    console.log('C2 returned to same fixed example')
+  }
   await shot('knowledge', '.lessons article aside')
   await click('试题检索')
   const reject = async (n, re, baseline = personal) => {
@@ -377,7 +432,7 @@ export async function run({
     }
     const lessonRead = await L('read', lesson)
     assert.deepEqual(lessonRead.body, body)
-    for (const pair of [fixed, mixed, scored])
+    for (const pair of Object.values(books))
       assert.deepEqual(await call('preview_composition', { id: pair.paper.id }), pair)
     const search = async (keyword) =>
       (
@@ -472,7 +527,9 @@ export async function run({
     assert.equal(sha256(out), sha256(archive(n)))
     console.log('identical re-export', n, sha256(out))
   }
-  for (const [n, p] of Object.entries({ fixed, mixed, scored })) {
+  await publish('')
+  async function publish(prefix){
+  for (const [n, p] of Object.entries(books)) {
     const {
       identity,
       paper: { id, exact_mode: mode, total_units, entries },
@@ -485,11 +542,16 @@ export async function run({
       entries.map((e) => e.revision_id),
       'pair/' + id + '/' + identity,
     )
+    if(c2 && prefix && n==='mixed'){
+      await (await import('./c2.mjs')).conflict(join(await root(),'pdf'),{identity,id,scoring,confirmed:true,confirmation},invoke)
+      Object.assign(confirmation,await proof(entries.map(e=>e.revision_id),'pair/'+id+'/'+identity))
+    }
     const pair = await call('export_composition', { identity, id, scoring, confirmed: true, confirmation })
     for (const k of ['paper', 'answers']) {
-      copyFileSync(pair[k], path(n + '-' + k + '.pdf'))
+      copyFileSync(pair[k], path(prefix + n + '-' + k + '.pdf'))
       console.log(n, k, sha256(pair[k]))
     }
+  }
   }
   assert.deepEqual(await snap('final'), restored)
   python('preserve')

@@ -1,0 +1,25 @@
+client 8d5b225b9628fd83dadfe0769f3e4a641fb346370830d729d408d3eb8bb789f5
+dialog preview_restore 选择知卷备份
+dialog select_resource_pack 选择本地知卷资源包
+first d9368c09ec12abefaf0e67a035d75433cdb9d0996e978a005eda35c86653e6c5
+C2 wrong image declaration rejected invalid_content invalid_content
+dialog select_resource_pack 选择本地知卷资源包
+next 049d68ef0c58ad8e402cd3fad7dcbf6b58be608edfc566f3cd23dc9fb4a2a277
+T14 T15 live upgrade OK
+C1C input 81174918f63faa9801be709a2267e284a48352e6601ed43d6946ca66913c06c7
+dialog preview_restore 选择知卷备份
+T22 rejected draft scope, overlength, control character; blank equals legacy
+search assertions OK 74
+C2 union 20
+T21 UI page 2 to page 1 OK
+8968 answer
+9612 stem
+10694 late
+11544 error
+12202 all
+T23 delayed response ignored, error recovery OK
+dialog create_backup 保存知卷完整备份
+backup 3a2d2612d3c6d6eb655084a6857adb6878bd7c65708830090fc0154ed80afddd
+dialog preview_restore 选择知卷备份
+C2 union 20
+T24 T25 replay 78 integrity FK 57 tables and resources OK

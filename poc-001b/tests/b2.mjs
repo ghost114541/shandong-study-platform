@@ -322,7 +322,7 @@ try {
     assert.equal(sha256(executable), hash)
   } else if (process.argv[7] === '--c1c') {
     const { run } = await import('./c1c.mjs')
-    await run({call, invoke, chooseFile, root, inventory, restore, outputDir:resolve(outputDir), sha256, L, press, shot, screen, click, visible, seed})
+    await run({call, invoke, chooseFile, root, inventory, restore, outputDir:resolve(outputDir), sha256, L, press, shot, screen, click, visible, seed, check, input, evaluate})
     assert.equal(sha256(executable), hash)
   } else {
     await restore(seed)

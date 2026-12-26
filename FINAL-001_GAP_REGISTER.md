@@ -1,5 +1,9 @@
 # 缺口与优先级
 
+## FINAL-002-C.2 · 开发侧完成，待网页端独立验收
+
+C.1-C.1 独立 CONDITIONAL PASS，指定实施范围关闭，C0-04 转回归。本轮 [40 项矩阵](FINAL-002_C2_REGRESSION_MATRIX.md)在隔离合成范围通过。[报告](FINAL-002_C2_REPORT.md)和[退出门禁](FINAL-002_C2_EXIT_GATE.md)建议网页端有条件关闭，复杂试题整体及 A4 / F001-R05 当前仍开放。C1C1-R03 样本回归通过。C1C-R02 P2 转 FINAL-003，C1C1-R01、R02 与 C1C-R01 P2 留 FINAL-005。历史 Rust 78/79 FAIL 保持。未进入 D 或 FINAL-003。
+
 ## FINAL-002-C.1-C.1 · 等待网页端独立验收
 
 C.1-C 独立 CONDITIONAL PASS，指定范围关闭。C1C-R01（P2）备份提示转 FINAL-005，C1C-R02（P2）实验表格跨页转 C.2。
