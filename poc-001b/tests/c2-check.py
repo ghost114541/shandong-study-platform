@@ -38,7 +38,7 @@ life=root/'life'
 for p in life.glob('pre*.pdf'):
     a,b=[re.sub(rb"/(CreationDate|ModDate) \(D:\d{14}",rb"/\1 (D:",f.read_bytes()) for f in (p,life/p.name[3:])]
     assert a==b,p
-for d,num in [('life',16),('print',18)]:
+for d,num in ([('life',16)] if sys.argv[2:]==['--daily'] else [('life',16),('print',18)]):
     pdf=read(d,'pdf')
     assert len(pdf)==num
     for name,row in pdf.items():

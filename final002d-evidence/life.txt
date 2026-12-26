@@ -1,0 +1,174 @@
+client 796b9e2d4a3c2a764980be2bd88ad38ccac604dc8a08f3c62d2de6fa44ee7e2e
+dialog preview_restore 选择知卷备份
+dialog import_paper_pdf 导入试卷 PDF
+dialog create_exact_resource_pack 保存知卷精确资源包
+first f90ff1914396ca5aeb1ed7440abc522aae58886265e35b8eac3fb1067f293161
+dialog create_exact_resource_pack 保存知卷精确资源包
+next b9272be08c979d85f70df2a7bf1f4b6bf0cec2ac240cef11fe661422093e3f33
+dialog create_exact_resource_pack 保存知卷精确资源包
+same 1f8e744aaf9fc2ddfe61dc6e5fb562f3281eb22ecf7647ab47065900a0995eb4
+dialog create_exact_resource_pack 保存知卷精确资源包
+badbase 95e0272df0516bd922ac80a2c5eb975fc638b07f838b69adf1e92e240dcc4cc2
+dialog create_exact_resource_pack 保存知卷精确资源包
+other 57aba8b5ad6952942969bcca6f2723adc71eb34f8d3e0ab669e0331a76885deb
+dialog create_exact_resource_pack 保存知卷精确资源包
+clash 734e8275a8b895f556956c799249d4c81a76e96a8cbfb0b325e0ca330480fcf5
+first verified members 10
+next verified members 10
+dialog preview_restore 选择知卷备份
+inventory empty integrity ok, FK empty, sequences checked
+empty 0 revisions 0 files 8ec238c85e7831c0b11099a136ed8acb802c51d04ca0a03b86dc41b19c085dd7
+dialog select_resource_pack 选择本地知卷资源包
+11958 first
+inventory installed integrity ok, FK empty, sequences checked
+installed 32 revisions 5 files b85563b8f1bcfad89238e5d976022de628dd6ce3f9c131381e45800e081a296b
+verified first
+13241 parts
+14341 hit
+15184 detail
+inventory read-only integrity ok, FK empty, sequences checked
+read-only 32 revisions 5 files b85563b8f1bcfad89238e5d976022de628dd6ce3f9c131381e45800e081a296b
+C2 hit, preview, answer, full analysis, return, personal 1 33
+inventory personal integrity ok, FK empty, sequences checked
+personal 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+fixed paper 9bcec3f6e4a5bf0e36e2891d6e1b435e9e127f1477bc3b053767de2a107fae92
+fixed answers 03edb67ad4e922aa4f49438f1f8c638a1ebe8e9ee4f40854e31929fecd29ad65
+C2 destination collision refused, empty target preserved
+mixed paper 1a84c6b2aefdc1d396ac0416f672a4be4e03b398ff9707f0f0c2e54e6fb540c9
+mixed answers 7c80492c7ec96a321980d68ada7a897e30d3557923482bd65f152cc4f5e02d72
+scored paper b182b0c66364f61880f844e578ab85e2e8bc457687cc61324409209ec552c1cb
+scored answers 0d02bc0cbd7535f4d4cea79d741b2b680eef00e3a92c4c4dc2117dbea59b60ba
+full paper 0ad020e41216a324191b9dc97208307c26d2dd171b67801eae913b277e6864c3
+full answers 7ffa4b8bf143e7b1c9138d24f14d250782681e7aff1f34e17eb6e3daab89dcd3
+inventory printed integrity ok, FK empty, sequences checked
+printed 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+21943 anchor
+22610 current
+C2 returned to same fixed example
+23050 knowledge
+inventory before-same integrity ok, FK empty, sequences checked
+before-same 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+dialog select_resource_pack 选择本地知卷资源包
+preflight same 同一资源包版本已经安装，但所选归档的字节不同。 false
+inventory after-same integrity ok, FK empty, sequences checked
+after-same 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+inventory before-badbase integrity ok, FK empty, sequences checked
+before-badbase 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+dialog select_resource_pack 选择本地知卷资源包
+preflight badbase 精确公共资源包声明的前一版本与已安装版本不一致。 false
+inventory after-badbase integrity ok, FK empty, sequences checked
+after-badbase 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+inventory before-clash integrity ok, FK empty, sequences checked
+before-clash 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+dialog select_resource_pack 选择本地知卷资源包
+preflight clash 试题 C01 的公共修订标识已绑定其他内容。 false
+inventory after-clash integrity ok, FK empty, sequences checked
+after-clash 35 revisions 5 files 9f862844d621d8f25bb7fc0b2969b51ebb1b2017f8f07b332d8d42e5f9a932af
+dialog select_resource_pack 选择本地知卷资源包
+27301 next
+inventory upgraded integrity ok, FK empty, sequences checked
+upgraded 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+verified update
+after-update fixed pairs, draft conflict, 64 revision comparisons, sources, search {
+  '蓝漆': [ 'C06' ],
+  'C1C-PRIVATE-square': [ 'C01' ],
+  '出水阀关闭': [ 'tank' ],
+  '电压 U': [ 'C10' ],
+  '渡口停用，长凳仍能帮人。': [],
+  '等车的孩子点明了新用途。': []
+}
+inventory checked integrity ok, FK empty, sequences checked
+checked 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+inventory before-next integrity ok, FK empty, sequences checked
+before-next 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+dialog select_resource_pack 选择本地知卷资源包
+preflight next  true
+inventory after-next integrity ok, FK empty, sequences checked
+after-next 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+inventory before-first integrity ok, FK empty, sequences checked
+before-first 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+dialog select_resource_pack 选择本地知卷资源包
+preflight first 所选资源包版本低于当前已安装版本，无法降级。 false
+inventory after-first integrity ok, FK empty, sequences checked
+after-first 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+inventory before-other integrity ok, FK empty, sequences checked
+before-other 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+dialog select_resource_pack 选择本地知卷资源包
+preflight other 试题 C01 已属于个人、内置数据或另一个资源包。 false
+inventory after-other integrity ok, FK empty, sequences checked
+after-other 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+inventory before-digest integrity ok, FK empty, sequences checked
+before-digest 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+dialog select_resource_pack 选择本地知卷资源包
+preflight digest 文件 data/questions.jsonl 的字节数或 SHA-256 不匹配。 undefined
+inventory after-digest integrity ok, FK empty, sequences checked
+after-digest 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+inventory before-missing integrity ok, FK empty, sequences checked
+before-missing 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+dialog select_resource_pack 选择本地知卷资源包
+preflight missing ZIP 文件与 Manifest 清单数量不一致或有重复路径。 undefined
+inventory after-missing integrity ok, FK empty, sequences checked
+after-missing 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+inventory before-source integrity ok, FK empty, sequences checked
+before-source 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+dialog select_resource_pack 选择本地知卷资源包
+preflight source 精确资源包的不可变分值来源与原卷及区域声明不一致。 undefined
+inventory after-source integrity ok, FK empty, sequences checked
+after-source 40 revisions 6 files b0835fce5598e448f6e85c7d1b22cdb0762762a91b1f2c2543cda14cafd6cdcc
+dialog create_backup 保存知卷完整备份
+backup 47f0a05106719abef68bb89860a13d6495f7b22625a5a1341c6b1f1f468b5ff1
+inventory backed integrity ok, FK empty, sequences checked
+backed [Object: null prototype] {
+  id: 'backup-VDWLyx',
+  verified: 1,
+  archive_sha256: '47f0a05106719abef68bb89860a13d6495f7b22625a5a1341c6b1f1f468b5ff1',
+  error: null
+}
+backed 40 revisions 6 files 2121778cb16501883e783cb0a518a7430fba46a2dd2fed5a1077d7d246b8c5b1
+dialog preview_restore 选择知卷备份
+independent directory verified
+inventory restored integrity ok, FK empty, sequences checked
+restored [Object: null prototype] {
+  id: 'backup-VDWLyx',
+  verified: 0,
+  archive_sha256: null,
+  error: '备份中断，未完成验证。'
+}
+restored 40 revisions 6 files aa199212eac457fb807ede587ee80f4a40b82ffa0a5cd08bd2f5e8a1fb1b6ab9
+after-restore fixed pairs, draft conflict, 64 revision comparisons, sources, search {
+  '蓝漆': [ 'C06' ],
+  'C1C-PRIVATE-square': [ 'C01' ],
+  '出水阀关闭': [ 'tank' ],
+  '电压 U': [ 'C10' ],
+  '渡口停用，长凳仍能帮人。': [],
+  '等车的孩子点明了新用途。': []
+}
+37853 restored-lesson
+dialog reexport_exact_resource_pack 保存知卷精确资源包
+identical re-export first f90ff1914396ca5aeb1ed7440abc522aae58886265e35b8eac3fb1067f293161
+dialog reexport_exact_resource_pack 保存知卷精确资源包
+identical re-export next b9272be08c979d85f70df2a7bf1f4b6bf0cec2ac240cef11fe661422093e3f33
+fixed paper 1a52032b506abef80f0bd3d63f848b24a19e12284d312449738142b144996892
+fixed answers a444de3de3eefa9d41da7dbb4d1b138ddb1161facaf987024f98df8fc4e409b6
+mixed paper c8268bde8db06b7250a3e9e424ecf83d3827e67e11337f012f528c563dc26426
+mixed answers f7bffa4986888e965d0f414ea7c25477c00aba25578e7199a3147650707067fe
+scored paper 15ec6e834fc967569ce160100914952524c8734d5a5c1e3352bbc9cb2832a371
+scored answers 399f00f214ff64203ae4df21004fb6573535db041aaf793b714324064f605471
+full paper f823fd21019e537c0a369eff52e7a4827afdb8acae4eff89ce09f930f4212f1f
+full answers 0a719d8457309c1e035aff887ac13d7ffc3e3281bdb3e6be75063763d78b08ba
+inventory final integrity ok, FK empty, sequences checked
+final [Object: null prototype] {
+  id: 'backup-VDWLyx',
+  verified: 0,
+  archive_sha256: null,
+  error: '备份中断，未完成验证。'
+}
+final 40 revisions 6 files aa199212eac457fb807ede587ee80f4a40b82ffa0a5cd08bd2f5e8a1fb1b6ab9
+empty installed allowed additions only {'question': 32, 'question_part': 20, 'paper': 2, 'question_occurrence': 3, 'question_revision': 32, 'sqlite_sequence': 1, 'revision_search_text': 32, 'attachment': 3, 'revision_attachment': 7, 'paper_file': 2, 'paper_region': 3, 'pack_identity': 1, 'pack_operation': 1, 'pack_version': 1, 'pack_file': 9, 'pack_operation_blob': 5, 'pack_question_owner': 32, 'pack_paper_owner': 2, 'pack_question_version': 32, 'pack_paper_version': 2, 'pack_paper_file': 2, 'pack_paper_occurrence': 3}
+installed personal allowed additions only {'knowledge_point': 1, 'question': 2, 'question_revision': 3, 'sqlite_sequence': 2, 'verification_record': 1, 'composition': 4, 'composition_item': 30, 'question_knowledge': 1, 'revision_search_text': 3, 'favorite_collection': 1, 'favorite_target': 1, 'favorite_member': 1, 'edit_draft': 1, 'draft_attachment': 1, 'lesson': 1, 'lesson_revision': 1, 'lesson_seal': 1, 'lesson_head': 1, 'lesson_choice': 1, 'lesson_example': 1, 'lesson_draft': 1}
+personal upgraded allowed additions only {'question_occurrence': 1, 'question_revision': 5, 'revision_search_text': 5, 'revision_attachment': 1, 'paper_file': 1, 'paper_region': 1, 'pack_operation': 1, 'pack_version': 1, 'pack_file': 9, 'pack_operation_blob': 5, 'pack_question_version': 32, 'pack_paper_version': 2, 'pack_paper_file': 2, 'pack_paper_occurrence': 3}
+upgraded backed allowed additions only {'backup_record': 1}
+upgraded restored allowed additions only {'backup_record': 1}
+Verified all preservation transitions
+Verified
+exit=0

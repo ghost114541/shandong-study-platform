@@ -1,0 +1,38 @@
+empty installed allowed additions only {'question': 32, 'question_part': 20, 'paper': 2, 'question_occurrence': 3, 'question_revision': 32, 'sqlite_sequence': 1, 'revision_search_text': 32, 'attachment': 3, 'revision_attachment': 7, 'paper_file': 2, 'paper_region': 3, 'pack_identity': 1, 'pack_operation': 1, 'pack_version': 1, 'pack_file': 9, 'pack_operation_blob': 5, 'pack_question_owner': 32, 'pack_paper_owner': 2, 'pack_question_version': 32, 'pack_paper_version': 2, 'pack_paper_file': 2, 'pack_paper_occurrence': 3}
+installed personal allowed additions only {'knowledge_point': 1, 'question': 2, 'question_revision': 3, 'sqlite_sequence': 2, 'verification_record': 1, 'composition': 4, 'composition_item': 30, 'question_knowledge': 1, 'revision_search_text': 3, 'favorite_collection': 1, 'favorite_target': 1, 'favorite_member': 1, 'edit_draft': 1, 'draft_attachment': 1, 'lesson': 1, 'lesson_revision': 1, 'lesson_seal': 1, 'lesson_head': 1, 'lesson_choice': 1, 'lesson_example': 1, 'lesson_draft': 1}
+personal upgraded allowed additions only {'question_occurrence': 1, 'question_revision': 5, 'revision_search_text': 5, 'revision_attachment': 1, 'paper_file': 1, 'paper_region': 1, 'pack_operation': 1, 'pack_version': 1, 'pack_file': 9, 'pack_operation_blob': 5, 'pack_question_version': 32, 'pack_paper_version': 2, 'pack_paper_file': 2, 'pack_paper_occurrence': 3}
+upgraded backed allowed additions only {'backup_record': 1}
+upgraded restored allowed additions only {'backup_record': 1}
+Verified all preservation transitions
+fixed-answers 6 '口停用，长凳仍能帮人。\n第7题（2）解析\n等车的孩子点明了新用途。\n'
+fixed-paper 4 '\n第7题（1）\n哪处写出了坚持？\n第7题（2）\n末句如何回应首句？\n'
+full-answers 8 '案\n10 L\n第17题解析\n先算排出 8 L，再从初始水量中减去。\n'
+full-paper 4 '无进水。\n第2页：以 2 L/min 排水 4 min，还剩多少？\n'
+mixed-answers 2 '4题（2）参考答案\n12 米\n第4题（2）解析\n速度乘以新增时间。\n'
+mixed-paper 1 '增路程是多少？\nx2\nx2\nx2\nx2\nf(x) = 2x + 3\n'
+prefixed-answers 6 '口停用，长凳仍能帮人。\n第7题（2）解析\n等车的孩子点明了新用途。\n'
+prefixed-paper 4 '\n第7题（1）\n哪处写出了坚持？\n第7题（2）\n末句如何回应首句？\n'
+prefull-answers 8 '案\n10 L\n第17题解析\n先算排出 8 L，再从初始水量中减去。\n'
+prefull-paper 4 '无进水。\n第2页：以 2 L/min 排水 4 min，还剩多少？\n'
+premixed-answers 2 '4题（2）参考答案\n12 米\n第4题（2）解析\n速度乘以新增时间。\n'
+premixed-paper 1 '增路程是多少？\nx2\nx2\nx2\nx2\nf(x) = 2x + 3\n'
+prescored-answers 1 '· 暂无答案\n第2题解析 · 暂无解析\nf(x) = 2x + 3\n'
+prescored-paper 1 '· 物理（0 分）\n观察记录是否完整？\nf(x) = 2x + 3\n'
+scored-answers 1 '· 暂无答案\n第2题解析 · 暂无解析\nf(x) = 2x + 3\n'
+scored-paper 1 '· 物理（0 分）\n观察记录是否完整？\nf(x) = 2x + 3\n'
+Verified 16 PDFs 54 pages
+20 unions, pages per pass 151
+life 16 PDFs 54 pages
+fixed [1, 4, 6, 11, 14, 32, 31] None
+mixed [34, 35, 4, 5] 1820
+scored [4, 30] 300
+full [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] None
+inventories 46 EXE 796B9E2D4A3C2A764980BE2BD88AD38CCAC604DC8A08F3C62D2DE6FA44EE7E2E
+lesson/seeded lesson/end preserved, allowed rows 57 new files 1
+author/seed author/before preserved, allowed rows 4 new files 0
+author/before author/end preserved, allowed rows 156 new files 5
+daily/initial daily/two preserved, allowed rows 2 new files 0
+search/raw-initial search/raw-upgrade preserved, allowed rows 71 new files 1
+life/restored search/raw-before preserved, allowed rows 22 new files 0
+search/raw-before search/raw-restored preserved, allowed rows 1 new files 0
+D offline PASS

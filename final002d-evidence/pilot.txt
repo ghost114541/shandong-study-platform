@@ -1,0 +1,19 @@
+Pilot build.log
+  <MSVC>/xmmintrin.h(79): fatal error C1083: 无法打开包括文件: “malloc.h”: No such file or directory
+  ext/vswhom.cpp(16): fatal error C1083: 无法打开包括文件: “windows.h”: No such file or directory
+Pilot build2.log
+  = note: LINK : fatal error LNK1181: 无法打开输入文件“OleAut32.lib”
+Pilot lesson.log
+client 5c95a0fbc2dbe54333c7928e9b59aa2def8d599691b17b32ed48fb4af3b6782e
+9 !== 11
+9 !== 11
+exit=1
+Pilot lesson2.log
+client 2aaae8a98d16e6550f1823aec2bd7b6a8ac4cb32d90df3e71309df6e48908192
+1316 D01 isolated first launch
+Error: Timed out: document.querySelector('.lessons article h2')?.textContent==="图像笔记"
+已核对本题材料、图表、前置条件、选项与答案
+已核对本题材料、图表、前置条件、选项与答案
+已核对本题材料、图表、前置条件、选项与答案
+Error: Timed out: app exit
+exit=1

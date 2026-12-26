@@ -1,0 +1,71 @@
+{
+  "installed": {
+    "pack_operation": 1,
+    "pack_version": 1,
+    "pack_file": 9,
+    "pack_operation_blob": 5,
+    "pack_question_version": 32,
+    "pack_paper_version": 2,
+    "pack_paper_file": 2,
+    "pack_paper_occurrence": 3,
+    "question": 32,
+    "question_part": 20,
+    "paper": 2,
+    "question_occurrence": 3,
+    "question_revision": 32,
+    "sqlite_sequence": 1,
+    "revision_search_text": 32,
+    "attachment": 3,
+    "revision_attachment": 7,
+    "paper_file": 2,
+    "paper_region": 3,
+    "pack_identity": 1,
+    "pack_question_owner": 32,
+    "pack_paper_owner": 2
+  },
+  "personal": {
+    "knowledge_point": 1,
+    "question": 2,
+    "question_revision": 3,
+    "sqlite_sequence": 2,
+    "verification_record": 1,
+    "composition": 4,
+    "composition_item": 30,
+    "question_knowledge": 1,
+    "revision_search_text": 3,
+    "favorite_collection": 1,
+    "favorite_target": 1,
+    "favorite_member": 1,
+    "edit_draft": 1,
+    "draft_attachment": 1,
+    "lesson": 1,
+    "lesson_revision": 1,
+    "lesson_seal": 1,
+    "lesson_head": 1,
+    "lesson_choice": 1,
+    "lesson_example": 1,
+    "lesson_draft": 1
+  },
+  "upgraded": {
+    "pack_operation": 1,
+    "pack_version": 1,
+    "pack_file": 9,
+    "pack_operation_blob": 5,
+    "pack_question_version": 32,
+    "pack_paper_version": 2,
+    "pack_paper_file": 2,
+    "pack_paper_occurrence": 3,
+    "question_occurrence": 1,
+    "question_revision": 5,
+    "revision_search_text": 5,
+    "revision_attachment": 1,
+    "paper_file": 1,
+    "paper_region": 1
+  },
+  "backed": {
+    "backup_record": 1
+  },
+  "restored": {
+    "backup_record": 1
+  }
+}

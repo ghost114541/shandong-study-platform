@@ -1,0 +1,10 @@
+{
+  "read": {
+    "kind": "invalid_content",
+    "message": "附件 sha256-ee6bbea16e007fc8b72f1e974a177a85cbc20c4c3d5fbb7ad65cb5dff7115243 的声明与登记不一致。"
+  },
+  "save": {
+    "kind": "invalid_content",
+    "message": "图片必须引用已登记附件、内置配图或有效的内嵌位图。"
+  }
+}

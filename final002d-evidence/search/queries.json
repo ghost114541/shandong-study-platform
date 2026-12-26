@@ -1,0 +1,1616 @@
+[
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "蓝漆",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "电压/V",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C10",
+          "subject_id": "physics",
+          "current_revision_id": 11,
+          "content_version": 3,
+          "snippet": "表与 R 如何连接？\n求 R 并核对两次结果。\n电压/V\n电流/A\n2\n0.2\n4\n0.4",
+          "question_type": "实验",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "渡口停用，长凳仍能帮人。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 6,
+          "content_version": 3,
+          "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "蓝漆",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 36,
+          "content_version": 3,
+          "snippet": "时，等校车的孩子们坐了满满一排。孩子们给长凳刷了蓝漆。\n哪处写出了坚持？\n末句如何回应首句？",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "电压/V",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "电压 U/V",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C10",
+          "subject_id": "physics",
+          "current_revision_id": 37,
+          "content_version": 3,
+          "snippet": "表与 R 如何连接？\n求 R 并核对两次结果。\n电压 U/V\n电流/A\n2\n0.2\n4\n0.4",
+          "question_type": "实验",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "个人答案标记",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C01",
+          "subject_id": "math",
+          "current_revision_id": 33,
+          "content_version": 3,
+          "snippet": "【答案】个人答案标记\n\n",
+          "question_type": "单选",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "5 × 5 = 25，选 A。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "求 5 的平方。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "keyword": "蓝漆",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "时，等校车的孩子们坐了满满一排。孩子们给长凳刷了蓝漆。\n哪处写出了坚持？\n末句如何回应首句？",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "蓝漆",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "时，等校车的孩子们坐了满满一排。孩子们给长凳刷了蓝漆。\n哪处写出了坚持？\n末句如何回应首句？",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "keyword": "渡口停用，长凳仍能帮人。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "整题题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "整题题面共用词\n小问题面共用词",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "整题题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【题面】整题题面共用词\n小问题面共用词",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "整题题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "小问题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "整题题面共用词\n小问题面共用词",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "小问题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【题面】整题题面共用词\n小问题面共用词",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "小问题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "小问题面",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【答案】整题答案共用词50%_X '单引号'\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【答案】整题答案共用词50%_X '单引号'\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "小问答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【答案】小问答案共用词\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "小问答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【答案】小问答案共用词\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "小问答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "小问答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "整题解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【解析】整题解析共用词\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "整题解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【解析】整题解析共用词\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "整题解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "小问解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【解析】小问解析共用词\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "小问解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【解析】小问解析共用词\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "小问解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "小问解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "渡口停用，长凳仍能帮人。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "渡口停用，长凳仍能帮人。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【答案】渡口停用，长凳仍能帮人。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "渡口停用，长凳仍能帮人。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "等车的孩子点明了新用途。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "【解析】等车的孩子点明了新用途。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【解析】等车的孩子点明了新用途。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "等车的孩子点明了新用途。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "【解析】等车的孩子点明了新用途。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "【解析】等车的孩子点明了新用途。\n\n",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "等车的孩子点明了新用途。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "共用词",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【题面】整题题面共用词\n小问题面共用词",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "直径为六。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "v1",
+          "subject_id": "math",
+          "current_revision_id": 34,
+          "content_version": 1,
+          "snippet": "【答案】直径为六。\n\n",
+          "question_type": "计算",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "中文 ABC 123",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "rich",
+          "subject_id": "math",
+          "current_revision_id": 44,
+          "content_version": 2,
+          "snippet": "【答案】中文 ABC 123\n\nx^2\n\n\n中文 ABC 123\n\nx^2\n\n\n\n中文 ABC 123\n\nx^2\n\n\n中文 ABC 123\n\nx^2\n\n\n\n\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "中文 ABC 123",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "v2",
+          "subject_id": "math",
+          "current_revision_id": 35,
+          "content_version": 2,
+          "snippet": "\n中文 ABC 123\n\n\n中文 ABC 123\n\n\n中文 ABC 123\n\n\n中文 ABC 123\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "x^2",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "rich",
+          "subject_id": "math",
+          "current_revision_id": 44,
+          "content_version": 2,
+          "snippet": "【答案】中文 ABC 123\n\nx^2\n\n\n中文 ABC 123\n\nx^2\n\n\n\n中文 ABC 123\n\nx^2\n\n\n中文 ABC 123\n\nx^2\n\n\n\n\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "x^2",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false,
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "subject_id": "math"
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "v2",
+          "subject_id": "math",
+          "current_revision_id": 35,
+          "content_version": 2,
+          "snippet": "【题面】中文 ABC 123\n\nx^2\n\n\n中文 ABC 123\n\nx^2\n\n\n\n中文 ABC 123\n\nx^2\n\n\n中文 ABC 123\n\nx^2\n\n\n\n\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "跨样式命中",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "rich",
+          "subject_id": "math",
+          "current_revision_id": 44,
+          "content_version": 2,
+          "snippet": "【解析】跨样式命中\n次行\n\nz^{314}\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "次行",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "rich",
+          "subject_id": "math",
+          "current_revision_id": 44,
+          "content_version": 2,
+          "snippet": "【解析】跨样式命中\n次行\n\nz^{314}\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "命中次行",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "analysis",
+      "keyword": "z^{314}",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "rich",
+          "subject_id": "math",
+          "current_revision_id": 44,
+          "content_version": 2,
+          "snippet": "【解析】跨样式命中\n次行\n\nz^{314}\n\n",
+          "question_type": "解答题",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "出水阀关闭",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "tank",
+          "subject_id": "math",
+          "current_revision_id": 32,
+          "content_version": 3,
+          "snippet": "有 18 L 水，无进水。\n第1项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。\n第2项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。\n第3项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。\n第4项记录。检查期间出水阀关闭，水量未变。请在答案中保留单位。\n第5",
+          "question_type": "跨页应用",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "stem",
+      "keyword": "长凳擦干",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "C06",
+          "subject_id": "chinese",
+          "current_revision_id": 38,
+          "content_version": 3,
+          "snippet": "渡口撤了。爷爷每天还把长凳擦干。雨停时，等校车的孩子们坐了满满一排。孩子们给长凳刷了蓝漆。\n哪处写出了坚持？\n末句如何回应首句？",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        },
+        {
+          "id": "long",
+          "subject_id": "chinese",
+          "current_revision_id": 31,
+          "content_version": 3,
+          "snippet": "渡口撤了。爷爷每天还把长凳擦干。雨停时，等校车的孩子们坐了满满一排。\n观察记录第1天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。\n观察记录第2天。清晨，孩子们在旧渡口等车。爷爷带来一条干毛巾，把长凳上的露水擦去。\n观察记录第3天。清晨，孩子们在旧渡口等车。爷爷带来",
+          "question_type": "阅读",
+          "difficulty": null,
+          "source_label": null
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "已废弃答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "已废弃解析",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "已隐藏答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "C1C-PRIVATE-review",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "C1C-PRIVATE-draft",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "C1C-PRIVATE-lesson",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "5 × 5 = 25，选 A。",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1"
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【答案】整题答案共用词50%_X '单引号'\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false,
+      "subject_id": "math",
+      "knowledge_id": "root-c1"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "physics",
+      "knowledge_id": "root-c1"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2022,
+      "year_to": 2022,
+      "region": {
+        "mode": "exact",
+        "value": "山东"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "省卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "difficulty": 4,
+      "tag": {
+        "mode": "exact",
+        "value": "专项"
+      },
+      "review_status": "unreviewed"
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【答案】整题答案共用词50%_X '单引号'\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2021,
+      "year_to": 2021,
+      "region": {
+        "mode": "exact",
+        "value": "山东"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "省卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "difficulty": 4,
+      "tag": {
+        "mode": "exact",
+        "value": "专项"
+      },
+      "review_status": "unreviewed"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2022,
+      "year_to": 2022,
+      "region": {
+        "mode": "exact",
+        "value": "北京"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "省卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "difficulty": 4,
+      "tag": {
+        "mode": "exact",
+        "value": "专项"
+      },
+      "review_status": "unreviewed"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2022,
+      "year_to": 2022,
+      "region": {
+        "mode": "exact",
+        "value": "山东"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "市卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "difficulty": 4,
+      "tag": {
+        "mode": "exact",
+        "value": "专项"
+      },
+      "review_status": "unreviewed"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2022,
+      "year_to": 2022,
+      "region": {
+        "mode": "exact",
+        "value": "山东"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "省卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "单选"
+      },
+      "difficulty": 4,
+      "tag": {
+        "mode": "exact",
+        "value": "专项"
+      },
+      "review_status": "unreviewed"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2022,
+      "year_to": 2022,
+      "region": {
+        "mode": "exact",
+        "value": "山东"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "省卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "difficulty": 4,
+      "tag": {
+        "mode": "exact",
+        "value": "其他"
+      },
+      "review_status": "unreviewed"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2022,
+      "year_to": 2022,
+      "region": {
+        "mode": "exact",
+        "value": "山东"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "省卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "difficulty": 3,
+      "tag": {
+        "mode": "exact",
+        "value": "专项"
+      },
+      "review_status": "unreviewed"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "整题答案",
+      "page": 0,
+      "page_size": 100,
+      "descendants": true,
+      "subject_id": "math",
+      "knowledge_id": "root-c1",
+      "year_from": 2022,
+      "year_to": 2022,
+      "region": {
+        "mode": "exact",
+        "value": "山东"
+      },
+      "source": {
+        "mode": "exact",
+        "value": "省卷"
+      },
+      "question_type": {
+        "mode": "exact",
+        "value": "解答题"
+      },
+      "difficulty": 4,
+      "tag": {
+        "mode": "exact",
+        "value": "专项"
+      },
+      "review_status": "passed"
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "answer",
+      "keyword": "50%_x '单引号'",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [
+        {
+          "id": "probe",
+          "subject_id": "math",
+          "current_revision_id": 42,
+          "content_version": 1,
+          "snippet": "【答案】整题答案共用词50%_X '单引号'\n\n",
+          "question_type": "解答题",
+          "difficulty": 4,
+          "source_label": "2022 · 山东 · 综合测试 · 省卷"
+        }
+      ],
+      "has_next": false
+    }
+  },
+  {
+    "query": {
+      "scope": "all",
+      "keyword": "' OR 1=1 --",
+      "page": 0,
+      "page_size": 100,
+      "descendants": false
+    },
+    "r": {
+      "hits": [],
+      "has_next": false
+    }
+  }
+]

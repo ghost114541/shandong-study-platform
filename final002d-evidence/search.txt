@@ -1,0 +1,34 @@
+client 796b9e2d4a3c2a764980be2bd88ad38ccac604dc8a08f3c62d2de6fa44ee7e2e
+dialog preview_restore 选择知卷备份
+dialog select_resource_pack 选择本地知卷资源包
+first f90ff1914396ca5aeb1ed7440abc522aae58886265e35b8eac3fb1067f293161
+inventory raw-initial integrity ok, FK empty, sequences checked
+C2 wrong image declaration rejected invalid_content invalid_content
+inventory raw-initial-end integrity ok, FK empty, sequences checked
+dialog select_resource_pack 选择本地知卷资源包
+next b9272be08c979d85f70df2a7bf1f4b6bf0cec2ac240cef11fe661422093e3f33
+inventory raw-upgrade integrity ok, FK empty, sequences checked
+inventory raw-upgrade-end integrity ok, FK empty, sequences checked
+T14 T15 live upgrade OK
+C1C input 47f0a05106719abef68bb89860a13d6495f7b22625a5a1341c6b1f1f468b5ff1
+dialog preview_restore 选择知卷备份
+inventory raw-before integrity ok, FK empty, sequences checked
+T22 rejected draft scope, overlength, control character; blank equals legacy
+search assertions OK 74
+C2 union 20
+T21 UI page 2 to page 1 OK
+8887 answer
+9554 stem
+10648 late
+11510 error
+12180 all
+inventory raw-after integrity ok, FK empty, sequences checked
+T23 delayed response ignored, error recovery OK
+dialog create_backup 保存知卷完整备份
+backup 654f0f6442c15ae7f37843e5630e64f519c4e0ffbcae5af7cda0e683f1b0729b
+dialog preview_restore 选择知卷备份
+inventory raw-restored integrity ok, FK empty, sequences checked
+C2 union 20
+inventory raw-restored-end integrity ok, FK empty, sequences checked
+T24 T25 replay 78 integrity FK 57 tables and resources OK
+exit=0

@@ -1,3 +1,9 @@
+## FINAL-002-D · 已提交开发侧审计，待网页端独立验收
+
+**网页端正式决定**　FINAL-002-C.2 独立验收 CONDITIONAL PASS。C0-01 至 C0-05 在本阶段定义范围内有条件关闭，A4 / F001-R05 有条件关闭，FINAL-002-C 整体 CONDITIONAL PASS，结束专项建设。C1C1-R03 回归覆盖关闭。未发现新增 P0/P1 生产缺陷。C1C-R02 跨页表格未重复表头转 FINAL-003。C1C-R01 恢复后的备份状态提示、C1C1-R01 复杂内容及大规模检索性能、C1C1-R02 过期查询后端资源占用转 FINAL-005，四项均为 P2。
+
+[D 报告](FINAL-002_D_REPORT.md) · [71 项追踪](FINAL-002_D_REQUIREMENT_TRACEABILITY.md) · [24 项冒烟](FINAL-002_D_REGRESSION_MATRIX.md) · [退出审议](FINAL-002_D_EXIT_GATE.md)。Windows 合成 11 库学习链可用，首启仍为 9，无普通 11 初始化入口。历史 Rust 78/79 FAIL、实体打印和物理 Mac NOT TESTED、正式活动库 BLOCKED 不变。未进入 FINAL-003，FINAL-002 最终关闭权归网页端。下文旧状态按时间保留。
+
 ## FINAL-002-C.2 · 开发侧完成，待网页端独立验收
 
 C.1-C.1 独立 CONDITIONAL PASS，指定实施范围关闭，C0-04 转回归。本轮 [40 项矩阵](FINAL-002_C2_REGRESSION_MATRIX.md)在隔离合成范围通过。[报告](FINAL-002_C2_REPORT.md)和[退出门禁](FINAL-002_C2_EXIT_GATE.md)建议网页端有条件关闭，复杂试题整体及 A4 / F001-R05 当前仍开放。C1C1-R03 样本回归通过。C1C-R02 P2 转 FINAL-003，C1C1-R01、R02 与 C1C-R01 P2 留 FINAL-005。历史 Rust 78/79 FAIL 保持。未进入 D 或 FINAL-003。

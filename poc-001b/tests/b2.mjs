@@ -24,6 +24,7 @@ const appData = process.env.APPDATA
 assert.ok(appData, 'Missing roaming profile location')
 const profile = join(appData, identifier)
 const marker = join(resolve(outputDir, '..'), identifier + '.b2-test')
+if(process.argv.includes('--fresh-d')) assert.ok(!existsSync(marker))
 if (!existsSync(marker)) {
   assert.ok(!existsSync(join(process.env.LOCALAPPDATA, identifier)))
   assert.ok(!existsSync(profile) && !existsSync(profile + '.knowpaper-libraries'))
@@ -272,6 +273,13 @@ async function inventory(name) {
   try {
     assert.equal(db.prepare('pragma integrity_check').get().integrity_check, 'ok')
     assert.deepEqual(db.prepare('pragma foreign_key_check').all(), [])
+    if (process.argv.includes('--d')) {
+      for (const {name:t,seq} of db.prepare('select name,seq from sqlite_sequence').all()) {
+        assert.ok(['lesson_revision','lesson_review','question_revision','verification_record'].includes(t))
+        assert.equal(seq,db.prepare('select max(id) as n from '+t).get().n)
+      }
+      console.log('inventory',name,'integrity ok, FK empty, sequences checked')
+    }
     for (const { name: t } of db.prepare("select name from sqlite_schema where type='table'").all()) {
       assert.match(t, /^\w+$/)
       const cols = db
@@ -299,7 +307,7 @@ async function inventory(name) {
       all[t] = { count: rows.length, rows }
     }
     for (const folder of ['attachments', 'paper-pdfs'])
-      for (const shard of process.argv[6] === '--c1' && (folder === 'paper-pdfs' || process.argv[7]?.startsWith('--c1c')) && !existsSync(join(dir, folder))
+      for (const shard of (process.argv.includes('--d') || (process.argv[6] === '--c1' && (folder === 'paper-pdfs' || process.argv[7]?.startsWith('--c1c')))) && !existsSync(join(dir, folder))
         ? [] : readdirSync(join(dir, folder)))
         for (const file of readdirSync(join(dir, folder, shard))) {
           const rel = folder + '/' + shard + '/' + file,
@@ -316,7 +324,25 @@ async function inventory(name) {
 import { readdirSync, renameSync } from 'node:fs'
 try {
   await start()
-  if (['--c1c1','--c1c1-perf'].includes(process.argv[7])) {
+  if (process.argv.includes('--fresh-d')) {
+    assert.equal(await call('database_status'),9)
+    assert.equal(canonical(await root()),canonical(profile))
+    const initial=await inventory('fresh')
+    assert.equal(initial.question.count,0)
+    assert.equal(Object.keys(initial).length,45)
+    assert.equal(await evaluate('!!document.querySelector(".workspace-switch")'),true)
+    assert.equal(await evaluate('document.querySelector(".workspace-switch").innerText.includes("精确分值编辑")'),false)
+    await click('知识库')
+    await visible('数学')
+    await screen('fresh')
+    mark('D01 isolated first launch')
+  }
+  if (process.argv[7]==='--daily') {
+    await restore(seed)
+    const {daily}=await import('./daily.mjs')
+    await daily({call,inventory,press,shot,click,visible,check,input})
+    assert.equal(sha256(executable),hash)
+  } else if (['--c1c1','--c1c1-perf'].includes(process.argv[7])) {
     const { run } = await import(process.argv[7] === '--c1c1' ? './c1c1.mjs' : './c1c1-perf.mjs')
     await run({call, invoke, chooseFile, root, inventory, restore, outputDir:resolve(outputDir), sha256, press, shot, screen, click, visible, seed, check, input, evaluate})
     assert.equal(sha256(executable), hash)
@@ -327,6 +353,7 @@ try {
   } else {
     await restore(seed)
     mark(['--b21','--c1'].includes(process.argv[6]) ? 'seed restored' : 'T01')
+    if(process.argv.includes('--d')) await inventory('seeded')
     await home()
     if (['--b21','--c1'].includes(process.argv[6])) {
       const { regression } = process.argv[6] === '--c1' ? await import('./c1.mjs') : await import('./b21.mjs')
@@ -354,13 +381,14 @@ try {
       })
       assert.equal(sha256(executable), hash)
     } else await originalRegression()
+    if(process.argv.includes('--d')) await inventory('end')
   }
 } catch (e) {
   console.error(e)
   if (socket?.readyState === 1) {
     console.error((await evaluate('document.body.innerText')).slice(-1100))
     await screen('failure')
-    if (process.argv[6] === '--c1') await evaluate("document.querySelector('.context-dialog button[type=button]')?.click()")
+    if (process.argv[6] === '--c1' || process.argv.includes('--d')) await evaluate("document.querySelector('.context-dialog button[type=button]')?.click()")
     if (await evaluate("!!document.querySelector('.lessons .ProseMirror')")) await click('保留草稿')
     await delay(500)
   }
@@ -485,8 +513,18 @@ async function originalRegression() {
   }
   const article = async (title) =>
     check(`document.querySelector('.lessons article h2')?.textContent===${JSON.stringify(title)}`)
+  const d = process.argv.includes('--d')
+  const ids = original.body.blocks.filter(b=>b.kind==='example').map(b=>b.pinned)
+  const confirmExamples = async () => {
+    if (!d) return
+    await check('document.querySelectorAll(".context-dialog input[type=checkbox]").length===' + ids.length)
+    await evaluate('document.querySelectorAll(".context-dialog input[type=checkbox]").forEach(x=>x.click())')
+    await input('.context-dialog [name=reference]', 'D synthetic examples only')
+    await click('本次已核对，继续')
+  }
   const save = async (title) => {
     await click('保存个人修订')
+    await confirmExamples()
     await article(title)
   }
   await click('从图像读二次函数')
@@ -548,9 +586,15 @@ async function originalRegression() {
     scope: 'user',
     body: { ...base.body, title: '并行版本' },
   })
-  await L('commit', { token: winner.token, seq: 1 })
+  const confirmation = d ? {
+    nonce:(await call('context_snapshot',{ids,action:'lesson/'+winner.token+'/1'})).nonce,
+    reference:'D synthetic parallel edit'
+  } : undefined
+  await L('commit', { token: winner.token, seq: 1, confirmation })
   await click('保存个人修订')
+  await confirmExamples()
   await visible('版本已变化')
+  if(d) await screen('conflict')
   await click('保留草稿')
   await click('对照冲突')
   await visible('当前个人版')
@@ -585,6 +629,7 @@ async function originalRegression() {
   await click('恢复讲解')
   await article('平移与顶点')
   mark('T35 T36')
+  if(d) return
   const hide = async (kind, id) => {
     await call('trash_resource', { kind, id, operation: randomUUID() })
     const item = (await call('list_trash')).find((x) => x.target_id === id && x.resource_type === kind)
