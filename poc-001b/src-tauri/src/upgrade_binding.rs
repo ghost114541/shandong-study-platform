@@ -70,7 +70,7 @@ pub(crate) fn hold_archive(path: &Path) -> io::Result<(File, String)> {
     ))
 }
 
-fn pinned_open(path: &Path, _directory: bool, _allow_write: bool) -> io::Result<File> {
+pub(crate) fn pinned_open(path: &Path, _directory: bool, _allow_write: bool) -> io::Result<File> {
     let mut options = OpenOptions::new();
     options.read(true);
     #[cfg(windows)]
@@ -87,14 +87,14 @@ fn pinned_open(path: &Path, _directory: bool, _allow_write: bool) -> io::Result<
 }
 
 #[cfg(unix)]
-fn identity(file: &File) -> io::Result<String> {
+pub(crate) fn identity(file: &File) -> io::Result<String> {
     use std::os::unix::fs::MetadataExt;
     let metadata = file.metadata()?;
     Ok(format!("{}:{}", metadata.dev(), metadata.ino()))
 }
 
 #[cfg(windows)]
-fn identity(file: &File) -> io::Result<String> {
+pub(crate) fn identity(file: &File) -> io::Result<String> {
     use std::ffi::c_void;
     use std::os::windows::io::AsRawHandle;
     #[repr(C)]

@@ -31,6 +31,8 @@ pub(crate) async fn database<T: Send + 'static>(
         if app.state::<crate::protection_ipc::ProtectionSession>().frozen() {
             return Err(DbError { kind: ErrorKind::Busy, message: "请关闭并重新打开知卷以完成资源库切换。".into() });
         }
+        app.state::<Mutex<crate::library_root::LibraryRoot>>().lock()
+            .map_err(database_error)?.ensure_current().map_err(database_error)?;
         action(&mut db)
     })
     .await

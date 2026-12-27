@@ -68,16 +68,24 @@ pub struct Database {
     attachment_store: attachments::AttachmentStore,
 }
 
+mod startup;
+
 impl Database {
     /// Explicit creation only; never upgrades an existing file.
     pub fn create_lesson_library(path: &Path) -> Result<Self> {
-        std::fs::File::create_new(path)
+        let mut options = std::fs::OpenOptions::new();
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            options.share_mode(3);
+        }
+        let _created = options.create_new(true).read(true).write(true).open(path)
             .map_err(|e| DbError::new(ErrorKind::FileAccess, e.to_string()))?;
-        let mut c = Connection::open(path)?;
+        let mut c = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?;
         c.pragma_update(None, "foreign_keys", true)?;
         migrations::migrate(&mut c, &migrations::current_migrations())?;
-        drop(c);
-        Self::open(path)
+        c.close().map_err(|(_, e)| e)?;
+        Self::open_active(path)
     }
 
     pub fn open(path: &Path) -> Result<Self> {
@@ -94,6 +102,10 @@ impl Database {
         connection.pragma_update(None, "foreign_keys", true)?;
         connection.pragma_update(None, "recursive_triggers", true)?;
         migrations::apply(&mut connection)?;
+        Self::configured(path, connection)
+    }
+
+    fn configured(path: &Path, connection: Connection) -> Result<Self> {
         let journal: String =
             connection.query_row("PRAGMA journal_mode=WAL", [], |row| row.get(0))?;
         if !journal.eq_ignore_ascii_case("wal") {

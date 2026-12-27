@@ -17,6 +17,7 @@ tauri-build = { version = "2", features = [] }
 cc = "1"
 
 [dependencies]
+getrandom = "0.3"
 regex = "1"
 base64 = "0.22"
 cap-fs-ext = "4"

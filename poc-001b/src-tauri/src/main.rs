@@ -87,7 +87,6 @@ fn main() {
                         |db| db.verify_library().map_err(|error| error.message),
                         |phase| protection_ipc::checkpoint(app.handle(), phase),
                     );
-                    app.manage(Mutex::new(root));
                     let mut db = result.map_err(file_error)?;
                     if let Err(error) = db.recover_resource_packs() {
                         eprintln!("资源包恢复需要重试：{error}");
@@ -95,6 +94,8 @@ fn main() {
                     }
                     db.reject_interrupted_backups()?;
                     let version = db.schema_version()?;
+                    root.ensure_current().map_err(file_error)?;
+                    app.manage(Mutex::new(root));
                     app.manage(Mutex::new(db));
                     Ok(version)
                 });

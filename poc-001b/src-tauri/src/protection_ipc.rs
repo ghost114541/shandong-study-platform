@@ -161,15 +161,14 @@ pub async fn preview_restore(window: WebviewWindow) -> Result<Option<BackupPrevi
 pub async fn discard_restore(window: WebviewWindow) -> Result<()> {
     let session = window.state::<ProtectionSession>();
     let _busy = session.begin(&window)?;
-    if session.preview.lock().map_err(lock_error)?.take().is_some() {
-        window
-            .state::<Mutex<LibraryRoot>>()
-            .lock()
-            .map_err(lock_error)?
-            .update(Phase::Complete, None)
-            .map_err(message)?;
-    }
-    Ok(())
+    let work = window.clone();
+    protection_task(window.clone(), move || {
+        if work.state::<ProtectionSession>().preview.lock().map_err(lock_error)?.take().is_some() {
+            work.state::<Mutex<LibraryRoot>>().lock().map_err(lock_error)?
+                .update(Phase::Complete, None).map_err(message)?;
+        }
+        Ok(())
+    }).await
 }
 
 #[tauri::command]
@@ -331,11 +330,14 @@ async fn protection_task<T: Send + 'static>(
     operation: impl FnOnce() -> Result<T> + Send + 'static,
 ) -> Result<T> {
     tauri::async_runtime::spawn_blocking(move || {
+        window.state::<crate::editor_ipc::DatabaseStartup>().0.clone()?;
         let state = window.try_state::<Mutex<Database>>();
         let _database = state
             .as_ref()
             .map(|db| db.lock().map_err(lock_error))
             .transpose()?;
+        window.state::<Mutex<LibraryRoot>>().lock().map_err(lock_error)?
+            .ensure_current().map_err(message)?;
         operation()
     })
     .await

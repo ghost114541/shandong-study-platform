@@ -50,7 +50,10 @@ struct UpgradeBinding {
     archive_sha256: String,
 }
 
+mod startup;
+
 pub struct LibraryRoot {
+    guard: startup::Guard,
     profile: PathBuf,
     control: PathBuf,
     journal: Journal,
@@ -59,73 +62,12 @@ pub struct LibraryRoot {
 }
 
 impl LibraryRoot {
-    pub fn lock(default: &Path) -> Result<Self, String> {
-        fs::create_dir_all(default).map_err(io_error)?;
-        // The OS-provided profile can be redirected. Pin its final location before
-        // constructing control and managed paths and never follow links below it.
-        let profile = default.canonicalize().map_err(io_error)?;
-        let control = profile.join("data-protection");
-        paths::check_components(&control).map_err(io_error)?;
-        fs::create_dir_all(&control).map_err(io_error)?;
-        let control = paths::directory(&control).map_err(io_error)?;
-        let lock_path = control.join("profile.lock");
-        paths::regular_if_present(&lock_path).map_err(io_error)?;
-        let lock = File::options()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(lock_path)
-            .map_err(io_error)?;
-        fs2::FileExt::try_lock_exclusive(&lock)
-            .map_err(|_| "此知卷配置已在另一个进程中打开。".to_owned())?;
-        let journal_path = control.join("root.json");
-        paths::regular_if_present(&journal_path).map_err(io_error)?;
-        let journal = match fs::read(journal_path) {
-            Ok(bytes) => serde_json::from_slice::<Journal>(&bytes)
-                .map_err(|_| "资源库切换记录无法读取，请保留数据目录并执行检查。".to_owned())?,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Journal {
-                version: 1,
-                active: profile.clone(),
-                previous: None,
-                candidate: None,
-                phase: Phase::Complete,
-                error: None,
-                candidate_parent: None,
-                candidate_schema: None,
-                upgrade: None,
-                retained: Vec::new(),
-                managed: Vec::new(),
-            },
-            Err(error) => return Err(io_error(error)),
-        };
-        let root = Self {
-            profile,
-            control,
-            journal,
-            _profile_lock: lock,
-            active_lock: None,
-        };
-        if !matches!(root.journal.version, 1 | 2)
-            || root.recorded_paths().any(|path| !path.is_absolute())
-            || root
-                .journal
-                .candidate
-                .iter()
-                .chain(root.journal.candidate_parent.iter())
-                .chain(root.journal.managed.iter())
-                .any(|path| !path.is_absolute())
-        {
-            return Err("资源库切换记录无效。".into());
-        }
-        Ok(root)
-    }
-
     pub fn open_database(
         &mut self,
         verify: impl FnOnce(&Database) -> Result<(), String>,
         checkpoint: impl Fn(&str),
     ) -> Result<Database, String> {
+        self.ensure_current()?;
         if self.active_lock.is_none() {
             self.active_lock = Some(lock_physical_library(self.active())?);
         }
@@ -164,7 +106,7 @@ impl LibraryRoot {
                     return Err("候选目录在校验期间被更换。".into());
                 }
                 if self.journal.candidate_schema.is_some()
-                    && (self.journal.version != 2 || sources.is_none())
+                    && (!matches!(self.journal.version, 2 | 3) || sources.is_none())
                 {
                     return Err("待升级记录缺少跨重启核验，请重新准备升级。".into());
                 }
@@ -240,41 +182,26 @@ impl LibraryRoot {
             match switch {
                 Ok(db) => {
                     checkpoint("after-pointer");
-                    self.finalize(Phase::Complete, None);
+                    self.update(Phase::Complete, None)?;
                     return Ok(db);
                 }
-                Err(error) => self.finalize(
+                Err(error) => self.update(
                     Phase::Failed,
                     Some(format!("切换失败，继续打开原资源库。{error}")),
-                ),
+                )?,
             }
         }
-        let database = if self.control.join("root.json").exists() {
-            open_existing(self.active())?
-        } else {
-            check_database_paths(self.active())?;
-            Database::open(&self.active().join(DATABASE_FILENAME))
-                .map_err(|error| error.to_string())?
-        };
+        let database = open_existing(self.active())?;
         match self.phase() {
-            Phase::Precheck | Phase::Staging | Phase::Verified => self.finalize(
+            Phase::Precheck | Phase::Staging | Phase::Verified => self.update(
                 Phase::Failed,
                 Some("数据操作在切换前中断。已打开原资源库。".into()),
-            ),
-            Phase::Switched => self.finalize(Phase::Complete, None),
+            )?,
+            Phase::Switched => self.update(Phase::Complete, None)?,
             _ => (),
         }
+        self.ensure_current()?;
         Ok(database)
-    }
-
-    fn finalize(&mut self, phase: Phase, error: Option<String>) {
-        if let Err(write_error) = self.update(phase, error.clone()) {
-            // A failed journal write must not prevent reading the last committed library.
-            self.journal.error = Some(format!(
-                "{}切换日志未能写入，请检查权限或空间后重试。{write_error}",
-                error.as_deref().unwrap_or_default()
-            ));
-        }
     }
 
     pub fn active(&self) -> &Path {
@@ -529,7 +456,7 @@ impl LibraryRoot {
         let mut next = self.journal.clone();
         // Earlier clients do not enforce the durable binding. Version 2 makes
         // them refuse this profile instead of consuming its pending journal.
-        next.version = 2;
+        next.version = next.version.max(2);
         next.candidate_schema = Some(10);
         next.upgrade = Some(UpgradeBinding {
             source: source_identity.identity.clone(),
@@ -594,15 +521,7 @@ impl LibraryRoot {
         self.persist(next)
     }
 
-    fn persist(&mut self, next: Journal) -> Result<(), String> {
-        paths::directory(&self.control).map_err(io_error)?;
-        let journal = self.control.join("root.json");
-        paths::regular_if_present(&journal).map_err(io_error)?;
-        let bytes = serde_json::to_vec(&next).map_err(|error| error.to_string())?;
-        crate::storage::save_atomic(&journal, &bytes).map_err(io_error)?;
-        self.journal = next;
-        Ok(())
-    }
+
 }
 
 fn upgrade_archive(candidate: &Path) -> Result<PathBuf, String> {
@@ -659,21 +578,14 @@ fn check_database_paths(root: &Path) -> Result<(), String> {
 
 fn open_existing(root: &Path) -> Result<Database, String> {
     check_database_paths(root)?;
+    let pin = PinnedLibrary::open(root).map_err(io_error)?;
     let path = root.join(DATABASE_FILENAME);
-    {
-        let existing = rusqlite::Connection::open_with_flags(
-            &path,
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-        )
-        .map_err(|error| format!("无法读取已登记的数据库。{error}"))?;
-        let schema: i32 = existing
-            .query_row("PRAGMA user_version", [], |row| row.get(0))
-            .map_err(|error| error.to_string())?;
-        if schema < 1 {
-            return Err("已登记的资源库数据库为空或缺少迁移版本。".into());
-        }
+    if fs::metadata(&path).map_err(io_error)?.len() == 0 {
+        return Err("数据库为空，请保留原件并检查。".into());
     }
-    Database::open(&path).map_err(|error| error.to_string())
+    let db = Database::open_active(&path).map_err(|error| error.to_string())?;
+    pin.recheck().map_err(io_error)?;
+    Ok(db)
 }
 
 fn io_error(error: io::Error) -> String {

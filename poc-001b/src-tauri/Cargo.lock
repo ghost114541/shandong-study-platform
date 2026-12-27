@@ -3469,6 +3469,7 @@ dependencies = [
  "cap-std",
  "cc",
  "fs2",
+ "getrandom 0.3.4",
  "image",
  "lopdf",
  "regex",
