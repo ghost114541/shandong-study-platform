@@ -639,6 +639,7 @@ mod tests {
             let old = tempfile::tempdir().unwrap();
             let new = tempfile::tempdir().unwrap();
             {
+                drop(Database::open(&old.path().join(DATABASE_FILENAME)).unwrap());
                 let mut root = LibraryRoot::lock(old.path()).unwrap();
                 let db = root.open_database(|_| Ok(()), |_| {}).unwrap();
                 db.create_question("old", "math").unwrap();
@@ -697,6 +698,7 @@ mod tests {
         ] {
             let parent = tempfile::tempdir().unwrap();
             let profile = parent.path().join("profile");
+            drop(Database::open(&profile.join(DATABASE_FILENAME)).unwrap());
             let mut root = LibraryRoot::lock(&profile).unwrap();
             let mut db = root.open_database(|_| Ok(()), |_| {}).unwrap();
             db.create_question("deletable", "math").unwrap();
@@ -715,6 +717,7 @@ mod tests {
             fs::write(profile.join("questions.json"), b"{}").unwrap();
             let other_profile = parent.path().join("profile2");
             let mut other = LibraryRoot::lock(&other_profile).unwrap();
+            other.active_lock = None;
             other.journal.active = profile.clone();
             assert!(other
                 .open_database(|_| Ok(()), |_| {})
@@ -799,6 +802,7 @@ mod tests {
     fn score_b_restart_rejects_non_upgraded_candidate_and_keeps_old_root() {
         let parent = tempfile::tempdir().unwrap();
         let profile = parent.path().join("profile");
+        drop(Database::open(&profile.join(DATABASE_FILENAME)).unwrap());
         let mut root = LibraryRoot::lock(&profile).unwrap();
         let db = root.open_database(|_| Ok(()), |_| {}).unwrap();
         db.create_question("old", "math").unwrap();
@@ -823,6 +827,7 @@ mod tests {
     fn dev010_t11_failed_candidate_keeps_current_database() {
         let old = tempfile::tempdir().unwrap();
         let new = tempfile::tempdir().unwrap();
+        drop(Database::open(&old.path().join(DATABASE_FILENAME)).unwrap());
         let mut root = LibraryRoot::lock(old.path()).unwrap();
         drop(root.open_database(|_| Ok(()), |_| {}).unwrap());
         root.register_test_candidate(new.path()).unwrap();
@@ -858,6 +863,7 @@ mod safety_tests {
     fn dev0101_t01_t02_t03_t09_t10_root_relations_and_cleanup() {
         let lab = tempfile::tempdir().unwrap();
         let profile = lab.path().join("Profile");
+        populate(&profile, "legacy-profile");
         let mut root = LibraryRoot::lock(&profile).unwrap();
         drop(root.open_database(|_| Ok(()), |_| {}).unwrap());
         assert!(root.migration_parent(lab.path()).is_err());
@@ -904,6 +910,7 @@ mod safety_tests {
     fn dev0101_t04_case_and_real_ntfs_junction() {
         let lab = tempfile::tempdir().unwrap();
         let profile = lab.path().join("RealProfile");
+        populate(&profile, "legacy-profile");
         let mut root = LibraryRoot::lock(&profile).unwrap();
         drop(root.open_database(|_| Ok(()), |_| {}).unwrap());
         let uppercase = profile.with_file_name("REALPROFILE");
@@ -976,6 +983,7 @@ mod safety_tests {
         use std::os::windows::fs::OpenOptionsExt;
         let lab = tempfile::tempdir().unwrap();
         let profile = lab.path().join("profile");
+        populate(&profile, "legacy-profile");
         let mut root = LibraryRoot::lock(&profile).unwrap();
         drop(root.open_database(|_| Ok(()), |_| {}).unwrap());
         let parent = root.managed_parent().unwrap();
@@ -989,16 +997,17 @@ mod safety_tests {
             .share_mode(1)
             .open(&journal)
             .unwrap();
-        root.open_database(|db| db.verify_library().map_err(|e| e.to_string()), |_| {})
-            .unwrap();
+        assert!(root.open_database(|db| db.verify_library().map_err(|e| e.to_string()), |_| {}).is_err());
         assert_eq!(root.active(), profile.canonicalize().unwrap());
         assert_eq!(fs::read(&journal).unwrap(), old_bytes);
-        assert!(root.error().unwrap().contains("切换日志未能写入"));
+        assert!(root.ensure_current().is_err());
         drop(deny_replace);
+        drop(root);
+        let mut root = LibraryRoot::lock(&profile).unwrap();
         root.open_database(|db| db.verify_library().map_err(|e| e.to_string()), |_| {})
             .unwrap();
         assert_eq!(root.active(), candidate);
-        println!("Win32 sharing denied pointer replacement. Original opened, then retry switched after releasing the lock.");
+        println!("Win32 sharing denied replacement. Session refused writes, restart consumed intact legacy Pending.");
     }
 
     #[cfg(windows)]

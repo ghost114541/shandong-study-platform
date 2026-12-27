@@ -405,3 +405,125 @@ fn dev010_t28_ntfs_permission_denial_does_not_publish_a_backup() {
         "NTFS denied writes to the isolated backup directory; archive publication did not occur."
     );
 }
+
+#[test]
+fn d1b1_populated_preservation() {
+    use super::{FavoriteCommand, FavoriteRef, ImportPaper, ReviewInput, Verdict};
+    use sha2::{Digest, Sha256};
+    use std::collections::BTreeMap;
+    fn inventory(base: &Path, dir: &Path, out: &mut BTreeMap<String, String>) {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                inventory(base, &path, out);
+                continue;
+            }
+            let name = path
+                .strip_prefix(base)
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .replace('\\', "/");
+            let hash = Sha256::digest(fs::read(&path).unwrap())
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            out.insert(name, hash);
+        }
+    }
+    for v in [9, 10, 11] {
+        let lab = tempfile::tempdir().unwrap().keep();
+        let base = lab.join("root");
+        fs::create_dir(&base).unwrap();
+        let path = base.join(DATABASE_FILENAME);
+        let mut c = Connection::open(&path).unwrap();
+        c.pragma_update(None, "foreign_keys", true).unwrap();
+        migrations::migrate(&mut c, &migrations::current_migrations()[..v]).unwrap();
+        drop(c);
+        let mut db = Database::open_active(&path).unwrap();
+        db.create_question("rate", "math").unwrap();
+        let pin = db
+            .append_revision("rate", Scope::Public, None, &item())
+            .unwrap();
+        let user = db.append_user_revision("rate", Some(pin), &item()).unwrap();
+        db.record_review(
+            user,
+            ReviewInput {
+                reviewer: "合成核对",
+                checked_on: "2025-01-01",
+                evidence: "合成记录",
+                verdict: Verdict::Passed,
+                expires_on: None,
+                review_of: None,
+            },
+        )
+        .unwrap();
+        db.change_favorites(FavoriteCommand::Add {
+            collection: "default".into(),
+            targets: vec![FavoriteRef {
+                kind: super::favorites::FavoriteKind::Question,
+                id: "rate".into(),
+            }],
+        })
+        .unwrap();
+        db.save_composition("fixed", "固定版本", &[pin]).unwrap();
+        let img = db.import_attachment(&png(), Some("image/png")).unwrap();
+        db.put_draft(&draft("rate", 1, Some(user), vec![img.id]))
+            .unwrap();
+        let pdf = lab.join("source.pdf");
+        fs::write(
+            &pdf,
+            include_bytes!("../../../output/dev007/fixtures/original.pdf"),
+        )
+        .unwrap();
+        db.import_paper_pdf(
+            &pdf,
+            &ImportPaper {
+                paper_id: None,
+                role: "original".into(),
+                title: "合成保全".into(),
+                subject_id: "math".into(),
+                year: Some(2026),
+                region: None,
+                source: None,
+            },
+        )
+        .unwrap();
+        fs::write(base.join("questions.json"), b"{  }\n").unwrap();
+        db.create_backup(&lab.join("rich.knowbackup"), "rich", &mut |_, _, _| Ok(()))
+            .unwrap();
+        db.recover_resource_packs().unwrap();
+        let fingerprint = db.hold_upgrade_state().unwrap().fingerprint.clone();
+        let history = db.backup_history().unwrap();
+        assert_eq!(history.len(), 1);
+        assert!(history[0].verified);
+        drop(db);
+        let mut before = BTreeMap::new();
+        inventory(&base, &base, &mut before);
+        assert!(before.keys().any(|k| k.starts_with("attachments/")));
+        assert!(before.keys().any(|k| k.starts_with("paper-pdfs/")));
+        println!("v{v} all tables raw fingerprint {fingerprint} files {before:?}");
+        for n in 1..=2 {
+            let mut active = Database::open_active(&path).unwrap();
+            active.recover_resource_packs().unwrap();
+            active.reject_interrupted_backups().unwrap();
+            assert_eq!(active.schema_version().unwrap(), v as i32);
+            assert_eq!(
+                active.hold_upgrade_state().unwrap().fingerprint,
+                fingerprint
+            );
+            assert_eq!(
+                active.load_composition("fixed").unwrap().items[0]
+                    .revision
+                    .id,
+                pin
+            );
+            assert_eq!(active.current_revision("rate").unwrap().unwrap().id, user);
+            drop(active);
+            let mut after = BTreeMap::new();
+            inventory(&base, &base, &mut after);
+            assert_eq!(after, before);
+            println!("v{v} reopen {n} raw rows, complete file set and bytes identical");
+        }
+    }
+}

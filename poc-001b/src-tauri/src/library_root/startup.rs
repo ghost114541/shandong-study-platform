@@ -333,7 +333,12 @@ impl LibraryRoot {
             None => {
                 require(!has_init && !exists(&sibling)? && entries == ["profile.lock"])?;
                 if !fresh {
-                    require(before[6].is_some())?;
+                    if before[6].is_none() {
+                        return Err(
+                            "配置目录已存在但没有数据库，无法证明是全新配置。已停止自动创建。"
+                                .into(),
+                        );
+                    }
                     require(contents.iter().all(|n| {
                         matches!(
                             n.as_str(),
@@ -344,6 +349,7 @@ impl LibraryRoot {
                                 | "study.sqlite3-shm"
                                 | "study.sqlite3-journal"
                                 | "pack-install.lock"
+                                | "pack-staging"
                                 | "questions.json"
                                 | "attachments"
                                 | "paper-pdfs"
@@ -479,6 +485,10 @@ impl LibraryRoot {
                 identity(&self.guard.profile).map_err(io_error)? == id(&self.profile, true)?
                     && identity(&self.guard.control).map_err(io_error)? == id(&self.control, true)?,
             )?;
+            require(
+                identity(&self._profile_lock).map_err(io_error)?
+                    == id(&self.control.join("profile.lock"), false)?,
+            )?;
             require(self.guard.disk == read(&self.control.join("root.json"))?)?;
             if let Some(r) = &self.guard.record {
                 check_record(r, &self.profile, &self.control)?;
@@ -514,6 +524,7 @@ impl LibraryRoot {
         }
         point("write", self)?;
         require(read(&root)? == self.guard.disk && read(&temp)?.as_ref() == Some(&expected))?;
+        point("publish-control", self)?;
         publish(&temp, &root, self.guard.disk.is_some())?;
         point("readback", self)?;
         require(read(&root)?.as_ref() == Some(&expected))?;
@@ -593,6 +604,12 @@ impl LibraryRoot {
         if matches!(r.init, Init::Complete(_)) {
             return Ok(());
         }
+        let mut expected = vec!["profile.lock".to_owned(), "root.json".to_owned()];
+        for g in 0..=r.generation {
+            expected.push(format!("init-{g:016x}.seal"));
+        }
+        expected.sort();
+        require(names(&self.control)? == expected)?;
         let stage = self.profile.join(format!(".init-{}", r.operation));
         let mut sibling = self.profile.file_name().ok_or(CONFLICT)?.to_owned();
         sibling.push(".knowpaper-libraries");
@@ -616,6 +633,7 @@ impl LibraryRoot {
             }
             self.ensure_current()?;
             require(!exists(&target)?)?;
+            clean_sidecars(&self.profile)?;
             fs::create_dir(&stage).map_err(io_error)?;
             let dir = pinned_open(&stage, true, true).map_err(io_error)?;
             let stage_id = identity(&dir).map_err(io_error)?;

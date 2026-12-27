@@ -5,7 +5,7 @@ use std::process::Command;
 thread_local! { static FAULT:Cell<&'static str>=const {Cell::new("")}; }
 pub(super) fn inject(name: &str, root: &LibraryRoot) -> R<()> {
     match (FAULT.get(), name) {
-        ("root-race", "before-building") => write_new(&root.control.join("root.json"), b"foreign"),
+        ("root-race", "publish-control") => write_new(&root.control.join("root.json"), b"foreign"),
         ("db-race", "before-move") => write_new(&root.profile.join(DATABASE_FILENAME), b"foreign"),
         ("mutated", "readback") => {
             fs::write(root.control.join("root.json"), b"wrong").unwrap();
@@ -104,6 +104,49 @@ fn boundaries() {
             }
             println!("{f} refused twice");
         }
+    }
+    for scenario in [
+        "stage-altered",
+        "target-altered",
+        "both-missing",
+        "sidecar",
+        "partial-log",
+    ] {
+        let p = lab();
+        interrupt(
+            &p,
+            if scenario == "target-altered" {
+                "moved"
+            } else {
+                "ready"
+            },
+        );
+        let record = read_record(&p);
+        let source = p
+            .join(format!(".init-{}", record.operation))
+            .join(DATABASE_FILENAME);
+        let target = p.join(DATABASE_FILENAME);
+        let residue = match scenario {
+            "stage-altered" => source,
+            "target-altered" => target.clone(),
+            "both-missing" => {
+                let held = p.parent().unwrap().join("held");
+                fs::rename(source, &held).unwrap();
+                held
+            }
+            "sidecar" => p.join("study.sqlite3-shm"),
+            _ => p.join("data-protection/write-unknown.tmp"),
+        };
+        if scenario != "both-missing" {
+            fs::write(&residue, b"foreign").unwrap();
+        }
+        let before = digest(&residue);
+        for _ in 0..2 {
+            assert!(open(&p).is_err());
+        }
+        assert_eq!(before, digest(&residue));
+        assert_eq!(target.exists(), scenario == "target-altered");
+        println!("Ready {scenario} refused twice, residue retained {before}");
     }
     for f in ["write", "mutated", "readback"] {
         let p = lab();

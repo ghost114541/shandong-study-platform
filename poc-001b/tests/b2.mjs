@@ -337,7 +337,12 @@ try {
     await screen('fresh')
     mark('D01 isolated first launch')
   }
-  if (process.argv[7]==='--daily') {
+  if(process.argv[7]==='--d1b1'){
+    const { run } = await import('./d1b1.mjs')
+    await run({call, invoke, inventory, root, L, shot, screen, home, click, press, visible, check, evaluate, chooseFile, stop, start,
+      profile, outputDir:resolve(outputDir), pid:()=>processHandle.pid})
+    assert.equal(sha256(executable),hash)
+  } else if (process.argv[7]==='--daily') {
     await restore(seed)
     const {daily}=await import('./daily.mjs')
     await daily({call,inventory,press,shot,click,visible,check,input})

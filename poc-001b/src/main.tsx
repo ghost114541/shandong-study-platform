@@ -59,6 +59,7 @@ function App() {
   const [lessons,setLessons] = useState(false)
   const [exactAvailable, setExactAvailable] = useState(false)
   const [recoveryNotice, setRecoveryNotice] = useState(false)
+  const [startupError, setStartupError] = useState('')
   const [startupWarning, setStartupWarning] = useState('')
   const [canKeep, setCanKeep] = useState(false)
   const pendingAction = useRef<{ action: () => void; drafts: DraftProtection[] } | null>(null)
@@ -83,7 +84,10 @@ function App() {
       setExactAvailable((status.schema_version ?? 0) >= 10)
       setStartupWarning(status.error ?? status.layout_warning ?? status.pack_warning ?? (status.previous && status.phase === 'complete'
         ? '已打开切换后的资源库。可在数据管理中回退。' : ''))
-    }).catch(() => {})
+    }).catch((error: unknown) => {
+      const reason = error && typeof error === 'object' && 'message' in error ? String(error.message) : String(error)
+      setStartupError(reason || '无法确认资源库状态。')
+    })
   }, [])
 
   const confirmLeave = useCallback((action: () => void) => {
@@ -200,6 +204,12 @@ function App() {
       setWorkspace(next)
     })
   }
+
+  if (startupError) return <main className="panel" role="alert">
+    <h1>资源库未能安全打开</h1>
+    <p>{startupError}</p>
+    <p>请关闭其他知卷窗口并检查原存储位置。保留数据库、日志和临时文件，确认原因后再重新启动。</p>
+  </main>
 
   return <>
     <nav className="workspace-switch" aria-label="切换工作区">
