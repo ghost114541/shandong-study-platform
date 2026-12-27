@@ -1,0 +1,63 @@
+client 6c41c3e4ef1e0bd2cf335f6f3869cbc9cbc3818ec7ac4d9b65fbf32eb3b97d0e
+process 15068 schema 11 Complete 3 05150f0c56c5f56bc1eb7731fa117329 file 562949956231469
+inventory fresh integrity ok, FK empty, sequences checked
+Error: Timed out: 新建讲解
+    at until (file:///<workspace>/final002/poc-001b/tests/b2.mjs:56:9)
+    at async run (file:///<workspace>/final002/poc-001b/tests/d1b1.mjs:65:3)
+    at async file:///<workspace>/final002/poc-001b/tests/b2.mjs:347:5
+SQLite 题库
+知识库
+试题检索
+试卷库
+我的收藏
+自定义组卷
+资源管理
+数据管理
+旧版 JSON 演示
+知识库
+
+学科
+语文
+数学
+英语
+物理
+化学
+生物
+思想政治
+历史
+地理
+数学知识点
+▸
+演示 · 函数 0 道试题
+新建用户知识点
+知识点名称
+上级知识点
+无（顶层）
+演示 · 函数
+演示 · 函数 / 演示 · 二次函数
+排序值
+创建知识点
+演示 · 函数
+
+公共标准（演示） · 已启用
+
+上级知识点 无 · 直接关联 0 道试题
+
+收藏知识点
+查看关联试题
+
+别名 无
+
+添加别名
+保存别名
+14534 failure
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: Timed out: 新建讲解
+    at until (file:///<workspace>/final002/poc-001b/tests/b2.mjs:56:9)
+    at async run (file:///<workspace>/final002/poc-001b/tests/d1b1.mjs:65:3)
+    at async file:///<workspace>/final002/poc-001b/tests/b2.mjs:347:5
+
+Node.js v24.13.0

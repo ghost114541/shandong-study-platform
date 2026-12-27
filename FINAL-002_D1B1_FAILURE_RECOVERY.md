@@ -1,3 +1,27 @@
+# 断点、发布与拒绝条件
+
+## Windows 文件行为
+
+|对象|实现与实测|
+|---|---|
+|A 首次 root.json|同目录 create_new 临时文件，write_all、sync_all、关闭。MoveFileExW 标志 8。最终检查之后注入竞争记录，Win32 返回 183，竞争字节未变，没有 DB。|
+|B 后续 root.json|比对旧记录身份和原始字节，校验同操作及代次，MoveFileExW 标志 9，仅此路径允许同卷替换。核新文件身份和全部字节。[共享拒绝实测](final002d1b1-evidence/continued/r5-dev0101_control_write_failure_preserves_committed_root.txt)使用旧格式 Pending，原指针未改，当前会话停写。v3 写前、写后和回读篡改另有测试。|
+|C 数据库|暂存库 verify_library，TRUNCATE checkpoint 必须返回 (0,0,0)，切换 DELETE、显式关闭、主文件 sync_all，独立只读复验并检查边车。标志 8 禁用跨卷复制与替换。注入目标返回 183，保留外来文件。发布前后比较身份、长度与 SHA-256。|
+
+[断点日志](final002d1b1-evidence/continued/r5-boundaries.txt) · [错误输入](final002d1b1-evidence/continued/r5-negatives.txt)。A/B/C 依赖同卷移动与双方遵守锁。WRITE_THROUGH 是本次请求的写穿标志，文件同步、重新打开及进程重启均有证据。未对目录句柄执行独立 fsync，无法由本次结果证明目录元数据在任意硬断电后持久。没有卷级刷新或真实断电验收。非 Windows 分支未实测。
+
+## 恢复结果
+
+- Building 前已有目录重新分类。Building 后中断返回操作号，不自动续建。不删除现场。
+- Ready 无目标重新验证暂存再移动。目标已出现必须暂存为空、同身份、同 SHA、完整默认数据和结构。暂存被改、目标被改、两处都缺失、目标冲突、额外 SHM 或控制残件均连续两次拒绝。
+- Published 只补同操作 Complete。Complete 丢库停止。不能回退到创建 9。
+- 每个 v3 代次在移动前独占写入 init-*.seal，含本次根文件身份及内容摘要。发生移动失败、下一代凭据孤立或回读冲突时，保守停写，可能需人工核验。未实现自动修复、删残件或按时间挑选根。无法证实的结果绝不作为成功返回。
+- 断点注入为测试代码在指定位置返回错误并释放句柄，进程竞争和正常重启另有实测。未把模拟错误记作断电或强杀。
+
+---
+
+## 预检历史 · 846613a 留存原文，状态由上文更新
+
 # 首次初始化断点审查
 
 下表为推导与待批验证要求，未注入故障。

@@ -1,0 +1,30 @@
+{
+  "baseline": [
+    {
+      "id": "backup-328YUm",
+      "format_version": 1,
+      "created_at": "2026-12-27 23:00:52",
+      "backup_type": "full",
+      "schema_version": 11,
+      "archive_sha256": "6217074dde90c11b74c4275b831ed84492b32f3c12577c6adca62da4b66cf1cf",
+      "file_count": 1,
+      "verified": 1,
+      "error": null,
+      "location_label": "synthetic.knowbackup"
+    }
+  ],
+  "receipt": [
+    {
+      "id": "backup-328YUm",
+      "format_version": 1,
+      "created_at": "2026-12-27 23:00:52",
+      "backup_type": "full",
+      "schema_version": 11,
+      "archive_sha256": null,
+      "file_count": 0,
+      "verified": 0,
+      "error": "备份中断，未完成验证。",
+      "location_label": "synthetic.knowbackup"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+client 6473200ff6928ba783322bea57dd86461af4980be054eaed3622e92804d0c0f7
+process 2004 schema 11 Complete 3 6aa9dea2b69352a9dce45db7000a7723 file 562949956232213
+inventory fresh integrity ok, FK empty, sequences checked
+6723 entry
+saved saved lesson, favorite, search, paper, fixed revision 1 newer 2
+inventory before integrity ok, FK empty, sequences checked
+process 17428 schema 11 Complete 3 6aa9dea2b69352a9dce45db7000a7723 file 562949956232213
+inventory restart integrity ok, FK empty, sequences checked
+readback saved lesson, favorite, search, paper, fixed revision 1 newer 2
+9277 lesson
+dialog create_backup 保存知卷完整备份
+inventory backed integrity ok, FK empty, sequences checked
+dialog preview_restore 选择知卷备份
+process 26988 schema 11 Complete 9 6aa9dea2b69352a9dce45db7000a7723 file 1125899909653610
+restored saved lesson, favorite, search, paper, fixed revision 1 newer 2
+inventory restored-inventory integrity ok, FK empty, sequences checked
+process 8016 schema 11 Complete 13 6aa9dea2b69352a9dce45db7000a7723 file 562949956232213
+inventory rollback integrity ok, FK empty, sequences checked
+rollback-read saved lesson, favorite, search, paper, fixed revision 1 newer 2
+D1B1 CLIENT PASS

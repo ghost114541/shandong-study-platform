@@ -1,0 +1,77 @@
+{
+  "archive": "6217074dde90c11b74c4275b831ed84492b32f3c12577c6adca62da4b66cf1cf",
+  "builds": {
+    "final": {
+      "commit": "9fba90cf87f5fb84f68573acbc7bb48b2feb8a81",
+      "config": {
+        "build": {
+          "beforeBuildCommand": ""
+        },
+        "identifier": "org.shandong-study.score-b-test-d1b16e04"
+      },
+      "configHash": "79ecb80297e7ca21f1b39fc76b96b5e17a396327024cd6b76161156694efbf33",
+      "exe": "e613693ed4c268df911b7e18396053fe3e28644f0def25a55bcdbd8bf4a164ce"
+    },
+    "final2": {
+      "commit": "16f71cebfc73b7c89534e4f73805666675c42a6c",
+      "config": {
+        "build": {
+          "beforeBuildCommand": ""
+        },
+        "identifier": "org.shandong-study.score-b-test-d1b16e05"
+      },
+      "configHash": "9b9722bb3624d5e84c742979f1ab31f98124ba3feec664fca2f6d417fffc7734",
+      "exe": "41c25ecb3efee26c7301eea6b3d35f9b2e552cc19d111cad396be27a3b91774d"
+    },
+    "new": {
+      "commit": "e59f6d3ca1d6bb8b369bc992681fca925568c633",
+      "config": {
+        "build": {
+          "beforeBuildCommand": ""
+        },
+        "identifier": "org.shandong-study.score-b-test-d1b16e02"
+      },
+      "configHash": "29cbe20e1d5204ad6171fca5be8505690e2259f6379dc8b4ab2f8ac9362b356a",
+      "exe": "6c41c3e4ef1e0bd2cf335f6f3869cbc9cbc3818ec7ac4d9b65fbf32eb3b97d0e"
+    },
+    "new2": {
+      "commit": "19782f62db889a72e5b1ac1a7af66b6543652d4e",
+      "config": {
+        "build": {
+          "beforeBuildCommand": ""
+        },
+        "identifier": "org.shandong-study.score-b-test-d1b16e03"
+      },
+      "configHash": "b693ed7fb779ad49b08c2cbe599d97360ba1868ea986af63510dccbfd1cb81b8",
+      "exe": "6473200ff6928ba783322bea57dd86461af4980be054eaed3622e92804d0c0f7"
+    },
+    "old": {
+      "commit": "846613a3102d13357855219b90b6b76ec8c6aa2c",
+      "config": {
+        "build": {
+          "beforeBuildCommand": ""
+        },
+        "identifier": "org.shandong-study.score-b-test-d1b16e01"
+      },
+      "configHash": "f3ca270d2b8adc6601596dff28f2b359b8a9cd1862fdf7ba8cf4b759980274b1",
+      "exe": "99393826e89011a9734eb3b8f2ee9efed095df118b01bc793d70b9095a20071b"
+    }
+  },
+  "canonicalScripts": {
+    "b2.mjs": "352dd35a9e0abb72c50a7a268511f6656e63c80310798084928fadae81081d06",
+    "d1b1-reader.ps1": "e8888fd82df9c0e23b2fb0263f77b8a6518258f0903b3f213e2773baf40ee300",
+    "d1b1-rich.py": "3b8799dd3be407a5708878c80b71499ab68a18d2f5404e2d132e95c5bd94a106",
+    "d1b1.mjs": "9504a9d1e8ee0043da82fff625559f29a6c266ff2b750929e24a895f2d75405d",
+    "windows-pdf-dialog.ps1": "e700b3946ef33785179ad0b8ecb0bd1d69ab6e0f81906967285db4aebfd8b0bc"
+  },
+  "richScripts": {
+    "d1b1-rich.py": "c4a3ea58d9e08a7975b9b8b833960dd6c615cc600f590201bbccf2c306c3ad83",
+    "d1b1.mjs": "9504a9d1e8ee0043da82fff625559f29a6c266ff2b750929e24a895f2d75405d"
+  },
+  "scripts": {
+    "b2.mjs": "352dd35a9e0abb72c50a7a268511f6656e63c80310798084928fadae81081d06",
+    "d1b1-reader.ps1": "7fcfcc1804e287742a5da8a84417f7ef2bdb6dde353983b90d7c310f8937416d",
+    "d1b1.mjs": "c373213f211818dbfbd2b06e6d78688aea4fb9baccbf0d4abdb99caa3eb49876",
+    "windows-pdf-dialog.ps1": "d4edb5fe58272fac7a0ef3829f8111aa6b31503a1b4574377656ca2e92578917"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "pin": 1,
+  "newer": 2,
+  "lessonRead": {
+    "body": {
+      "blocks": [
+        {
+          "doc": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "横向增加一，纵向增加二。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "key": "main",
+          "kind": "rich"
+        },
+        {
+          "key": "ex",
+          "kind": "example",
+          "pinned": 1,
+          "question": "linear-question"
+        }
+      ],
+      "format": 1,
+      "images": [],
+      "title": "斜率"
+    },
+    "effective": [],
+    "reviews": [],
+    "revision": 1
+  },
+  "fixed": {
+    "identity": "kSmo1RTbMN5mry9jrLP7EXwf2CPsA-nMPDHcEjO2E0c",
+    "paper": {
+      "id": "f28fc4cba907d36a1f6937f36ac6e81f",
+      "previous_id": null,
+      "title": "斜率练习",
+      "settings": {
+        "scope": "",
+        "duration_minutes": null,
+        "gap_mm": 4,
+        "answer_space_mm": 0,
+        "groups": [
+          "试题"
+        ]
+      },
+      "mode": "paper",
+      "custom_scoring": false,
+      "identity": "kshEnJifS_achgJl-2DsvpJd0VhNLkzpsp3a7BL3crc",
+      "entries": [
+        {
+          "revision_id": 1,
+          "subject": "数学",
+          "group": "试题",
+          "score": null,
+          "main": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "直线经过点 (1, 3) 与 (3, 7)，求斜率。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": null,
+          "parts": [],
+          "attachments": []
+        }
+      ],
+      "exact_mode": "practice"
+    },
+    "answers": {
+      "id": "f28fc4cba907d36a1f6937f36ac6e81f",
+      "previous_id": null,
+      "title": "斜率练习",
+      "settings": {
+        "scope": "",
+        "duration_minutes": null,
+        "gap_mm": 4,
+        "answer_space_mm": 0,
+        "groups": [
+          "试题"
+        ]
+      },
+      "mode": "answers",
+      "custom_scoring": false,
+      "identity": "nZuGEGRqx47jr2bTT_tIBUTgx9uByUjyMx9eWykgWqI",
+      "entries": [
+        {
+          "revision_id": 1,
+          "subject": "数学",
+          "group": "试题",
+          "score": null,
+          "context": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "直线经过点 (1, 3) 与 (3, 7)，求斜率。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "main": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "斜率为二。",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          },
+          "analysis": null,
+          "parts": [],
+          "attachments": []
+        }
+      ],
+      "exact_mode": "practice"
+    }
+  }
+}

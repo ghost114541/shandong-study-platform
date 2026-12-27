@@ -1,0 +1,8 @@
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+Win32 sharing denied replacement. Session refused writes, restart consumed intact legacy Pending.
+test library_root::safety_tests::dev0101_control_write_failure_preserves_committed_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.37s

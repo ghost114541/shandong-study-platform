@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
 export async function run({call, invoke, inventory, root, L, shot, screen, home, click, press, visible, check,
-  chooseFile, stop, start, profile, outputDir, pid}) {
+  chooseFile, evaluate, stop, start, profile, outputDir, pid}) {
   const phase=process.argv[8]
   if (phase==='before-building') {
     assert.equal(await call('database_status'),9)
@@ -15,6 +15,59 @@ export async function run({call, invoke, inventory, root, L, shot, screen, home,
   const record=()=>JSON.parse(readFileSync(join(profile,'data-protection','root.json'),'utf8'))
   const first=record()
   assert.equal(first.version,3)
+  if(phase==='existing'){
+    const reboot=async version=>{
+      const old=pid()
+      await stop()
+      await start()
+      assert.notEqual(pid(),old)
+      assert.equal(await call('database_status'),version)
+      const r=record()
+      assert.equal(r.version,3)
+      assert.equal(r.operation,first.operation)
+      assert.deepEqual(r.init,first.init)
+      assert.equal(r.library.phase,'complete')
+      console.log('reopen',pid(),version,r.generation,r.operation)
+    }
+    if(process.argv[9]==='--resume9'){
+      assert.equal(first.generation,19)
+      assert.equal(await call('database_status'),9)
+      assert.ok(first.library.previous.endsWith(profile))
+      await call('rollback_library')
+      await reboot(11)
+    }
+    const original=await root()
+    for(const v of [9,10,11]){
+      const file=join(outputDir,'..','rich-'+v+'.knowbackup')
+      const preview=await chooseFile('preview_restore','选择知卷备份',file)
+      assert.equal(preview.manifest.schema_version,v)
+      await call('confirm_restore')
+      await reboot(v)
+      const path=await root()
+      assert.notEqual(path,original)
+      const before=await inventory('existing-'+v)
+      assert.equal(before.schema_migration.count,v)
+      assert.ok(before.question_revision.count>=2 && before.edit_draft.count && before.backup_record.count)
+      assert.ok(Object.keys(before).some(k=>k.startsWith('attachments/')))
+      assert.ok(Object.keys(before).some(k=>k.startsWith('paper-pdfs/')))
+      await click('数据管理')
+      await visible('Schema '+v)
+      assert.equal(await evaluate('document.body.innerText.includes("升级资源库至 Schema 10")'),v===9)
+      assert.equal(await evaluate('document.querySelector(".workspace-switch").innerText.includes("精确组卷")'),v>=10)
+      if(v===10)await click('精确组卷')
+      const query={subject_id:'math',page:0,page_size:10,scope:'all',keyword:'数据保护',descendants:false}
+      assert.deepEqual((await call('search_questions',{query})).hits.map(x=>x.id),['rate'])
+      await reboot(v)
+      assert.equal(await root(),path)
+      assert.deepEqual(await inventory('existing-restart-'+v),before)
+      console.log('schema',v,'status, navigation, search, all rows and resources equal')
+      await call('rollback_library')
+      await reboot(11)
+      assert.equal(await root(),original)
+    }
+    console.log('D1B1 EXISTING PASS')
+    return
+  }
   if(phase!=='client'){
     assert.equal(first.init.state.toLowerCase(),phase)
     const result=await invoke('database_status')

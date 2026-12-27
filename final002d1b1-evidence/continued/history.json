@@ -1,0 +1,68 @@
+[
+  {
+    "version": 1,
+    "name": "core",
+    "checksum": "d4c9be95b6e7015a41fbe6b05ed81d5535bea4e8f80b0d62b7e683fb6a1c8395",
+    "applied_at": "2026-12-27 23:00:47"
+  },
+  {
+    "version": 2,
+    "name": "knowledge",
+    "checksum": "9a3049c8cea905a11f0d9b0bebb78dc78f4a6976156f382dc36ba305168a5ec5",
+    "applied_at": "2026-12-27 23:00:47"
+  },
+  {
+    "version": 3,
+    "name": "search_metadata",
+    "checksum": "1ce1b74ae4ab149818252e8e8ee1a2bdc40410a77f56f2dec8afc0542e869df7",
+    "applied_at": "2026-12-27 23:00:47"
+  },
+  {
+    "version": 4,
+    "name": "attachments",
+    "checksum": "47f18f176415e124abffbe90f3fc67ef662afc2634da20a07efc410bf7a7fb08",
+    "applied_at": "2026-12-27 23:00:47"
+  },
+  {
+    "version": 5,
+    "name": "composition",
+    "checksum": "c19d525c03bf8747dc3ddbd1a27838b78f90126d8a87e7aac0d90d5ce2408106",
+    "applied_at": "2026-12-27 23:00:47"
+  },
+  {
+    "version": 6,
+    "name": "paper_files",
+    "checksum": "f343f6faeb23b3838e924da60fc4ef2b592958e7ca58ca77a0ebe55604bba335",
+    "applied_at": "2026-12-27 23:00:48"
+  },
+  {
+    "version": 7,
+    "name": "favorites",
+    "checksum": "5a6ef4139723ecc84a6444892ba4757fd56c899035b58c81b70e94381a6d4830",
+    "applied_at": "2026-12-27 23:00:48"
+  },
+  {
+    "version": 8,
+    "name": "resource_packs",
+    "checksum": "e447bc649b322a0b9ed1d97e0ce5cde9b7c538909cf36d24063fec9afedb33f4",
+    "applied_at": "2026-12-27 23:00:48"
+  },
+  {
+    "version": 9,
+    "name": "data_protection",
+    "checksum": "0cd2a1846111ef0b6d3d72146ba3e69bc208027e38fa634b037b702af856e919",
+    "applied_at": "2026-12-27 23:00:48"
+  },
+  {
+    "version": 10,
+    "name": "exact_scores",
+    "checksum": "c519081c743f6bd8a99997dabb51e5dc9709087900eeca27a3efa52a775a2722",
+    "applied_at": "2026-12-27 23:00:48"
+  },
+  {
+    "version": 11,
+    "name": "lessons",
+    "checksum": "aeb00579308fdc1106eab821ff5245a0bd7595d9686b69b755cadcef3c6d73fe",
+    "applied_at": "2026-12-27 23:00:48"
+  }
+]

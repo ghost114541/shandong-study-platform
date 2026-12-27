@@ -1,0 +1,40 @@
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+fault=before-building stop=injected before-building
+before-building refused twice
+fault=building stop=injected building
+building refused twice
+fault=ready stop=injected ready
+ready recovered same operation ecb9c269290bc8201ade35b18bdcedfe
+fault=moved stop=injected moved
+moved recovered same operation a01053f0019bfc57e67bd45beef01c86
+fault=published stop=injected published
+published recovered same operation afa71051dfdf3a51881ce81a2f60767f
+fault=complete stop=injected complete
+complete recovered same operation 878ef4851b1a9f6e96c3febf100762bc
+fault=root-race stop=资源库路径或文件访问失败。当文件已存在时，无法创建该文件。 (os error 183)
+root-race refused twice
+fault=db-race stop=资源库路径或文件访问失败。当文件已存在时，无法创建该文件。 (os error 183)
+db-race refused twice
+fault=write stop=injected write
+write refused twice
+fault=mutated stop=资源库控制记录或文件身份冲突。已停止写入，请保留现场。
+mutated refused twice
+fault=ready stop=injected ready
+Ready stage-altered refused twice, residue retained 656771905e1ef731f65cd0a0d9fb061238380a1a012e6abdf846ecc7d2ea36fd
+fault=moved stop=injected moved
+Ready target-altered refused twice, residue retained 656771905e1ef731f65cd0a0d9fb061238380a1a012e6abdf846ecc7d2ea36fd
+fault=ready stop=injected ready
+Ready both-missing refused twice, residue retained 91a0b62aaac5bd980d01c6e41a9884ea4d839c398cb42e35ada9218025efd40c
+fault=ready stop=injected ready
+Ready sidecar refused twice, residue retained 656771905e1ef731f65cd0a0d9fb061238380a1a012e6abdf846ecc7d2ea36fd
+fault=ready stop=injected ready
+Ready partial-log refused twice, residue retained 656771905e1ef731f65cd0a0d9fb061238380a1a012e6abdf846ecc7d2ea36fd
+active write poisoned, write guard closed
+active mutated poisoned, write guard closed
+active readback poisoned, write guard closed
+test library_root::startup::tests::boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 4.76s

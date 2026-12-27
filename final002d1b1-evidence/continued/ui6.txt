@@ -1,0 +1,22 @@
+client 41c25ecb3efee26c7301eea6b3d35f9b2e552cc19d111cad396be27a3b91774d
+process 37728 schema 11 Complete 3 6538aad6227dd121539af8dd5a13e348 file 1125899909667632
+inventory fresh integrity ok, FK empty, sequences checked
+7011 entry
+saved saved lesson, favorite, search, paper, fixed revision 1 newer 2
+inventory before integrity ok, FK empty, sequences checked
+process 16540 schema 11 Complete 3 6538aad6227dd121539af8dd5a13e348 file 1125899909667632
+inventory restart integrity ok, FK empty, sequences checked
+readback saved lesson, favorite, search, paper, fixed revision 1 newer 2
+9563 lesson
+dialog create_backup 保存知卷完整备份
+inventory backed integrity ok, FK empty, sequences checked
+dialog preview_restore 选择知卷备份
+process 37228 schema 11 Complete 9 6538aad6227dd121539af8dd5a13e348 file 2814749769935216
+restored saved lesson, favorite, search, paper, fixed revision 1 newer 2
+inventory restored-inventory integrity ok, FK empty, sequences checked
+process 17888 schema 11 Complete 13 6538aad6227dd121539af8dd5a13e348 file 1125899909667632
+inventory rollback integrity ok, FK empty, sequences checked
+rollback-read saved lesson, favorite, search, paper, fixed revision 1 newer 2
+16833 missing-root
+missing root refused 20952 资源库控制记录或文件身份冲突。已停止写入，请保留现场。
+D1B1 CLIENT PASS

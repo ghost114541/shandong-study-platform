@@ -1,0 +1,7 @@
+> knowpaper-preview@0.2.1 tauri
+> tauri build --debug --no-bundle --config <workspace>/d1work/new.json
+
+        Info Looking up installed tauri packages to check mismatched versions...
+   Compiling shandong-poc-001b v0.2.1 (<workspace>\final002\poc-001b\src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.65s
+       Built application at: <workspace>\final002\poc-001b\src-tauri\target\debug\knowpaper-preview.exe

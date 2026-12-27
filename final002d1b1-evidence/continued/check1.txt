@@ -1,0 +1,85 @@
+Compiling vswhom-sys v0.1.3
+    Checking libsqlite3-sys v0.40.0
+   Compiling vswhom v0.1.0
+   Compiling embed-resource v3.0.12
+    Checking rusqlite v0.42.0
+   Compiling tauri-winres v0.3.7
+   Compiling tauri-build v2.7.5
+   Compiling shandong-poc-001b v0.2.1 (<workspace>\final002\poc-001b\src-tauri)
+error[E0505]: cannot move out of `window` because it is borrowed
+   --> src\protection_ipc.rs:165:21
+    |
+161 | pub async fn discard_restore(window: WebviewWindow) -> Result<()> {
+    |                              ------ binding `window` declared here
+162 |     let session = window.state::<ProtectionSession>();
+    |                   ------ borrow of `window` occurs here
+...
+165 |     protection_task(window, move || {
+    |                     ^^^^^^ move out of `window` occurs here
+...
+172 | }
+    | - borrow might be used here, when `_busy` is dropped and runs the `Drop` code for type `protection_ipc::Busy`
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+162 |     let session = window.clone().state::<ProtectionSession>();
+    |                         ++++++++
+
+error[E0624]: method `persist` is private
+   --> src\library_root.rs:175:22
+    |
+175 |                 self.persist(next)?;
+    |                      ^^^^^^^ private method
+    |
+   ::: src\library_root\startup.rs:274:5
+    |
+274 |     fn persist(&mut self,next:Journal)->R<()>{
+    |     ----------------------------------------- private method defined here
+
+error[E0624]: method `persist` is private
+   --> src\library_root.rs:315:14
+    |
+315 |         self.persist(next)?;
+    |              ^^^^^^^ private method
+    |
+   ::: src\library_root\startup.rs:274:5
+    |
+274 |     fn persist(&mut self,next:Journal)->R<()>{
+    |     ----------------------------------------- private method defined here
+
+error[E0624]: method `persist` is private
+   --> src\library_root.rs:417:14
+    |
+417 |         self.persist(next)
+    |              ^^^^^^^ private method
+    |
+   ::: src\library_root\startup.rs:274:5
+    |
+274 |     fn persist(&mut self,next:Journal)->R<()>{
+    |     ----------------------------------------- private method defined here
+
+error[E0624]: method `persist` is private
+   --> src\library_root.rs:469:14
+    |
+469 |         self.persist(next)
+    |              ^^^^^^^ private method
+    |
+   ::: src\library_root\startup.rs:274:5
+    |
+274 |     fn persist(&mut self,next:Journal)->R<()>{
+    |     ----------------------------------------- private method defined here
+
+error[E0624]: method `persist` is private
+   --> src\library_root.rs:521:14
+    |
+521 |         self.persist(next)
+    |              ^^^^^^^ private method
+    |
+   ::: src\library_root\startup.rs:274:5
+    |
+274 |     fn persist(&mut self,next:Journal)->R<()>{
+    |     ----------------------------------------- private method defined here
+
+Some errors have detailed explanations: E0505, E0624.
+For more information about an error, try `rustc --explain E0505`.
+error: could not compile `shandong-poc-001b` (bin "shandong-poc-001b") due to 6 previous errors

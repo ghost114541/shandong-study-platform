@@ -1,0 +1,22 @@
+Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+legacy journal=0 existing 9 identical 43493888f024a2764918826c378ac4dce334c70fc4bf6182e3488d203e3d7c45
+legacy journal=1 existing 9 identical b920883bc2ec4b31db2c129a87a65dcf174c50ffe9b2d36348bbb6cc84afe5b5
+legacy journal=2 existing 9 identical e95ed57dfa476fb563504c46d2b2b969a5a31f521bf1da0c17d67c9a3b959434
+restore v3 retained operation 271fdf539dcd92054fe4b55e167a1b22, generation 9, schema 11
+reopen identical DB sha256 ad9fa897a172bd2bb6a1d10f65b150c467f836080b246d5cf20ff943f4a169b6
+copy v3 retained operation 271fdf539dcd92054fe4b55e167a1b22, generation 15, schema 11
+reopen identical DB sha256 ad9fa897a172bd2bb6a1d10f65b150c467f836080b246d5cf20ff943f4a169b6
+rollback v3 retained operation 271fdf539dcd92054fe4b55e167a1b22, generation 19, schema 11
+reopen identical DB sha256 ad9fa897a172bd2bb6a1d10f65b150c467f836080b246d5cf20ff943f4a169b6
+restore9 v3 retained operation 271fdf539dcd92054fe4b55e167a1b22, generation 25, schema 9
+reopen identical DB sha256 8f91ccf9c1dd2d2fde27cdc27c3d224fd5e9ef5d585c1e68b58f374345057d55
+upgrade v3 retained operation 271fdf539dcd92054fe4b55e167a1b22, generation 31, schema 10
+reopen identical DB sha256 839670247eac36492715af98bbe4055bb2f591edd533828209f68ccf56f49280
+rollback v3 retained operation 271fdf539dcd92054fe4b55e167a1b22, generation 35, schema 9
+reopen identical DB sha256 8eac8cfd560f36df6b6e03860dacaacb8c39d1462e4dd66d3ca7dae1c42bfdf0
+test library_root::startup::tests::compatibility ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 3.88s

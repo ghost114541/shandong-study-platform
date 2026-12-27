@@ -1,0 +1,16 @@
+Compiling shandong-poc-001b v0.2.1 (<workspace>\final002\poc-001b\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.77s
+     Running unittests src\lib.rs (src-tauri\target\debug\build\shandong-poc-001b/38fe60b186814a8b\out\shandong_poc_001b-38fe60b186814a8b.exe)
+
+running 1 test
+active 1 refused, 163840 bytes identical
+active 2 refused, 196608 bytes identical
+active 3 refused, 229376 bytes identical
+active 4 refused, 258048 bytes identical
+active 5 refused, 262144 bytes identical
+active 6 refused, 303104 bytes identical
+active 7 refused, 360448 bytes identical
+active 8 refused, 512000 bytes identical
+test db::startup::historical_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 85 filtered out; finished in 0.18s

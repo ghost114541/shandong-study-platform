@@ -1,5 +1,13 @@
 # 缺口与优先级
 
+## FINAL-002-D.1-B.1 · DEC-D1-06 已实施，待网页端独立验收
+
+**FINAL-002 PARTIAL，D-R01 P1 OPEN。** 网页端认可预检，批准首次无覆盖发布 v3 Building。新配置直接建 11，已有 9、10、11 严格打开。Windows 合成客户端与定向回归见 [报告](FINAL-002_D1B1_REPORT.md) 和 [矩阵](FINAL-002_D1B1_TEST_MATRIX.md)。原先 BLOCKED 指预检历史。本轮未进入 B.2、B.3 或 FINAL-003。
+
+- D1B1-R01 P1　Building 前无可续操作。空窗重分类、旧读者先建 9 验证完成，待审。
+- D1B1-R02 P1　普通恢复、复制、回退、9→10 保持 v3，结果不明停写。开发侧通过，待审。原始历史二进制 BLOCKED，仅有隔离历史源码重建。
+- D1B1-R03 P2 OPEN → FINAL-005　外部移除控制日志后新版识别残留并停止。旧程序及外部直接访问仍有风险。未获得 G05 正式库许可。
+
 ## FINAL-002-D.1-B.1 · 首启预检 P1 BLOCKED
 
 网页端已验收 D.1-A PASS 并关闭，DEC-D1-01 至 05 已批准。以下旧阶段待审文字保留作历史记录。**FINAL-002 PARTIAL，D-R01 P1 OPEN。** Windows 隔离探针确认 setup 时 Roaming profile 尚不存在。首次 root.json 仅在 Complete 发布将使旧客户端在中断后仍可走缺日志开库路径。[B.1 预检与修订提案](FINAL-002_D1B1_REPORT.md)待网页端裁定，未改生产、未进入 B.2。

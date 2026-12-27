@@ -1,0 +1,427 @@
+{
+  "schema_migration": {
+    "count": 11,
+    "rows": [
+      [
+        "10307beac8a3fa6c3853aa9d5145ded462d0adf5f2d9bb7c215d570e6edfa6ee",
+        "b400f2b40bfe3a0a5efb99675591971e795b33f871666fa1d35eece97ecdb528"
+      ],
+      [
+        "26aa64e57c3baf509a22f2c7d6665377ef0b9ed444aa3489ce5577df15c0193c",
+        "153029e065b21378e3ca6fe24af8803fd8494b628d30f5e9171609510536c08d"
+      ],
+      [
+        "3fa41a003725024f199536f5fc5dbd5c56a62a45fea5ede8d7be701400288470",
+        "5bd3f6781e9ceab0957e78467cb349c8871e1c686ef794dfe5a6f2871e4ea36e"
+      ],
+      [
+        "50bcd37e93c62229453201509326b8d6a91a43172900c2b7a9b780224d121037",
+        "5f92079ad7f65dc95dda5e0a907669cb9ecdc10c36653516dfca9474274e8210"
+      ],
+      [
+        "6e7c2db23e4b581870a9c67d0879c0840f1050565012c6134b757910a4679c5d",
+        "235f0823df864cd5b9dbfd9b6bfce8ea9557141c45c201c95e84905c2c0ca932"
+      ],
+      [
+        "737d7f854a001f5bb58e8892495cd8762a743dfeb8c987bd1747978ddcf03c27",
+        "9b896828b817995dcc96dff26deda296d2e9b4eee31518f9823cb391f1ce3b17"
+      ],
+      [
+        "77c14c7ee894f3f14ace33d7e15dfb363c3f37ff86811a9c23b5a9e7ead46b03",
+        "90ae2f1d2bb17df80715c5bf4d6eac3bd3f15e36f8688a29900f557c97a46619"
+      ],
+      [
+        "a1bb926c0df35f5a41007d4d376f57f1e020e305e3daa8070ef8e9fd9f5a9d4a",
+        "f79f437713eb42eee2e576faa3a71100772a8b51ff6a881f05f62a7e0ee7a49e"
+      ],
+      [
+        "a63ee6d3032ea042b16961fe24e69a1beb54dec155129a36f49a25ddac6a6c0b",
+        "9c92dd2e99c7a696f7865c8bc63ece4f18fcaef2795b58e73537d6edff3b1959"
+      ],
+      [
+        "d7df0f09af09e741470f2a1b95c4286c61aa86419bddba6487e1fe8103fcc128",
+        "0d4a2dbde2aea603b9e32a88c04d2f513f897f7374c0b1794e721b701c9239a0"
+      ],
+      [
+        "f1d4a05e8395d09f9db03b83bf336bfc6428b15c6e825dec226ff4d75cfc25ad",
+        "8452b1b55cb84128218483a6ea7f5a8833ec74ee9f21039b8f1e53aa8ed438fb"
+      ]
+    ]
+  },
+  "subject": {
+    "count": 9,
+    "rows": [
+      [
+        "0f58cc3377ff35e7594a92d6acfac99591d21a9256374e4cffadb71e4b4b65a1",
+        "d2ab0e19899b821a088edec47fd0c8401d804867c6db634d426da0d28630542b"
+      ],
+      [
+        "19d9456faf279e7a5e35a9d8b60250bfb603695d82b11ee7d05ebf58b4322ce9",
+        "847c36e4e3b23e10053cd8a71f2a9883064ed87a31a6da94411a1a07972a443d"
+      ],
+      [
+        "3704218ed1b3cc5c5f81ce96b718a0c444a702617b4f629b1a41b70da1b12931",
+        "136a36be3a8115beaaa20ea31ab3c0790bff5b253fb899311e879487dbac5b85"
+      ],
+      [
+        "3dd7b552da8dae723ccfeebd49021d7400014d3ecc3cd677925366088231ca89",
+        "11e056e98974976ed2edd3352b507bf5477c36ca2edc81aa2725bb0f8088cae6"
+      ],
+      [
+        "48ceaafd27b0f60e12b8530ffbc6a15bbdfb06c8d5d6e00ed74e97706621469d",
+        "f365c2358fb089e6af2606e757e1d60b7cd93c23aeed9a691d55619f52f2ebde"
+      ],
+      [
+        "5ba93ebd0543db58f81a15103931e067685adaebeb9cad5898dbecf84445a833",
+        "ace9c81a1fb64f36c2db85146380aeb87e162b105e8c38c400b339791d4549d1"
+      ],
+      [
+        "abcbdeb370324c1d10e8adb12f806df8084f6a10c986e3e284ab62d40ff52853",
+        "cf853f55081caacb378fd139340605291d9cf4de5284397d504a55ea93776e9d"
+      ],
+      [
+        "dc2520ee73341d53359295438683d82905f114bdd5ffc8838494551be48d08d9",
+        "178ed302f61d8e0ec1e4886da891ea636a29156d1a12f7ae1aa1700cfda99187"
+      ],
+      [
+        "df491e5f5fc680fef3122a1e989b332bf0adbfb7187d7e7f923bfa81a26030bb",
+        "f0cdfa7a815a6644d05088cf611f5b241c272ac5b406ba50c91c1d47a5271976"
+      ]
+    ]
+  },
+  "knowledge_point": {
+    "count": 3,
+    "rows": [
+      [
+        "50c3c3e20b59ddd628a049c85499a4bfc1bf33f0b421d41c42b4dd71abde85db",
+        "1d596163efab6632a584fc552e868e63f627215161d23bc733a87ce8a34b05cb"
+      ],
+      [
+        "63ec5b424b59a3134b172c1bdc0f62972570ba5ce6965080402a451752031e0f",
+        "a54e3167f8b6014e485e6e13f482079f29abf64e5a83eebeb867741c109a9382"
+      ],
+      [
+        "9772d0274de1fbc612d712024873ab6bb23e6c550c43d8179d34272974471746",
+        "59f29256c8b29e1085bd792a88c5f6515192099dbdd325930c916a65b146141b"
+      ]
+    ]
+  },
+  "question": {
+    "count": 1,
+    "rows": [
+      [
+        "2e17c507c80b3da7d82a1df1c74c1b25d35e4e2e0375eb868ae8870518ef1758",
+        "601a5b02497a35969d452dac07f01739d5452b308dc37bd1e16c3eb6f2ec2775"
+      ]
+    ]
+  },
+  "question_part": {
+    "count": 0,
+    "rows": []
+  },
+  "paper": {
+    "count": 0,
+    "rows": []
+  },
+  "question_occurrence": {
+    "count": 0,
+    "rows": []
+  },
+  "question_duplicate": {
+    "count": 0,
+    "rows": []
+  },
+  "question_revision": {
+    "count": 2,
+    "rows": [
+      [
+        "77c14c7ee894f3f14ace33d7e15dfb363c3f37ff86811a9c23b5a9e7ead46b03",
+        "873ce2616f109d7f790d0bd3308e554cf5df403af8df670bb15eda4adfbd297a"
+      ],
+      [
+        "d7df0f09af09e741470f2a1b95c4286c61aa86419bddba6487e1fe8103fcc128",
+        "70865e87fe33246a0de3de98057a93d73da551fd45ab10e09360671389079481"
+      ]
+    ]
+  },
+  "sqlite_sequence": {
+    "count": 2,
+    "rows": [
+      [
+        "8043225d2287fa98508d5fddd877ebf2a2fc09328dd611f295f9cb0cdf360094",
+        "8043225d2287fa98508d5fddd877ebf2a2fc09328dd611f295f9cb0cdf360094"
+      ],
+      [
+        "cabcd6df4957865a616e453dbca23ab3184cbf03547e794c6d37b0c923eefa14",
+        "cabcd6df4957865a616e453dbca23ab3184cbf03547e794c6d37b0c923eefa14"
+      ]
+    ]
+  },
+  "verification_record": {
+    "count": 0,
+    "rows": []
+  },
+  "composition": {
+    "count": 1,
+    "rows": [
+      [
+        "bbae0a902d88051b5173c21dc167c0fd9b1c9f7857dc1e6da092d499beb119ed",
+        "2f8104efae698a019253c47ced99a58547349c53412fabc21f9d7afbbe108611"
+      ]
+    ]
+  },
+  "composition_item": {
+    "count": 1,
+    "rows": [
+      [
+        "febe7f7b2b40ebe39b7ea7dd27d985d66d0b5e0f462573e33bf2b7c41a1674cc",
+        "be31f5c7452a483347803188b162da6a16f1f65eb6959682c382b8cd641f57af"
+      ]
+    ]
+  },
+  "knowledge_alias": {
+    "count": 0,
+    "rows": []
+  },
+  "question_knowledge": {
+    "count": 1,
+    "rows": [
+      [
+        "09da63bd720796bbe24f517ae1a05e6425d7017a1d7cc17a8e8b21b469fea018",
+        "fc0d674f13ae3aca5715d03d8c3b8a8b0c0cf6a1fc71ffd67c30988b1cbc64d8"
+      ]
+    ]
+  },
+  "revision_search_text": {
+    "count": 2,
+    "rows": [
+      [
+        "77c14c7ee894f3f14ace33d7e15dfb363c3f37ff86811a9c23b5a9e7ead46b03",
+        "aa596fa38e7d61582cb468f65a88b7a3488aede76c9a8aa20e8630db46ff88a8"
+      ],
+      [
+        "d7df0f09af09e741470f2a1b95c4286c61aa86419bddba6487e1fe8103fcc128",
+        "c02f1db30a812a43c960f79db7681bb1326fd7e87abd47a04275f94b2a494084"
+      ]
+    ]
+  },
+  "question_annotation": {
+    "count": 0,
+    "rows": []
+  },
+  "question_tag": {
+    "count": 0,
+    "rows": []
+  },
+  "paper_user_metadata": {
+    "count": 0,
+    "rows": []
+  },
+  "attachment": {
+    "count": 0,
+    "rows": []
+  },
+  "revision_attachment": {
+    "count": 0,
+    "rows": []
+  },
+  "paper_file": {
+    "count": 0,
+    "rows": []
+  },
+  "paper_region": {
+    "count": 0,
+    "rows": []
+  },
+  "favorite_collection": {
+    "count": 1,
+    "rows": [
+      [
+        "ed954e41fa3f395cec1efad3a62700fe6cef1c2e7f39e9ac3f32207ee2542fb2",
+        "86c9cf18b6709f18e5247f7d8bb2ae44fe40ae8b5c56b4e4ae02697202f86ee7"
+      ]
+    ]
+  },
+  "favorite_target": {
+    "count": 1,
+    "rows": [
+      [
+        "77c14c7ee894f3f14ace33d7e15dfb363c3f37ff86811a9c23b5a9e7ead46b03",
+        "88c9c114f19ae988356008496b349156f0269bcacf482285769539de8d75cee4"
+      ]
+    ]
+  },
+  "favorite_member": {
+    "count": 1,
+    "rows": [
+      [
+        "692a769bc73d0d6e45fc0d08e3415e43255a1fdd947cb0de3c4ee2cbce52de25",
+        "2ac1d2b7abadc4d827e7ff710fc7366eb2ab01b398860446e40d21652c749fca"
+      ]
+    ]
+  },
+  "pack_identity": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_operation": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_version": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_file": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_operation_blob": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_knowledge_owner": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_question_owner": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_paper_owner": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_knowledge_version": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_question_version": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_question_knowledge": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_knowledge_hidden": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_paper_version": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_paper_file": {
+    "count": 0,
+    "rows": []
+  },
+  "pack_paper_occurrence": {
+    "count": 0,
+    "rows": []
+  },
+  "backup_record": {
+    "count": 1,
+    "rows": [
+      [
+        "75012abafc26fbdd6368db5152539e9bd13efaf591059c96183fc32793e44632",
+        "da20c075a2f53106db575035f89fdf6958991ca00f6559d95b341073de7c2853"
+      ]
+    ]
+  },
+  "trash_item": {
+    "count": 0,
+    "rows": []
+  },
+  "edit_draft": {
+    "count": 0,
+    "rows": []
+  },
+  "draft_attachment": {
+    "count": 0,
+    "rows": []
+  },
+  "lesson": {
+    "count": 1,
+    "rows": [
+      [
+        "03577981cd1ec9bdffba5790b183b523e39cd35b71057f35bf5d6d4d7ca3176b",
+        "f585dad16b6fd4b0473d80e5d5cd6bca919770e7514a646b2b77416c270f94f6"
+      ]
+    ]
+  },
+  "lesson_revision": {
+    "count": 1,
+    "rows": [
+      [
+        "77c14c7ee894f3f14ace33d7e15dfb363c3f37ff86811a9c23b5a9e7ead46b03",
+        "b9aab73e3b842f4db33e5f1de5ddf1753716b03761cd0f16af42b7c389fda23b"
+      ]
+    ]
+  },
+  "lesson_seal": {
+    "count": 1,
+    "rows": [
+      [
+        "77c14c7ee894f3f14ace33d7e15dfb363c3f37ff86811a9c23b5a9e7ead46b03",
+        "e0b462d05a5830e33beacb37625c578ba69d0c0988190dab83ee8a4395d4d0a5"
+      ]
+    ]
+  },
+  "lesson_head": {
+    "count": 1,
+    "rows": [
+      [
+        "d41c46e445a3516fa9808b8355bbe2da5f0bbe184929a208dd967906b1f7ca05",
+        "7c1a85105dd168409a43368b5e69657d816266bf1a08e80041c1e22265887bb6"
+      ]
+    ]
+  },
+  "lesson_choice": {
+    "count": 1,
+    "rows": [
+      [
+        "03577981cd1ec9bdffba5790b183b523e39cd35b71057f35bf5d6d4d7ca3176b",
+        "5c5582ce4ec521b8754fa35ffa8abd51fabd8153c36e1416a1a4dc2a364c8eb9"
+      ]
+    ]
+  },
+  "lesson_image": {
+    "count": 0,
+    "rows": []
+  },
+  "lesson_example": {
+    "count": 1,
+    "rows": [
+      [
+        "2a08804976aad4c8e6b1dd831702bd504e0947d80799fb69081d1aa1ef8434e1",
+        "64ba6bf97d1fa52a1af5869a61d90792e6bd85f94a745ed54ffa146f8e3ea489"
+      ]
+    ]
+  },
+  "lesson_link": {
+    "count": 0,
+    "rows": []
+  },
+  "lesson_review": {
+    "count": 0,
+    "rows": []
+  },
+  "lesson_draft": {
+    "count": 1,
+    "rows": [
+      [
+        "f8f8a6ad31b307e31d9b58a9010ae1a19e92b7aedfae4d7d0d55b2c8a3d07f79",
+        "034c885633260e17913cbe76c71bd9d4af7f548a3e9a6d5dcdeb1a359697774e"
+      ]
+    ]
+  },
+  "lesson_draft_image": {
+    "count": 0,
+    "rows": []
+  },
+  "lesson_trash": {
+    "count": 0,
+    "rows": []
+  }
+}

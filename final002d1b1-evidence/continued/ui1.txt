@@ -1,0 +1,59 @@
+client 6c41c3e4ef1e0bd2cf335f6f3869cbc9cbc3818ec7ac4d9b65fbf32eb3b97d0e
+AssertionError [ERR_ASSERTION]: protection_status: {"kind":"file_access","message":"try_lock failed because the operation would block"}
+    at call (file:///<workspace>/final002/poc-001b/tests/b2.mjs:188:10)
+    at async root (file:///<workspace>/final002/poc-001b/tests/b2.mjs:219:17)
+    at async version (file:///<workspace>/final002/poc-001b/tests/d1b1.mjs:35:21)
+    at async run (file:///<workspace>/final002/poc-001b/tests/d1b1.mjs:49:12)
+    at async file:///<workspace>/final002/poc-001b/tests/b2.mjs:342:5 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+SQLite 题库
+知识库
+试题检索
+试卷库
+我的收藏
+自定义组卷
+资源管理
+数据管理
+旧版 JSON 演示
+知卷
+
+本地 SQLite 题库
+
+保存到 SQLite
+编辑试题
+题卷预览
+答案卷预览
+
+正在处理…
+
+最近试题
+学科
+新建试题
+
+正在读取试题…
+6368 failure
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: protection_status: {"kind":"file_access","message":"try_lock failed because the operation would block"}
+    at call (file:///<workspace>/final002/poc-001b/tests/b2.mjs:188:10)
+    at async root (file:///<workspace>/final002/poc-001b/tests/b2.mjs:219:17)
+    at async version (file:///<workspace>/final002/poc-001b/tests/d1b1.mjs:35:21)
+    at async run (file:///<workspace>/final002/poc-001b/tests/d1b1.mjs:49:12)
+    at async file:///<workspace>/final002/poc-001b/tests/b2.mjs:342:5 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.13.0

@@ -1,0 +1,17 @@
+Compiling shandong-poc-001b v0.2.1 (<workspace>\final002\poc-001b\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.18s
+     Running unittests src\lib.rs (src-tauri\target\debug\build\shandong-poc-001b/38fe60b186814a8b\out\shandong_poc_001b-38fe60b186814a8b.exe)
+
+running 1 test
+v9 all tables raw fingerprint dc563aa247e73f160f90053178d536d2b63d453834dcd640a7daa5975cf9700c files {"attachments/3f/3f5f0dd8a91e5b839ad41655b06a930d1effd9e46eb7f70b450f73b4be927cfb": "3f5f0dd8a91e5b839ad41655b06a930d1effd9e46eb7f70b450f73b4be927cfb", "pack-install.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "paper-pdfs/df/df987b1da0ed5549336b30b5a5c14b8927ef0e74917c0f76fecdb91fa230d3a6": "df987b1da0ed5549336b30b5a5c14b8927ef0e74917c0f76fecdb91fa230d3a6", "questions.json": "db77af190a358e398438b327c135604e7c24a130775898a04efa32e3d624ff1c", "study.sqlite3": "374262fd34dc3b726ec241c488bfd0258d6401077793d745d2c9e2e5dc05b1d7"}
+v9 reopen 1 raw rows, complete file set and bytes identical
+v9 reopen 2 raw rows, complete file set and bytes identical
+v10 all tables raw fingerprint bf0beefa911ffabc28d5354e9db3852ae8425f9694503906f0da9bc779a00cd5 files {"attachments/3f/3f5f0dd8a91e5b839ad41655b06a930d1effd9e46eb7f70b450f73b4be927cfb": "3f5f0dd8a91e5b839ad41655b06a930d1effd9e46eb7f70b450f73b4be927cfb", "pack-install.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "paper-pdfs/df/df987b1da0ed5549336b30b5a5c14b8927ef0e74917c0f76fecdb91fa230d3a6": "df987b1da0ed5549336b30b5a5c14b8927ef0e74917c0f76fecdb91fa230d3a6", "questions.json": "db77af190a358e398438b327c135604e7c24a130775898a04efa32e3d624ff1c", "study.sqlite3": "e4e4a1b97614946d33c0ea8a14c2520d89cb319466e600ee06fbe9892f3174a2"}
+v10 reopen 1 raw rows, complete file set and bytes identical
+v10 reopen 2 raw rows, complete file set and bytes identical
+v11 all tables raw fingerprint e8b2ab32948994652d19d53f94648b50b553fb1b76f222a63f698b1cf866d634 files {"attachments/3f/3f5f0dd8a91e5b839ad41655b06a930d1effd9e46eb7f70b450f73b4be927cfb": "3f5f0dd8a91e5b839ad41655b06a930d1effd9e46eb7f70b450f73b4be927cfb", "pack-install.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "paper-pdfs/df/df987b1da0ed5549336b30b5a5c14b8927ef0e74917c0f76fecdb91fa230d3a6": "df987b1da0ed5549336b30b5a5c14b8927ef0e74917c0f76fecdb91fa230d3a6", "questions.json": "db77af190a358e398438b327c135604e7c24a130775898a04efa32e3d624ff1c", "study.sqlite3": "5fdf2fb3901f2ce16226e8c4c9c63f3c1c99aecdce4d5452f14fd89cebd9230c"}
+v11 reopen 1 raw rows, complete file set and bytes identical
+v11 reopen 2 raw rows, complete file set and bytes identical
+test db::protection_tests::d1b1_populated_preservation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 86 filtered out; finished in 1.55s

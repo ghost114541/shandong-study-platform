@@ -1,0 +1,36 @@
+client e613693ed4c268df911b7e18396053fe3e28644f0def25a55bcdbd8bf4a164ce
+process 34108 schema 11 Complete 3 8af259d00b720c57c3410d84da29ac09 file 1407374886377111
+inventory fresh integrity ok, FK empty, sequences checked
+8373 entry
+saved saved lesson, favorite, search, paper, fixed revision 1 newer 2
+inventory before integrity ok, FK empty, sequences checked
+process 33900 schema 11 Complete 3 8af259d00b720c57c3410d84da29ac09 file 1407374886377111
+inventory restart integrity ok, FK empty, sequences checked
+readback saved lesson, favorite, search, paper, fixed revision 1 newer 2
+11175 lesson
+dialog create_backup 保存知卷完整备份
+inventory backed integrity ok, FK empty, sequences checked
+dialog preview_restore 选择知卷备份
+process 34896 schema 11 Complete 9 8af259d00b720c57c3410d84da29ac09 file 1688849863088057
+restored saved lesson, favorite, search, paper, fixed revision 1 newer 2
+inventory restored-inventory integrity ok, FK empty, sequences checked
+process 30280 schema 11 Complete 13 8af259d00b720c57c3410d84da29ac09 file 1407374886377111
+inventory rollback integrity ok, FK empty, sequences checked
+rollback-read saved lesson, favorite, search, paper, fixed revision 1 newer 2
+18699 missing-root
+missing root refused 32220 资源库控制记录或文件身份冲突。已停止写入，请保留现场。
+Error: Timed out: app exit
+    at until (file:///<workspace>/final002/poc-001b/tests/b2.mjs:56:9)
+    at async stop (file:///<workspace>/final002/poc-001b/tests/b2.mjs:147:3)
+    at async run (file:///<workspace>/final002/poc-001b/tests/d1b1.mjs:154:5)
+    at async file:///<workspace>/final002/poc-001b/tests/b2.mjs:342:5
+file:///<workspace>/final002/poc-001b/tests/b2.mjs:56
+  throw new Error('Timed out: ' + label)
+        ^
+
+Error: Timed out: app exit
+    at until (file:///<workspace>/final002/poc-001b/tests/b2.mjs:56:9)
+    at async stop (file:///<workspace>/final002/poc-001b/tests/b2.mjs:147:3)
+    at async file:///<workspace>/final002/poc-001b/tests/b2.mjs:402:3
+
+Node.js v24.13.0

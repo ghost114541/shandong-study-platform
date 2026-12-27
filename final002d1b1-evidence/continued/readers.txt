@@ -1,0 +1,106 @@
+Compiling shandong-poc-001b v0.2.1 (<workspace>\final002\poc-001b\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.39s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+fault=before-building stop=injected before-building
+test library_root::startup::tests::reader_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+client 99393826e89011a9734eb3b8f2ee9efed095df118b01bc793d70b9095a20071b
+legacy created schema 9 36688
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+old-created 9 reopened unchanged ac9832f8a2eb7a5421fb6e5b2069d81fc4762bc95f2732517cf3f1e05ddc81ef
+test library_root::startup::tests::reader_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.06s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+fault=building stop=injected building
+test library_root::startup::tests::reader_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+client 99393826e89011a9734eb3b8f2ee9efed095df118b01bc793d70b9095a20071b
+rebuilt historical reader 17708 building {
+  error: { kind: 'file_access', message: '资源库切换记录无法读取，请保留数据目录并执行检查。' }
+}
+1330 rejected
+unchanged building
+\.knowpaper-library.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\data-protection\init-0000000000000000.seal 5648229DF4D9D718A1E306F49DB80F5E3F692BFA83D965D9A6D4B6BD51E19889
+\data-protection\profile.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\data-protection\root.json 08C6069B8ABEF6318147C621A76D107071B99F61E92A0240F8280FAFA68C8450
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+fault=ready stop=injected ready
+test library_root::startup::tests::reader_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.15s
+
+client 99393826e89011a9734eb3b8f2ee9efed095df118b01bc793d70b9095a20071b
+rebuilt historical reader 33652 ready {
+  error: { kind: 'file_access', message: '资源库切换记录无法读取，请保留数据目录并执行检查。' }
+}
+1985 rejected
+unchanged ready
+\.knowpaper-library.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\.init-cf67f5549d8f4b6ca9db2fd0b15687ae\study.sqlite3 D118AA6A073FD69A5BDE7A733A57330DE16CD435E12B802E28970DE20E9F8E90
+\data-protection\init-0000000000000000.seal E5BFE5B5B4128F1EA53AB1A124D5BE739AA3441E8670767055B2332615DF458C
+\data-protection\init-0000000000000001.seal CB1EA23622CAB6925020119F824F8FB0712295AFA54CAC45CC4AD4705BEA670F
+\data-protection\profile.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\data-protection\root.json 43D195A7C0E366066A46E1552602109C1226106677095D2A3276CD27A3062E03
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+fault=published stop=injected published
+test library_root::startup::tests::reader_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.49s
+
+client 99393826e89011a9734eb3b8f2ee9efed095df118b01bc793d70b9095a20071b
+rebuilt historical reader 34564 published {
+  error: { kind: 'file_access', message: '资源库切换记录无法读取，请保留数据目录并执行检查。' }
+}
+1595 rejected
+unchanged published
+\.knowpaper-library.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\study.sqlite3 F5E5AAABDBBBFC6471075D2DC83FAF7F02646ACB155EEB5243D1B22B433D2694
+\data-protection\init-0000000000000000.seal 7B0BFACFB0C59EA5290CABCD60D055A0C547A72B5E204178CC96007B61D7DF84
+\data-protection\init-0000000000000001.seal 6CC2A880F375110D42EF90844131F608FBB7E8200BD33CD481C11CF173876007
+\data-protection\init-0000000000000002.seal CDC0CB84D96536543699B5E889302259BFC865B93200F6DED31548891D6B587E
+\data-protection\profile.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\data-protection\root.json B3AB5416C28132861F03CF0F2E99F6864493F33D50DF98C1B867A34D108DB0A2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src\main.rs (src-tauri\target\debug\build\shandong-poc-001b/e297c0115968da59\out\shandong_poc_001b-e297c0115968da59.exe)
+
+running 1 test
+fault=complete stop=injected complete
+test library_root::startup::tests::reader_fixture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.39s
+
+client 99393826e89011a9734eb3b8f2ee9efed095df118b01bc793d70b9095a20071b
+rebuilt historical reader 29044 complete {
+  error: { kind: 'file_access', message: '资源库切换记录无法读取，请保留数据目录并执行检查。' }
+}
+1328 rejected
+unchanged complete
+\.knowpaper-library.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\study.sqlite3 2FD36669C87C7DFD0E028B4BAA2F232D7F28299E8286213CF93E98A0234C3B8D
+\data-protection\init-0000000000000000.seal 6FD9ADD748360E8743E4A9B35C7163E4CE2A3CDF4062FE2AF83F49E387416285
+\data-protection\init-0000000000000001.seal CA20C5DF34C65AFE4CA904D4720A225E60664008C029E2C03D67A52E48FA6F11
+\data-protection\init-0000000000000002.seal 45EA20D356C88E41AED6A6546950288EDCD747D812D7034F4FD63D385B3D5137
+\data-protection\init-0000000000000003.seal 9AC222CEC8DA996CEEC94B98E29BB2DCF96453EC8C17616C5C8862E0A014F05E
+\data-protection\profile.lock E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+\data-protection\root.json 73C3C817632D2C4B745011FED752A1237F7E55D9C4D6C83BD9218409FDF8B716
