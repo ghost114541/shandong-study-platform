@@ -63,11 +63,20 @@ pub struct ProtectionStatus {
 pub struct PackStartupWarning(pub Option<String>);
 
 #[tauri::command]
-pub fn protection_status(window: WebviewWindow) -> Result<ProtectionStatus> {
+pub async fn protection_status(window: WebviewWindow) -> Result<ProtectionStatus> {
+    // Initial draft loading also checks the root. Wait off the UI thread rather
+    // than losing the only capability query to a transient try_lock failure.
+    tauri::async_runtime::spawn_blocking(move || root_status(&window))
+        .await.map_err(lock_error)?
+}
+
+fn root_status(window: &WebviewWindow) -> Result<ProtectionStatus> {
+    window.state::<crate::editor_ipc::DatabaseStartup>().0.clone()?;
     let state = window
         .try_state::<Mutex<LibraryRoot>>()
         .ok_or_else(|| message("资源库未打开。"))?;
-    let root = state.try_lock().map_err(lock_error)?;
+    let root = state.lock().map_err(lock_error)?;
+    root.ensure_current().map_err(message)?;
     Ok(ProtectionStatus {
         schema_version: window.state::<crate::editor_ipc::DatabaseStartup>().0.as_ref().ok().copied(),
         directory: display_path(root.active()),
