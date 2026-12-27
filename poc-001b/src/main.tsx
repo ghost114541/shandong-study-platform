@@ -16,7 +16,7 @@ import { FavoritesWorkspace } from './favorites-workspace'
 import { ResourcePacksWorkspace } from './resource-packs-workspace'
 import { DataManagement } from './data-management'
 import { protection } from './data-protection-api'
-import type { DraftRecord } from './data-protection-api'
+import type { DraftRecord, RootStatus } from './data-protection-api'
 import type { DraftProtection } from './use-autosave'
 import { describeError, isExact, resolveQuestion } from './sqlite-api'
 import type { KnowledgeTarget } from './favorites-workspace'
@@ -37,7 +37,26 @@ type Workspace = { name: 'editor'; startup?: boolean; question?: QuestionSummary
   | { name: 'exact-composition'; recovered?: { token: DraftRecord; payload: ExactDraftPayload } }
   | { name: 'legacy' | 'composition' | 'favorites' | 'resources' }
 
-function App() {
+function Startup() {
+  const [status, setStatus] = useState<RootStatus>()
+  const [startupError, setStartupError] = useState('')
+  useEffect(() => {
+    void protection.status().then(setStatus).catch((error: unknown) => {
+      const reason = error && typeof error === 'object' && 'message' in error ? String(error.message) : String(error)
+      setStartupError(reason || '无法确认资源库状态。')
+    })
+  }, [])
+
+  if (startupError) return <main className="panel" role="alert">
+    <h1>资源库未能安全打开</h1>
+    <p>{startupError}</p>
+    <p>请关闭其他知卷窗口并检查原存储位置。保留数据库、日志和临时文件，确认原因后再重新启动。</p>
+  </main>
+
+  return status ? <App status={status} /> : <p role="status">正在核验资源库…</p>
+}
+
+function App({ status }: { status: RootStatus }) {
   const questionNavigation = useRef(0)
   const [workspace, setWorkspace] = useState<Workspace>({ name: 'editor', startup: true })
   const composition = useComposition()
@@ -56,11 +75,11 @@ function App() {
   const draftGuard = useRef({ dirty: composition.dirty, busy: composition.busy, draft: composition.autosave })
   draftGuard.current = { dirty: composition.dirty, busy: composition.busy, draft: composition.autosave }
   const [storagePending, setStoragePending] = useState(false)
-  const [lessons,setLessons] = useState(false)
-  const [exactAvailable, setExactAvailable] = useState(false)
+  const lessons = status.schema_version === 11
+  const exactAvailable = (status.schema_version ?? 0) >= 10
   const [recoveryNotice, setRecoveryNotice] = useState(false)
-  const [startupError, setStartupError] = useState('')
-  const [startupWarning, setStartupWarning] = useState('')
+  const startupWarning = status.error ?? status.layout_warning ?? status.pack_warning ?? (status.previous && status.phase === 'complete'
+    ? '已打开切换后的资源库。可在数据管理中回退。' : '')
   const [canKeep, setCanKeep] = useState(false)
   const pendingAction = useRef<{ action: () => void; drafts: DraftProtection[] } | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -79,15 +98,6 @@ function App() {
 
   useEffect(() => {
     void protection.drafts().then((records) => setRecoveryNotice(records.length > 0)).catch(() => {})
-    void protection.status().then((status) => {
-      setLessons(status.schema_version === 11)
-      setExactAvailable((status.schema_version ?? 0) >= 10)
-      setStartupWarning(status.error ?? status.layout_warning ?? status.pack_warning ?? (status.previous && status.phase === 'complete'
-        ? '已打开切换后的资源库。可在数据管理中回退。' : ''))
-    }).catch((error: unknown) => {
-      const reason = error && typeof error === 'object' && 'message' in error ? String(error.message) : String(error)
-      setStartupError(reason || '无法确认资源库状态。')
-    })
   }, [])
 
   const confirmLeave = useCallback((action: () => void) => {
@@ -205,12 +215,6 @@ function App() {
     })
   }
 
-  if (startupError) return <main className="panel" role="alert">
-    <h1>资源库未能安全打开</h1>
-    <p>{startupError}</p>
-    <p>请关闭其他知卷窗口并检查原存储位置。保留数据库、日志和临时文件，确认原因后再重新启动。</p>
-  </main>
-
   return <>
     <nav className="workspace-switch" aria-label="切换工作区">
       <button aria-pressed={workspace.name === 'editor'} disabled={guard.busy || composition.busy || storagePending} onClick={() => navigate({ name: 'editor' })}>SQLite 题库</button>
@@ -290,4 +294,4 @@ function App() {
 }
 
 const printRoute = new URLSearchParams(location.search).get('compositionPrint')
-createRoot(document.getElementById('root')!).render(printRoute ? <PrintView token={printRoute} /> : <App />)
+createRoot(document.getElementById('root')!).render(printRoute ? <PrintView token={printRoute} /> : <Startup />)
