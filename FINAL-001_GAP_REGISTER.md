@@ -1,5 +1,9 @@
 # 缺口与优先级
 
+## FINAL-002-D.1-B.1 · 首启预检 P1 BLOCKED
+
+网页端已验收 D.1-A PASS 并关闭，DEC-D1-01 至 05 已批准。以下旧阶段待审文字保留作历史记录。**FINAL-002 PARTIAL，D-R01 P1 OPEN。** Windows 隔离探针确认 setup 时 Roaming profile 尚不存在。首次 root.json 仅在 Complete 发布将使旧客户端在中断后仍可走缺日志开库路径。[B.1 预检与修订提案](FINAL-002_D1B1_REPORT.md)待网页端裁定，未改生产、未进入 B.2。
+
 ## FINAL-002-D.1-A · 设计已提交，待网页端独立验收
 
 **FINAL-002 整体 PARTIAL。** 网页端裁定 FINAL-002-D 审计任务 CONDITIONAL PASS，有条件关闭，仅覆盖已有 Schema 11 的 Windows 隔离合成库日常学习主链。以下决定优先于旧的待验收表述和 FINAL-008 移交建议。

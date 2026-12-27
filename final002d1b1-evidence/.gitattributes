@@ -1,0 +1,3 @@
+probe.ps1 -text whitespace=cr-at-eol
+config.json -text whitespace=cr-at-eol
+trace.log -text whitespace=cr-at-eol

@@ -1,0 +1,11 @@
+setup roaming=false local=true control=false lock=false db=false
+locked roaming=true local=true control=true lock=true db=false
+"data-protection"
+opened roaming=true local=true control=true lock=true db=true
+".knowpaper-library.lock"
+"data-protection"
+"pack-install.lock"
+"study.sqlite3"
+"study.sqlite3-shm"
+"study.sqlite3-wal"
+status=Ok(9)
